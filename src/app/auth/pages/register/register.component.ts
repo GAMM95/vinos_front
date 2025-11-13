@@ -14,11 +14,13 @@ import {
 } from '@coreui/angular';
 import { RouterModule, Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { RegisterService } from '../../../services/register/register.service';
+import { RegisterService } from '../../../auth/services/register/register.service';
+import { LoggerService } from '../../../core/services/logger.service';
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
+  standalone: true,
   imports: [
     ContainerComponent,
     RowComponent,
@@ -32,6 +34,7 @@ import { RegisterService } from '../../../services/register/register.service';
     FormControlDirective,
     ButtonDirective,
     RouterModule,
+    ReactiveFormsModule,
   ],
 })
 export class RegisterComponent {
@@ -43,7 +46,8 @@ export class RegisterComponent {
   constructor(
     private fb: FormBuilder,
     private registerService: RegisterService,
-    private router: Router
+    private router: Router,
+    private logger: LoggerService
   ) {
     this.form = this.fb.group({
       nombres: ['', Validators.required],
@@ -56,7 +60,7 @@ export class RegisterComponent {
 
   registrarUsuario() {
     if (this.form.invalid) {
-      console.warn('Formulario inválido:', this.form.value);
+      this.logger.warn('Formulario inválido:', this.form.value);
       return;
     }
 
@@ -73,25 +77,29 @@ export class RegisterComponent {
       password: raw.password || '',
     };
 
-    console.log('Intentando registrar usuario con:', formData);
+    this.logger.info('Intentando registrar usuario...', formData.username);
+    this.logger.debug('📤 Datos enviados al servicio:', formData);
 
     this.registerService.registrar(formData).subscribe({
       next: (res: boolean) => {
         this.loading = false;
-        console.log('Resultado del registro:', res);
         if (res) {
-          console.log('Registro exitoso, redirigiendo al login...');
+          this.logger.success('Registro exitoso ✅');
           this.success = true;
-          setTimeout(() => this.router.navigate(['/']), 1500);
+
+          setTimeout(() => {
+            this.logger.info('➡️ Redirigiendo al login...');
+            this.router.navigate(['/']);
+          }, 1500);
         } else {
-          console.warn('Registro fallido');
+          this.logger.warn('Registro fallido ⚠️');
           this.error = true;
         }
       },
       error: (err) => {
+        this.logger.error('❌ Error en el servicio de registro:', err);
         this.loading = false;
         this.error = true;
-        console.error('Error al llamar al servicio de registro:', err);
       },
     });
   }

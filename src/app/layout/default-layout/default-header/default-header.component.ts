@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LoginService } from 'src/app/services/login/login.service';
+import { LoginService } from '../../../auth/services/login/login.service';
 import {
   AvatarComponent,
   BadgeComponent,

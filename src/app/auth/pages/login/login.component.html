@@ -42,7 +42,9 @@
                   <!-- Botones de inicio de sesión -->
                   <c-row>
                     <c-col xs="4">
-                      <button cButton class="px-4" color="primary" type="submit"> Entrar </button>
+                      <button cButton class="px-4" color="primary" type="submit" [disabled]="loading">
+                        {{loading ? 'Ingresando...' : 'Ingresar'}}
+                      </button>
                     </c-col>
                     <c-col class="text-end" xs="8">
                       <button cButton class="px-0 text-body-secondary" color="link"> ¿Olvidaste tu contraseña? </button>
@@ -71,7 +73,7 @@
                     <li>💰 Supervisa tus ventas y consulta tus ganancias acumuladas.</li>
                   </ul>
 
-                  <button cButton color="light" class="mt-3 text-primary fw-semibold" routerLink="/register">
+                  <button cButton color="light" class="mt-3 text-primary fw-semibold" routerLink="/auth/register">
                     ¡Registrar usuario!
                   </button>
                 </div>
