@@ -1,0 +1,82 @@
+<div class="min-vh-100 position-relative d-flex flex-row align-items-center justify-content-center" style="
+    background: url('./assets/images/fondo-vinedo.jpg') center/cover no-repeat;
+    background-attachment: fixed;
+  ">
+
+  <!-- Capa translúcida que cubre toda la imagen -->
+  <div class="position-absolute top-0 start-0 w-100 h-100 bg-light bg-opacity-75"></div>
+
+  <!-- Contenido visible sobre la capa translúcida -->
+  <div class="position-relative w-100">
+    <c-container>
+      <c-row class="justify-content-center">
+        <c-col lg="7" md="9" xl="5">
+          <c-card class="mx-4">
+            <c-card-body class="p-4">
+
+              <!-- Formulario -->
+              <form cForm>
+                <!-- Titulo centrado -->
+                <div class="text-center">
+                  <h1>Únete a Viña Cascas 🍷</h1>
+                  <p class="text-body-secondary">
+                    Regístrate como socio y empieza a gestionar tus pedidos, ventas y almacén desde un solo lugar.
+                  </p>
+                </div>
+
+                <!-- Input nombres -->
+                <c-input-group class="mb-3">
+                  <span cInputGroupText>
+                    <svg cIcon name="cilAddressBook"></svg>
+                  </span>
+                  <input autoComplete="name" cFormControl placeholder="Nombres" />
+                </c-input-group>
+
+                <!-- Input apellido paterno -->
+                <c-input-group class="mb-3">
+                  <span cInputGroupText>
+                    <svg cIcon name="cilAddressBook"></svg>
+                  </span>
+                  <input autoComplete="name" cFormControl placeholder="Apellido Paterno" />
+                </c-input-group>
+
+                <!-- Input apellido materno -->
+                <c-input-group class="mb-3">
+                  <span cInputGroupText>
+                    <svg cIcon name="cilAddressBook"></svg>
+                  </span>
+                  <input autoComplete="name" cFormControl placeholder="Apellido Materno" />
+                </c-input-group>
+
+                <!-- Input usuario -->
+                <c-input-group class="mb-3">
+                  <span cInputGroupText>
+                    <svg cIcon name="cilUser"></svg>
+                  </span>
+                  <input autoComplete="name" cFormControl placeholder="Usuario" />
+                </c-input-group>
+
+                <!-- Input contraseña -->
+                <c-input-group class="mb-3">
+                  <span cInputGroupText>
+                    <svg cIcon name="cilLockLocked"></svg>
+                  </span>
+                  <input autoComplete="new-password" cFormControl placeholder="Contraseña" type="password" />
+                </c-input-group>
+
+                <!-- Botón de creación de cuenta -->
+                <div class="d-grid text-center">
+                  <button cButton color="primary">Crear Cuenta</button>
+                  <a routerLink="/login" class="text-decoration-none text-body-secondary mt-3 d-inline-block">
+                    ¿Ya tienes una cuenta?
+                  </a>
+                </div>
+              </form>
+              <!-- Fin del formulario -->
+            </c-card-body>
+          </c-card>
+        </c-col>
+      </c-row>
+    </c-container>
+  </div>
+</div>

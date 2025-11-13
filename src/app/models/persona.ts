@@ -1,0 +1,8 @@
+export interface Persona {
+  idPersona: number;
+  nombres: string;
+  apellidoPaterno: string;
+  apellidoMaterno: string;
+  celular?: string | null;
+  domicilio?: string | null;
+}
