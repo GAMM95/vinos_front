@@ -26,7 +26,7 @@ import { IconDirective } from '@coreui/icons-angular';
 
 @Component({
   selector: 'app-default-header',
-  templateUrl: './default-header.component.html',
+  templateUrl: './header.component.html',
   imports: [
     ContainerComponent,
     HeaderTogglerDirective,

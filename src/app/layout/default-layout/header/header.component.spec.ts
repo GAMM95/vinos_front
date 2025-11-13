@@ -15,7 +15,7 @@ import {
 } from '@coreui/angular';
 import { IconModule, IconSetService } from '@coreui/icons-angular';
 import { iconSubset } from '../../../icons/icon-subset';
-import { DefaultHeaderComponent } from './default-header.component';
+import { DefaultHeaderComponent } from './header.component';
 
 describe('DefaultHeaderComponent', () => {
   let component: DefaultHeaderComponent;

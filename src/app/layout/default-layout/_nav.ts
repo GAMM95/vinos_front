@@ -1,19 +1,47 @@
 import { INavData } from '@coreui/angular';
 
 export const navItems: INavData[] = [
+  // Item Dashboard
   {
-    name: 'Dashboard',
+    name: 'Inicio',
     url: '/dashboard',
     iconComponent: { name: 'cil-speedometer' },
-    badge: {
-      color: 'info',
-      text: 'NEW'
-    }
+    // badge: {
+    //   color: 'info',
+    //   text: 'NEW'
+    // }
   },
+
+  // Seccion de mantenedores
+  {
+    title: true,
+    name: 'Mantenedores'
+  },
+  // Items de mantenedores
+  {
+    name:'Categorías',
+    url:'/mantenedores/categorias',
+    iconComponent:{name:'cil-user-follow'}
+  },
+
+    // Seccion de Sistema
+  {
+    title: true,
+    name: 'Sistema'
+  },
+  // Items de mantenedores
+  {
+    name:'Usuarios',
+    url:'/sistema/usuarios',
+    iconComponent:{name:'cil-user-follow'}
+  },
+
+  // Seccion de temas
   {
     title: true,
     name: 'Theme'
   },
+  // Items
   {
     name: 'Colors',
     url: '/theme/colors',
@@ -25,10 +53,13 @@ export const navItems: INavData[] = [
     linkProps: { fragment: 'headings' },
     iconComponent: { name: 'cil-pencil' }
   },
+
+  // Seccion de componentes
   {
     name: 'Components',
     title: true
   },
+  // Items
   {
     name: 'Base',
     url: '/base',

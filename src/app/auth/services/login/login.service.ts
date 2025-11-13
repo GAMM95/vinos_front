@@ -55,7 +55,7 @@ export class LoginService {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
     this.loggedIn$.next(false);
-    this.router.navigate(['/auth/login']);
+    this.router.navigate(['/login']);
   }
 
   // Obtener token
