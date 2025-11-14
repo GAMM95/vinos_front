@@ -1,0 +1,66 @@
+import {
+  Component,
+  Input,
+  OnChanges,
+  EventEmitter,
+  Output,
+} from '@angular/core';
+import { ReactiveFormsModule, FormGroup } from '@angular/forms';
+import { FormModule, ButtonModule } from '@coreui/angular';
+import { CategoriaService } from '../../../../services/mantenedores/categoria/categoria.service';
+
+@Component({
+  selector: 'app-categoria-form',
+  standalone: true,
+  imports: [ReactiveFormsModule, FormModule, ButtonModule],
+  templateUrl: './categoria-form.component.html',
+  styleUrls: ['./categoria-form.component.scss'],
+})
+export class CategoriaFormComponent implements OnChanges {
+  @Input() categoria: any | null = null;
+  @Input() form!: FormGroup;
+
+  @Output() close = new EventEmitter<void>();
+  @Output() refresh = new EventEmitter<void>();
+
+  modo: 'crear' | 'editar' = 'crear';
+
+  constructor(private categoriaService: CategoriaService) {}
+
+  ngOnChanges(): void {
+    if (this.categoria) {
+      this.modo = 'editar';
+      this.form.patchValue({
+        nombre: this.categoria.nombre,
+        descripcion: this.categoria.descripcion,
+      });
+    } else {
+      this.modo = 'crear';
+      this.form.reset();
+    }
+  }
+
+  guardarCategoria() {
+    if (this.form.invalid) return;
+
+    const data = this.form.value;
+
+    if (this.modo === 'crear') {
+      this.categoriaService.registrarCategoria(data).subscribe({
+        next: () => {
+          this.refresh.emit();
+          this.close.emit();
+        },
+      });
+    } else if (this.categoria) {
+      this.categoriaService
+        .actualizarCategoria(this.categoria.idCategoria, data)
+        .subscribe({
+          next: () => {
+            this.refresh.emit();
+            this.close.emit();
+          },
+        });
+    }
+  }
+}

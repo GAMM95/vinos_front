@@ -15,49 +15,54 @@ export const navItems: INavData[] = [
   // Seccion de mantenedores
   {
     title: true,
-    name: 'Mantenedores'
+    name: 'Mantenedores',
   },
   // Items de mantenedores
   {
-    name:'Categorías',
-    url:'/mantenedores/categorias',
+    name: 'Categorías',
+    url: '/mantenedores/categorias',
+    iconComponent: { name: 'cil-user-follow' },
+  },
+  {
+    name:'Proveedores',
+    url:'/mantenedores/proveedores',
     iconComponent:{name:'cil-user-follow'}
   },
 
-    // Seccion de Sistema
+  // Seccion de Sistema
   {
     title: true,
-    name: 'Sistema'
+    name: 'Sistema',
   },
   // Items de mantenedores
   {
-    name:'Usuarios',
-    url:'/sistema/usuarios',
-    iconComponent:{name:'cil-user-follow'}
+    name: 'Usuarios',
+    url: '/sistema/usuarios',
+    iconComponent: { name: 'cil-user-follow' },
   },
 
   // Seccion de temas
   {
     title: true,
-    name: 'Theme'
+    name: 'Theme',
   },
   // Items
   {
     name: 'Colors',
     url: '/theme/colors',
-    iconComponent: { name: 'cil-drop' }
+    iconComponent: { name: 'cil-drop' },
   },
   {
     name: 'Typography',
     url: '/theme/typography',
     linkProps: { fragment: 'headings' },
-    iconComponent: { name: 'cil-pencil' }
+    iconComponent: { name: 'cil-pencil' },
   },
 
   // Seccion de componentes
   {
     name: 'Components',
-    title: true
+    title: true,
   },
   // Items
   {
@@ -68,12 +73,12 @@ export const navItems: INavData[] = [
       {
         name: 'Accordion',
         url: '/base/accordion',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Breadcrumbs',
         url: '/base/breadcrumbs',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Calendar',
@@ -81,44 +86,44 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Cards',
         url: '/base/cards',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Carousel',
         url: '/base/carousel',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Collapse',
         url: '/base/collapse',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'List Group',
         url: '/base/list-group',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Navs & Tabs',
         url: '/base/navs',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Pagination',
         url: '/base/pagination',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Placeholder',
         url: '/base/placeholder',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Smart Table',
@@ -126,9 +131,9 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Smart Pagination',
@@ -136,41 +141,41 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Popovers',
         url: '/base/popovers',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Progress',
         url: '/base/progress',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Spinners',
         url: '/base/spinners',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Tables',
         url: '/base/tables',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Tabs',
         url: '/base/tabs',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Tooltips',
         url: '/base/tooltips',
-        icon: 'nav-icon-bullet'
-      }
-    ]
+        icon: 'nav-icon-bullet',
+      },
+    ],
   },
   {
     name: 'Buttons',
@@ -180,17 +185,17 @@ export const navItems: INavData[] = [
       {
         name: 'Buttons',
         url: '/buttons/buttons',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Button groups',
         url: '/buttons/button-groups',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Dropdowns',
         url: '/buttons/dropdowns',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Loading Button',
@@ -198,11 +203,11 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
-      }
-    ]
+        attributes: { target: '_blank' },
+      },
+    ],
   },
   {
     name: 'Forms',
@@ -215,19 +220,19 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Form Control',
         url: '/forms/form-control',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Checks & Radios',
         url: '/forms/checks-radios',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Date Picker',
@@ -235,9 +240,9 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Date Range Picker',
@@ -245,19 +250,19 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Floating Labels',
         url: '/forms/floating-labels',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Input Group',
         url: '/forms/input-group',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Multi Select',
@@ -265,9 +270,9 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Password Input',
@@ -275,14 +280,14 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Range',
         url: '/forms/range',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Range Slider',
@@ -290,9 +295,9 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Rating',
@@ -300,14 +305,14 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Select',
         url: '/forms/select',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Stepper',
@@ -315,9 +320,9 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Time Picker',
@@ -325,26 +330,26 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'danger',
-          text: 'PRO'
+          text: 'PRO',
         },
-        attributes: { target: '_blank' }
+        attributes: { target: '_blank' },
       },
       {
         name: 'Layout',
         url: '/forms/layout',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Validation',
         url: '/forms/validation',
-        icon: 'nav-icon-bullet'
-      }
-    ]
+        icon: 'nav-icon-bullet',
+      },
+    ],
   },
   {
     name: 'Charts',
     iconComponent: { name: 'cil-chart-pie' },
-    url: '/charts'
+    url: '/charts',
   },
   {
     name: 'Icons',
@@ -357,20 +362,20 @@ export const navItems: INavData[] = [
         icon: 'nav-icon-bullet',
         badge: {
           color: 'success',
-          text: 'FREE'
-        }
+          text: 'FREE',
+        },
       },
       {
         name: 'CoreUI Flags',
         url: '/icons/flags',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'CoreUI Brands',
         url: '/icons/brands',
-        icon: 'nav-icon-bullet'
-      }
-    ]
+        icon: 'nav-icon-bullet',
+      },
+    ],
   },
   {
     name: 'Notifications',
@@ -380,24 +385,24 @@ export const navItems: INavData[] = [
       {
         name: 'Alerts',
         url: '/notifications/alerts',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Badges',
         url: '/notifications/badges',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Modal',
         url: '/notifications/modal',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Toast',
         url: '/notifications/toasts',
-        icon: 'nav-icon-bullet'
-      }
-    ]
+        icon: 'nav-icon-bullet',
+      },
+    ],
   },
   {
     name: 'Widgets',
@@ -405,12 +410,12 @@ export const navItems: INavData[] = [
     iconComponent: { name: 'cil-calculator' },
     badge: {
       color: 'info',
-      text: 'NEW'
-    }
+      text: 'NEW',
+    },
   },
   {
     title: true,
-    name: 'Extras'
+    name: 'Extras',
   },
   {
     name: 'Pages',
@@ -418,36 +423,26 @@ export const navItems: INavData[] = [
     iconComponent: { name: 'cil-star' },
     children: [
       {
-        name: 'Login',
-        url: '/login',
-        icon: 'nav-icon-bullet'
-      },
-      {
-        name: 'Register',
-        url: '/register',
-        icon: 'nav-icon-bullet'
-      },
-      {
         name: 'Error 404',
         url: '/404',
-        icon: 'nav-icon-bullet'
+        icon: 'nav-icon-bullet',
       },
       {
         name: 'Error 500',
         url: '/500',
-        icon: 'nav-icon-bullet'
-      }
-    ]
+        icon: 'nav-icon-bullet',
+      },
+    ],
   },
   {
     title: true,
     name: 'Links',
-    class: 'mt-auto'
+    class: 'mt-auto',
   },
   {
     name: 'Docs',
     url: 'https://coreui.io/angular/docs/',
     iconComponent: { name: 'cil-description' },
-    attributes: { target: '_blank' }
-  }
+    attributes: { target: '_blank' },
+  },
 ];

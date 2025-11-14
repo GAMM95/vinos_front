@@ -1,3 +1,4 @@
+// Rutas del breadcrumb
 import { Routes } from '@angular/router';
 import { AuthGuard } from './auth/guards/auth-guard';
 import { authRoutes } from './auth/auth.routes';
@@ -13,12 +14,27 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./layout').then((m) => m.DefaultLayoutComponent),
     canActivate: [AuthGuard],
-    data: { title: 'Home' },
+    data: { title: 'Inicio' },
     children: [
+      // Ruta al dashboard
       {
         path: 'dashboard',
         loadChildren: () =>
           import('./views/dashboard/routes').then((m) => m.routes),
+      },
+
+      // Rutas de mantenedores
+      {
+        path: 'mantenedores',
+        loadChildren: () =>
+          import('./views/mantenedores/routes').then((m) => m.routes),
+      },
+
+      // Rutas de sistema
+      {
+        path: 'sistema',
+        loadChildren: () =>
+          import('./views/sistema/routes').then((m) => m.routes),
       },
       {
         path: 'theme',
@@ -27,8 +43,7 @@ export const routes: Routes = [
       },
       {
         path: 'base',
-        loadChildren: () =>
-          import('./views/base/routes').then((m) => m.routes),
+        loadChildren: () => import('./views/base/routes').then((m) => m.routes),
       },
       {
         path: 'buttons',

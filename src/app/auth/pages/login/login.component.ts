@@ -70,6 +70,25 @@ export class LoginComponent {
   );
 
   login() {
+    this.error = false;
+
+    // Validación de campos vacíos
+    const username = this.form.get('username')?.value?.trim();
+    const password = this.form.get('password')?.value?.trim();
+
+    if (!username && !password) {
+      window.alert('Por favor, ingrese su usuario y contraseña.');
+      return;
+    }
+    if (!username) {
+      window.alert('El campo "Usuario" es obligatorio.');
+      return;
+    }
+    if (!password) {
+      window.alert('El campo "Contraseña" es obligatorio.');
+      return;
+    }
+
     if (this.form.invalid) {
       this.logger.warn('Formulario inválido', this.form.value);
       return;
@@ -90,24 +109,31 @@ export class LoginComponent {
     this.logger.debug('📤 Datos enviados al backend', formData);
 
     this.loginService.login(formData).subscribe({
-      next: (success: boolean) => {
+      next: (res) => {
         this.loading = false;
 
-        if (success) {
-          this.logger.success('✅ Autenticación exitosa');
+        // Mostrar mensaje del backend en consola
+        window.alert(res.message); // <-- aquí aparece el mensaje del SP/backend
+        console.log('Mensaje backend:', res.message);
+
+        if (res.success) {
+          this.logger.success('✅ ', res.message);
           setTimeout(() => {
             this.logger.info('➡️ Redirigiendo al panel de control...');
             this.router.navigate(['/dashboard']);
           }, 1200);
         } else {
-          this.logger.warn('⚠️ Credenciales incorrectas');
+          this.logger.warn('⚠️ ', res.message);
           this.error = true;
         }
       },
       error: (err) => {
-        this.logger.error('❌ Error en el servicio de login', err);
         this.loading = false;
         this.error = true;
+
+        window.alert('Error de conexión con el servidor.'); // <-- alert para errores de backend
+        console.error('Error servicio login', err);
+        this.logger.error('❌ Error en el servicio de login', err);
       },
     });
   }

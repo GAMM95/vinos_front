@@ -7,10 +7,10 @@
     </button>
     <c-header-nav class="d-none d-md-flex">
       <c-nav-item>
-        <a cNavLink routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+        <a cNavLink routerLink="/dashboard" routerLinkActive="active">Inicio</a>
       </c-nav-item>
       <c-nav-item>
-        <a cNavLink routerLink="/users" routerLinkActive="active">Users</a>
+        <a cNavLink routerLink="/sistema/usuarios" routerLinkActive="active">Usuarios</a>
       </c-nav-item>
       <c-nav-item>
         <a cNavLink routerLink="/settings" routerLinkActive="active">Settings</a>
@@ -44,7 +44,7 @@
     </c-header-nav>
 
   </c-container>
-  <c-container [fluid]="true" class="px-4">
+  <c-container [fluid]="true" class="px-4v">
     <c-breadcrumb-router />
   </c-container>
 </ng-container>
@@ -99,15 +99,9 @@
       </li>
       <li></li>
       <li>
-        <a cDropdownItem routerLink="">
+        <a cDropdownItem routerLink="/profile">
           <svg cIcon class="me-2" name="cilUser"></svg>
           Profile
-        </a>
-      </li>
-      <li>
-        <a cDropdownItem routerLink="">
-          <svg cIcon class="me-2" name="cilSettings"></svg>
-          Settings
         </a>
       </li>
       <li>

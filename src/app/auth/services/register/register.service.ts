@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Register } from '../../models/register.model';
 import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
+import { ResponseVO } from '../../../core/models/response-vo.model';
 
 @Injectable({
   providedIn: 'root',
@@ -15,27 +16,29 @@ export class RegisterService {
   constructor(private http: HttpClient, private logger: LoggerService) {}
 
   registrar(data: Register) {
-    this.logger.debug('📩 [RegisterService] Enviando datos al backend...', data);
+    this.logger.debug(
+      '📩 [RegisterService] Enviando datos al backend...',
+      data
+    );
 
-    return this.http.post<any>(`${this.baseUrl}/registrar`, data).pipe(
+    return this.http.post<ResponseVO>(`${this.baseUrl}/registrar`, data).pipe(
       tap((res) =>
         this.logger.info('📨 [RegisterService] Respuesta del backend:', res)
       ),
-      map((res) => {
-        if (res.success) {
-          this.logger.success('✅ [RegisterService] Registro exitoso');
-          this.registrado$.next(true);
-          return true;
-        } else {
-          this.logger.warn('⚠️ [RegisterService] Registro fallido');
-          this.registrado$.next(false);
-          return false;
-        }
-      }),
       catchError((err) => {
         this.logger.error('❌ [RegisterService] Error en registrar:', err);
-        this.registrado$.next(false);
-        return of(false);
+        if (err.error && err.error.message) {
+          return of({
+            success: false,
+            message: err.error.message, // mensaje del backend
+            data: null,
+          });
+        }
+        return of({
+          success: false,
+          message: 'Error de conexión con el servidor.',
+          data: null,
+        });
       })
     );
   }

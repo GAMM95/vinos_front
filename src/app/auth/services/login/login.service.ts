@@ -6,6 +6,7 @@ import { Usuario } from '../../../models/usuario';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
+import { ResponseVO } from '../../../core/models/response-vo.model';
 
 @Injectable({
   providedIn: 'root',
@@ -26,25 +27,41 @@ export class LoginService {
   login(data: Login) {
     this.logger.debug('📩 [LoginService] Intentando autenticación...', data);
 
-    return this.http.post<any>(`${this.baseUrl}/login`, data).pipe(
-      tap((res) =>
-        this.logger.info('📨 [LoginService] Respuesta del backend:', res)
-      ),
+    return this.http.post<ResponseVO>(`${this.baseUrl}/login`, data).pipe(
+      tap((res) => {
+        // Mostrar siempre el mensaje del backend
+        console.log('Mensaje backend:', res.message);
+        this.logger.info('📨 Mensaje backend: ', res.message);
+      }),
       map((res) => {
         if (res.success && res.data?.accessToken) {
-          this.logger.success('✅ [LoginService] Inicio de sesión exitoso');
           localStorage.setItem(this.tokenKey, res.data.accessToken);
           localStorage.setItem(this.userKey, JSON.stringify(res.data.usuario));
           this.loggedIn$.next(true);
-          return true;
+          return { success: true, message: res.message };
         } else {
-          this.logger.warn('⚠️ [LoginService] Credenciales incorrectas');
-          return false;
+          return {
+            success: false,
+            message: res.message || 'Credenciales incorrectas',
+          };
         }
       }),
       catchError((err) => {
         this.logger.error('❌ [LoginService] Error en el login:', err);
-        return of(false);
+
+        // Si el backend envía una respuesta con mensaje, la usamos
+        if (err.error && err.error.message) {
+          return of({
+            success: false,
+            message: err.error.message, // <-- Mensaje del backend (e.g. "Usuario no existe.")
+          });
+        }
+
+        // Si no hay mensaje del backend, es un error real de conexión
+        return of({
+          success: false,
+          message: 'Error de conexión con el servidor',
+        });
       })
     );
   }

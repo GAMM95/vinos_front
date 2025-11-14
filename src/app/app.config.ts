@@ -5,31 +5,41 @@ import {
   withEnabledBlockingInitialNavigation,
   withInMemoryScrolling,
   withRouterConfig,
-  withViewTransitions
+  withViewTransitions,
 } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http'; // <-- agrega esta línea
-
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+  HTTP_INTERCEPTORS,
+} from '@angular/common/http';
 import { DropdownModule, SidebarModule } from '@coreui/angular';
 import { IconSetService } from '@coreui/icons-angular';
 import { routes } from './app.routes';
+import { AuthInterceptor } from './core/interceptor/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(
       routes,
       withRouterConfig({
-        onSameUrlNavigation: 'reload'
+        onSameUrlNavigation: 'reload',
       }),
       withInMemoryScrolling({
         scrollPositionRestoration: 'top',
-        anchorScrolling: 'enabled'
+        anchorScrolling: 'enabled',
       }),
       withEnabledBlockingInitialNavigation(),
       withViewTransitions()
     ),
-    provideHttpClient(), // <-- agrega esta línea
+
+    // HTTP Client con interceptores
+    provideHttpClient(withInterceptorsFromDi()),
+
+    // Registrar el interceptor en la DI
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
+
     importProvidersFrom(SidebarModule, DropdownModule),
     IconSetService,
-    provideAnimationsAsync()
-  ]
+    provideAnimationsAsync(),
+  ],
 };
