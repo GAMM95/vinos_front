@@ -1,13 +1,8 @@
-import {
-  Component,
-  Input,
-  OnChanges,
-  EventEmitter,
-  Output,
-} from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Component, Input, OnChanges, EventEmitter, Output } from '@angular/core';
+import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { FormModule, ButtonModule } from '@coreui/angular';
 import { ProveedorService } from '../../../../services/mantenedores/proveedor/proveedor.service';
+import { Proveedor } from '../../../../models/proveedor';
 
 @Component({
   selector: 'app-proveedor-form',
@@ -17,13 +12,24 @@ import { ProveedorService } from '../../../../services/mantenedores/proveedor/pr
   styleUrls: ['./proveedor-form.component.scss'],
 })
 export class ProveedorFormComponent implements OnChanges {
-  @Input() proveedor: any | null = null;
-  @Input() form!: FormGroup;
-
+  @Input() proveedor: Proveedor | null = null;
   @Output() close = new EventEmitter<void>();
   @Output() refresh = new EventEmitter<void>();
 
   modo: 'crear' | 'editar' = 'crear';
+
+  form: FormGroup = new FormGroup({
+    razonSocial: new FormControl('', Validators.required),
+    ruc: new FormControl('', [
+      Validators.required,
+      Validators.pattern(/^[0-9]{11}$/),
+    ]),
+    contacto: new FormControl('', [
+      Validators.required,
+      Validators.pattern(/^[0-9]{7,15}$/),
+    ]),
+    ubicacion: new FormControl('', Validators.required),
+  });
 
   constructor(private proveedorService: ProveedorService) {}
 
@@ -88,7 +94,7 @@ export class ProveedorFormComponent implements OnChanges {
       });
     } else if (this.proveedor) {
       this.proveedorService
-        .actualizarProveedor(this.proveedor.idProveedor, data)
+        .actualizarProveedor(this.proveedor.idProveedor!, data)
         .subscribe({
           next: (res) => {
             alert(res.message);

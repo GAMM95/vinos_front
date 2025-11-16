@@ -1,3 +1,4 @@
+export type EstadoProveedor = 'ACTIVO' | 'INACTIVO';
 export interface Proveedor {
   idProveedor?: number;
   codProveedor?: string;
@@ -5,5 +6,5 @@ export interface Proveedor {
   ruc: string;
   contacto?: string;
   ubicacion?: string;
-  estado?: 'ACTIVO' | 'INACTIVO';
+  estado?: EstadoProveedor;
 }

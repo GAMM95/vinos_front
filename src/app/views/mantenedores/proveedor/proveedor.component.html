@@ -7,8 +7,8 @@
   </c-modal-header>
 
   <c-modal-body>
-    <app-proveedor-form #formProveedorComponent [form]="formProveedor" [proveedor]="proveedorSeleccionado"
-      (close)="modalVisible = false" (refresh)="cargarProveedores()"></app-proveedor-form>
+    <app-proveedor-form #formProveedorComponent [proveedor]="proveedorSeleccionado" (close)="modalVisible = false"
+      (refresh)="cargarProveedores()"></app-proveedor-form>
   </c-modal-body>
 
   <c-modal-footer>
@@ -21,6 +21,7 @@
     </button>
   </c-modal-footer>
 </c-modal>
+
 
 <!-- PANEL DE INFORMACIÓN -->
 <app-info-panel [text]="
@@ -99,9 +100,9 @@
         <div class="mt-4 pt-3 border-top d-flex align-items-center justify-content-between">
           <!-- Switch estado -->
           <div class="form-check form-switch d-flex align-items-center gap-2 cursor-pointer">
-            <input class="form-check-input cursor-pointer" type="checkbox" role="switch"
-              [checked]="prov.estado === 'ACTIVO'" (change)="onToggleEstado(prov)"
-              [disabled]="loadingSwitch === prov.idProveedor" />
+            <input type="checkbox" role="switch" class="form-check-input" [checked]="prov.estado === 'ACTIVO'"
+              [disabled]="loadingSwitch === prov.idProveedor || (prov.estado !== 'ACTIVO' && prov.estado !== 'INACTIVO')"
+              (change)="onToggleEstado(prov)" />
 
             <label class="form-check-label cursor-pointer mb-0">
               {{ prov.estado === 'ACTIVO' ? 'Inactivar' : 'Activar' }}

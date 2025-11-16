@@ -1,10 +1,8 @@
 import { Component, ViewChild } from '@angular/core';
 import {
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   FormsModule,
-  Validators,
 } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
@@ -27,7 +25,7 @@ import {
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { InfoPanelComponent } from '../../../shared/components/info-panel/info-panel.component';
 import { ProveedorFormComponent } from './proveedor-form/proveedor-form.component';
-import { Proveedor } from '../../../models/proveedor';
+import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
 
 @Component({
   selector: 'app-proveedor',
@@ -64,12 +62,8 @@ export class ProveedorComponent {
   loadingSwitch: number | null = null;
 
   searchControl: FormControl = new FormControl('');
-
-  formProveedor: FormGroup = new FormGroup({});
-
   modo: 'crear' | 'editar' = 'crear';
   proveedorSeleccionado: Proveedor | null = null;
-
   modalVisible = false;
 
   @ViewChild('modalProveedor') modalProveedor!: ModalComponent;
@@ -132,12 +126,16 @@ export class ProveedorComponent {
   }
 
   onToggleEstado(prov: Proveedor) {
-    if (prov.idProveedor == null) return;
+    if (!prov.idProveedor) return;
+
+    if (prov.estado !== 'ACTIVO' && prov.estado !== 'INACTIVO') {
+      alert(`No se puede cambiar el estado "${prov.estado}" desde aquí.`);
+      return;
+    }
 
     this.loadingSwitch = prov.idProveedor;
 
-    // Determina el nuevo estado
-    const nuevoEstado: 'ACTIVO' | 'INACTIVO' =
+    const nuevoEstado: EstadoProveedor =
       prov.estado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO';
 
     this.proveedorService
@@ -145,9 +143,7 @@ export class ProveedorComponent {
       .subscribe({
         next: (res) => {
           alert(res.message);
-          if (res.success) {
-            prov.estado = nuevoEstado;
-          }
+          if (res.success) prov.estado = nuevoEstado;
           this.loadingSwitch = null;
         },
         error: () => {
@@ -158,51 +154,8 @@ export class ProveedorComponent {
   }
 
   abrirFormulario(prov?: Proveedor) {
-    if (prov) {
-      this.modo = 'editar';
-      this.proveedorSeleccionado = prov;
-      this.formProveedor.patchValue({
-        razonSocial: prov.razonSocial,
-        ruc: prov.ruc,
-        contacto: prov.contacto,
-        ubicacion: prov.ubicacion,
-      });
-    } else {
-      this.modo = 'crear';
-      this.proveedorSeleccionado = null;
-      this.formProveedor.reset();
-    }
-
+    this.proveedorSeleccionado = prov || null;
+    this.modo = prov ? 'editar' : 'crear';
     this.modalVisible = true;
-  }
-
-  guardar() {
-    if (this.formProveedor.invalid) return;
-
-    const data: Proveedor = this.formProveedor.getRawValue();
-
-    if (this.modo === 'crear') {
-      this.proveedorService.registrarProveedor(data).subscribe({
-        next: (res) => {
-          alert(res.message);
-          if (res.success) {
-            this.modalVisible = false;
-            this.cargarProveedores();
-          }
-        },
-      });
-    } else {
-      this.proveedorService
-        .actualizarProveedor(this.proveedorSeleccionado!.idProveedor!, data)
-        .subscribe({
-          next: (res) => {
-            alert(res.message);
-            if (res.success) {
-              this.modalVisible = false;
-              this.cargarProveedores();
-            }
-          },
-        });
-    }
   }
 }

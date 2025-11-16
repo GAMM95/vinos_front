@@ -1,5 +1,6 @@
+export type EstadoCategoria = 'ACTIVO' | 'INACTIVO';
 export interface Categoria {
-  idCategoria?: number; // mapeo de idCategoria
+  idCategoria?: number; 
   nombre: string;
   descripcion?: string;
   activo?: boolean;
