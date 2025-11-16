@@ -1,0 +1,23 @@
+<form [formGroup]="form">
+  <div class="mb-3">
+    <label>Razón Social</label>
+    <input type="text" class="form-control" formControlName="razonSocial" />
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label>RUC</label>
+      <input type="text" class="form-control" formControlName="ruc" maxlength="11" />
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <label>Teléfono</label>
+      <input type="text" class="form-control" formControlName="contacto" />
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label>Dirección</label>
+    <textarea class="form-control" rows="3" formControlName="ubicacion"></textarea>
+  </div>
+</form>

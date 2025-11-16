@@ -60,69 +60,6 @@ export class RegisterComponent {
     });
   }
 
-  // registrarUsuario() {
-  //   this.error = false;
-  //   this.success = false;
-
-  //   // Validar formulario Angular
-  //   if (this.form.invalid) {
-  //     this.logger.warn('⚠️ Formulario inválido. Verifique los campos.');
-  //     Object.keys(this.form.controls).forEach((field) => {
-  //       const control = this.form.get(field);
-  //       if (control?.errors?.['required']) {
-  //         this.logger.warn(`El campo "${field}" es obligatorio.`);
-  //       } else if (control?.errors?.['minlength']) {
-  //         this.logger.warn(
-  //           `El campo "${field}" debe tener al menos ${control.errors['minlength'].requiredLength} caracteres.`
-  //         );
-  //       }
-  //     });
-  //     return;
-  //   }
-
-  //   this.loading = true;
-
-  //   // Forzar que todos los valores sean string (no null)
-  //   const formData: Register = {
-  //     nombres: this.form.get('nombres')?.value || '',
-  //     apellidoPaterno: this.form.get('apellidoPaterno')?.value || '',
-  //     apellidoMaterno: this.form.get('apellidoMaterno')?.value || '',
-  //     username: this.form.get('username')?.value || '',
-  //     password: this.form.get('password')?.value || '',
-  //   };
-
-  //   this.logger.info('📝 Intentando registrar usuario...', formData.username);
-  //   this.logger.debug('📤 Datos enviados al backend:', formData);
-
-  //   this.registerService.registrar(formData).subscribe({
-  //     next: (res: ResponseVO) => {
-  //       this.loading = false;
-
-  //       if (res.success) {
-  //         this.logger.success(`✅ ${res.message || 'Registro exitoso'}`);
-  //         this.success = true;
-
-  //         setTimeout(() => {
-  //           this.logger.info('➡️ Redirigiendo al login...');
-  //           this.router.navigate(['/']);
-  //         }, 1500);
-  //       } else {
-  //         this.logger.warn(
-  //           `⚠️ ${res.message || 'No se pudo registrar el usuario.'}`
-  //         );
-  //         this.error = true;
-  //       }
-  //     },
-  //     error: (err) => {
-  //       this.loading = false;
-  //       this.error = true;
-
-  //       const mensaje =
-  //         err?.error?.message || 'Error de conexión con el servidor.';
-  //       this.logger.error('❌ Error en el servicio de registro:', mensaje);
-  //     },
-  //   });
-  // }
   registrarUsuario() {
   this.error = false;
   this.success = false;

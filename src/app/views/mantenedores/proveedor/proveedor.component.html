@@ -1,1 +1,124 @@
-<p>proveedor works!</p>
+<!-- Modal de Proveedores -->
+<c-modal [(visible)]="modalVisible" alignment="center" id="modalProveedor">
+  <c-modal-header>
+    <h5 cModalTitle>
+      {{ modo === 'crear' ? 'Registrar nuevo proveedor' : 'Editar proveedor' }}
+    </h5>
+  </c-modal-header>
+
+  <c-modal-body>
+    <app-proveedor-form #formProveedorComponent [form]="formProveedor" [proveedor]="proveedorSeleccionado"
+      (close)="modalVisible = false" (refresh)="cargarProveedores()"></app-proveedor-form>
+  </c-modal-body>
+
+  <c-modal-footer>
+    <button (click)="modalVisible = false" cButton color="secondary">
+      Cancelar
+    </button>
+
+    <button cButton color="primary" (click)="formProveedorComponent.guardarProveedor()">
+      {{ modo === 'crear' ? 'Registrar' : 'Actualizar' }}
+    </button>
+  </c-modal-footer>
+</c-modal>
+
+<!-- PANEL DE INFORMACIÓN -->
+<app-info-panel [text]="
+    'Administra fácilmente los proveedores registrados. 
+     Desde este panel podrás crear nuevos proveedores, editar su información
+     y activar o inactivar un proveedor con un solo clic.'
+  ">
+</app-info-panel>
+
+<!-- BUSCADOR + BOTÓN -->
+<div class="mb-4">
+  <div class="d-lg-flex justify-content-between align-items-center">
+    <!-- Caja de búsqueda -->
+    <div class="col-12 col-md-6 col-lg-4 p-0 mb-2 mb-lg-0">
+      <div class="form-floating">
+        <input type="text" class="form-control" id="buscarProveedor" placeholder="Buscar proveedor"
+          [formControl]="searchControl" />
+        <label for="buscarProveedor">Buscar proveedor 🔎</label>
+      </div>
+    </div>
+
+    <!-- Botón nuevo proveedor -->
+    <button class="btn btn-info text-white fw-bold px-3 py-2" style="max-width: 200px;" (click)="abrirFormulario()"
+      [cModalToggle]="'modalProveedor'">
+      + Nuevo proveedor
+    </button>
+  </div>
+</div>
+
+<!-- Loading -->
+<div *ngIf="loading" class="text-center py-5">
+  <div class="spinner-border text-info" style="width: 3rem; height: 3rem"></div>
+  <p class="mt-3 text-info">Cargando proveedores...</p>
+</div>
+
+<!-- Sin resultados -->
+<div *ngIf="!loading && proveedores.length === 0" class="text-center text-muted fs-5 py-5">
+  <img class="img-fluid" ngSrc="./assets/images/empty.png" width="75" height="75" alt="Info icon" />
+  No se encontraron proveedores disponibles.
+</div>
+
+<!-- LISTA DE CARDS -->
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-2 g-4" *ngIf="!loading">
+  <div class="col" *ngFor="let prov of proveedores">
+    <c-card class="shadow-sm h-100">
+      <!-- HEADER -->
+      <c-card-header class="d-flex align-items-center">
+        <div class="d-flex flex-column">
+          <span class="fw-bold fs-5">
+            {{ prov.razonSocial }}
+          </span>
+
+          <!-- SIN codProveedor (no existe en el modelo) -->
+          <span class="text-body-secondary">
+            ID: {{ prov.idProveedor }}
+          </span>
+        </div>
+
+        <!-- Botón editar -->
+        <div class="d-flex align-items-center ms-auto gap-2">
+          <button (click)="abrirFormulario(prov)" class="btn btn-outline-warning btn-sm" cTooltip="Editar proveedor"
+            cTooltipPlacement="top">
+            <img class="img-fluid" ngSrc="./assets/images/edit.png" width="32" height="32" alt="Editar icon" />
+          </button>
+        </div>
+      </c-card-header>
+
+      <!-- BODY -->
+      <c-card-body>
+        <p class="text-muted">
+          RUC: <strong>{{ prov.ruc }}</strong><br />
+          Contacto: {{ prov.contacto || 'No registrado' }}<br />
+          Ubicación: {{ prov.ubicacion || 'No registrado' }}
+        </p>
+
+        <div class="mt-4 pt-3 border-top d-flex align-items-center justify-content-between">
+          <!-- Switch estado -->
+          <div class="form-check form-switch d-flex align-items-center gap-2 cursor-pointer">
+            <input class="form-check-input cursor-pointer" type="checkbox" role="switch"
+              [checked]="prov.estado === 'ACTIVO'" (change)="onToggleEstado(prov)"
+              [disabled]="loadingSwitch === prov.idProveedor" />
+
+            <label class="form-check-label cursor-pointer mb-0">
+              {{ prov.estado === 'ACTIVO' ? 'Inactivar' : 'Activar' }}
+            </label>
+
+            <span *ngIf="loadingSwitch === prov.idProveedor" class="ms-2">
+              <span class="spinner-border spinner-border-sm"></span>
+            </span>
+          </div>
+
+          <!-- Estado -->
+          <span class="badge rounded-pill" [class.bg-success]="prov.estado === 'ACTIVO'"
+            [class.bg-danger]="prov.estado === 'INACTIVO'">
+            {{ prov.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}
+          </span>
+        </div>
+      </c-card-body>
+    </c-card>
+  </div>
+</div>

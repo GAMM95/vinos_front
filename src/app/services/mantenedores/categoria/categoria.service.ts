@@ -27,17 +27,15 @@ export class CategoriaService {
   /** Registrar categoría */
   registrarCategoria(categoria: any) {
     return this.http.post<ResponseVO>(this.baseUrl, categoria).pipe(
-      tap(() =>
-        this.logger.info(
-          '📥 [CategoriaService] Categoría registrada correctamente'
-        )
-      ),
+      tap((res) => this.logger.info(`📥 [CategoriaService] ${res.message}`)),
       catchError((err) => {
-        this.logger.error(
-          '❌ [CategoriaService] Error registrarCategoria:',
-          err
-        );
-        return of(null);
+        this.logger.error('❌ Error registrarCategoria:', err);
+
+        return of({
+          success: false,
+          message: err.error?.message || 'Error al registrar categoría',
+          data: null,
+        } as ResponseVO);
       })
     );
   }
@@ -45,42 +43,41 @@ export class CategoriaService {
   /** Actualizar categoría */
   actualizarCategoria(id: number, categoria: any) {
     return this.http.put<ResponseVO>(`${this.baseUrl}/${id}`, categoria).pipe(
-      tap(() =>
-        this.logger.info(
-          `✏️ [CategoriaService] Categoría actualizada (ID: ${id})`
-        )
-      ),
+      tap((res) => this.logger.info(`✏️ [CategoriaService] ${res.message}`)),
       catchError((err) => {
-        this.logger.error(
-          '❌ [CategoriaService] Error actualizarCategoria:',
-          err
-        );
-        return of(null);
+        this.logger.error('❌ Error actualizarCategoria:', err);
+
+        return of({
+          success: false,
+          message: err.error?.message || 'Error al actualizar categoría',
+          data: null,
+        } as ResponseVO);
       })
     );
   }
 
-  /** Cambiar estado (activar/inactivar) */
+  /** Cambiar estado */
   cambiarEstado(id: number) {
     return this.http.patch<ResponseVO>(`${this.baseUrl}/${id}/estado`, {}).pipe(
-      tap(() =>
-        this.logger.info(
-          `🔄 [CategoriaService] Estado de categoría cambiado (ID: ${id})`
-        )
-      ),
+      tap((res) => this.logger.info(`🔄 [CategoriaService] ${res.message}`)),
       catchError((err) => {
-        this.logger.error('❌ [CategoriaService] Error cambiarEstado:', err);
-        return of(null);
+        this.logger.error('❌ Error cambiarEstado:', err);
+
+        return of({
+          success: false,
+          message: err.error?.message || 'Error al cambiar estado',
+          data: null,
+        } as ResponseVO);
       })
     );
   }
 
-  /** Combo de categorías */
+  /** Combo categorías */
   comboCategorias() {
     return this.http.get<ResponseVO>(`${this.baseUrl}/combo`).pipe(
       map((res) => res.data),
       catchError((err) => {
-        this.logger.error('❌ [CategoriaService] Error comboCategorias:', err);
+        this.logger.error('❌ Error comboCategorias:', err);
         return of([]);
       })
     );

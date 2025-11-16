@@ -39,17 +39,29 @@
                     <input formControlName="password" cFormControl placeholder="Contraseña" type="password" />
                   </c-input-group>
 
-                  <!-- Botones de inicio de sesión -->
-                  <c-row>
-                    <c-col xs="4">
-                      <button cButton class="px-4" color="primary" type="submit" [disabled]="loading">
-                        {{loading ? 'Ingresando...' : 'Ingresar'}}
-                      </button>
-                    </c-col>
-                    <c-col class="text-end" xs="8">
-                      <button cButton class="px-0 text-body-secondary" color="link"> ¿Olvidaste tu contraseña? </button>
-                    </c-col>
-                  </c-row>
+                  <!-- Botón de ingresar -->
+                  <c-col class="d-flex justify-content-center mb-2 mt-3">
+                    <button cButton class="px-4 d-flex align-items-center gap-2" color="primary" type="submit"
+                      [disabled]="loading">
+
+                      <span *ngIf="loading" class="d-flex align-items-center">
+                        <span class="spinner-border spinner-border-sm"></span>
+                      </span>
+
+                      <span>
+                        {{ loading ? 'Iniciando sesión...' : 'Ingresar' }}
+                      </span>
+
+                    </button>
+                  </c-col>
+
+                  <!-- Botón de olvidaste contraseña -->
+                  <c-col class="d-flex justify-content-center">
+                    <button cButton class="px-0 text-body-secondary" color="link">
+                      ¿Olvidaste tu contraseña?
+                    </button>
+                  </c-col>
+
                 </form>
               </c-card-body>
             </c-card>

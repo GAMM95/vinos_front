@@ -41,24 +41,63 @@ export class CategoriaFormComponent implements OnChanges {
   }
 
   guardarCategoria() {
-    if (this.form.invalid) return;
+    // Mensaje de error usando validators
+    this.form.markAllAsTouched();
 
-    const data = this.form.value;
+    const nombre = this.form.get('nombre')?.value?.trim();
+    const descripcion = this.form.get('descripcion')?.value?.trim();
 
+    // Validacion de campos vacios
+    if (!nombre && !descripcion) {
+      alert('Por favor, complete todos los campos requeridos.');
+      return;
+    }
+    if (!nombre) {
+      alert('El campo "Nombre" es obligatorio.');
+      return;
+    }
+    if (!descripcion) {
+      alert('El campo "Descripción" es obligatorio.');
+      return;
+    }
+
+    const data = { nombre, descripcion };
+
+    console.log('Datos a enviar:', data);
+
+    // Registrar categoria
     if (this.modo === 'crear') {
       this.categoriaService.registrarCategoria(data).subscribe({
-        next: () => {
-          this.refresh.emit();
-          this.close.emit();
+        next: (res) => {
+          console.log(`📥 [CategoriaFormComponent] ${res.message}`);
+          alert(res.message);
+
+          if (res.success) {
+            this.refresh.emit();
+            this.close.emit();
+          }
+        },
+        error: (err) => {
+          alert(err.error?.message || 'Error inesperado');
         },
       });
+
+      // Actualizar categoria
     } else if (this.categoria) {
       this.categoriaService
         .actualizarCategoria(this.categoria.idCategoria, data)
         .subscribe({
-          next: () => {
-            this.refresh.emit();
-            this.close.emit();
+          next: (res) => {
+            console.log(`✏️ [CategoriaFormComponent] ${res.message}`);
+            alert(res.message);
+
+            if (res.success) {
+              this.refresh.emit();
+              this.close.emit();
+            }
+          },
+          error: (err) => {
+            alert(err.error?.message || 'Error inesperado');
           },
         });
     }

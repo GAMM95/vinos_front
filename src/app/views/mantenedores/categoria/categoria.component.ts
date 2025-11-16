@@ -1,5 +1,4 @@
 import { Component, ViewChild } from '@angular/core';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
 import {
   FormControl,
   FormGroup,
@@ -19,9 +18,12 @@ import {
   ModalHeaderComponent,
   ModalTitleDirective,
   ModalToggleDirective,
+  ButtonDirective,
+  TooltipDirective,
 } from '@coreui/angular';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { CategoriaFormComponent } from './categoria-form/categoria-form.component';
-
+import { InfoPanelComponent } from './../../../shared/components/info-panel/info-panel.component';
 @Component({
   selector: 'app-categoria',
   standalone: true,
@@ -29,27 +31,31 @@ import { CategoriaFormComponent } from './categoria-form/categoria-form.componen
   styleUrls: ['./categoria.component.scss'],
   imports: [
     CommonModule,
+    NgOptimizedImage,
     CardComponent,
     CardHeaderComponent,
     CardBodyComponent,
     ReactiveFormsModule,
     FormsModule,
-    NgOptimizedImage,
     ModalBodyComponent,
     ModalComponent,
     ModalFooterComponent,
     ModalHeaderComponent,
     ModalTitleDirective,
     ModalToggleDirective,
+    ButtonDirective,
+    TooltipDirective,
     CategoriaFormComponent,
+    InfoPanelComponent,
   ],
 })
 export class CategoriaComponent {
   categorias: any[] = [];
   loading = true;
-
   loadingSwitch: number | null = null;
+
   searchControl: FormControl = new FormControl('');
+
   formCategoria: FormGroup = new FormGroup({
     nombre: new FormControl(''),
     descripcion: new FormControl(''),
@@ -57,7 +63,8 @@ export class CategoriaComponent {
 
   modo: 'crear' | 'editar' = 'crear';
   categoriaSeleccionada: any | null = null;
-  modalVisible = false; // ✅ controla la visibilidad del modal
+
+  modalVisible = false;
 
   @ViewChild('modalCategoria') modalCategoria!: ModalComponent;
 
@@ -86,76 +93,59 @@ export class CategoriaComponent {
   cargarCategorias(): void {
     this.loading = true;
 
-    console.info('🔄 Cargando categorías...');
-
     this.categoriaService.listarCategorias().subscribe({
       next: (data) => {
         this.categorias = data;
         this.loading = false;
-
         console.log(`✅ Se cargaron ${data.length} categorías`);
       },
       error: (err) => {
         this.categorias = [];
         this.loading = false;
-
-        console.error('❌ Error al cargar categorías', err);
         alert('Error al cargar categorías.');
+        console.error('❌ Error al cargar categorías', err);
       },
     });
   }
 
   filtrarCategorias(termino: string) {
     this.loading = true;
-
     console.info(`🔎 Filtrando categorías por: "${termino}"`);
-
     this.categoriaService.listarCategorias().subscribe({
       next: (data) => {
         this.categorias = data.filter((c: any) =>
           c.nombre?.toLowerCase().includes(termino.toLowerCase())
         );
         this.loading = false;
-
         console.log(`✅ Resultados encontrados: ${this.categorias.length}`);
       },
       error: (err) => {
         this.loading = false;
-
         console.error('❌ Error al filtrar categorías', err);
-        alert('Error al filtrar categorías.');
       },
     });
   }
 
   onToggleEstado(cat: any) {
     this.loadingSwitch = cat.idCategoria;
-
     const nuevoEstado = cat.estado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO';
-
     console.info(
       `🔄 Cambiando estado de categoría (ID: ${cat.idCategoria}) → ${nuevoEstado}`
     );
 
     this.categoriaService.cambiarEstado(cat.idCategoria).subscribe({
-      next: () => {
-        cat.estado = nuevoEstado;
-        this.loadingSwitch = null;
+      next: (res) => {
+        console.log(`🔄 [Estado] ${res.message}`);
+        alert(res.message);
 
-        console.log(
-          `✅ Estado actualizado correctamente (ID: ${cat.idCategoria}) → ${nuevoEstado}`
-        );
-
-        // Mensaje simple
-        if (nuevoEstado === 'ACTIVO') {
-          alert('Categoría activada correctamente');
-        } else {
-          alert('Categoría inactivada correctamente');
+        if (res.success) {
+          cat.estado = nuevoEstado;
         }
+
+        this.loadingSwitch = null;
       },
       error: (err) => {
         this.loadingSwitch = null;
-
         console.error(
           `❌ Error al cambiar estado (ID: ${cat.idCategoria})`,
           err
@@ -167,7 +157,6 @@ export class CategoriaComponent {
 
   abrirFormulario(cat?: any) {
     if (cat) {
-      // modo edición
       this.modo = 'editar';
       this.categoriaSeleccionada = cat;
       this.formCategoria.patchValue({
@@ -175,7 +164,6 @@ export class CategoriaComponent {
         descripcion: cat.descripcion,
       });
     } else {
-      // modo creación
       this.modo = 'crear';
       this.categoriaSeleccionada = null;
       this.formCategoria.reset();
@@ -186,23 +174,30 @@ export class CategoriaComponent {
 
   guardar() {
     if (this.formCategoria.invalid) return;
-
     const data = this.formCategoria.value;
 
     if (this.modo === 'crear') {
       this.categoriaService.registrarCategoria(data).subscribe({
-        next: () => {
-          this.modalVisible = false; // ✅ cierra el modal
-          this.cargarCategorias();
+        next: (res) => {
+          console.log(`📥 [Crear] ${res.message}`);
+          alert(res.message);
+          if (res.success) {
+            this.modalVisible = false;
+            this.cargarCategorias();
+          }
         },
       });
     } else if (this.categoriaSeleccionada) {
       this.categoriaService
         .actualizarCategoria(this.categoriaSeleccionada.idCategoria, data)
         .subscribe({
-          next: () => {
-            this.modalVisible = false; // ✅ cierra el modal
-            this.cargarCategorias();
+          next: (res) => {
+            console.log(`✏️ [Editar] ${res.message}`);
+            alert(res.message);
+            if (res.success) {
+              this.modalVisible = false;
+              this.cargarCategorias();
+            }
           },
         });
     }

@@ -4,6 +4,7 @@ import { UsuarioService } from '../../../services/sistema/usuario/usuario.servic
 import { Usuario } from '../../../models/usuario';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { InfoPanelComponent } from './../../../shared/components/info-panel/info-panel.component';
 
 import {
   CardComponent,
@@ -15,6 +16,7 @@ import {
   FormFloatingDirective,
   FormControlDirective,
   FormLabelDirective,
+  TooltipDirective,
 } from '@coreui/angular';
 
 @Component({
@@ -35,7 +37,9 @@ import {
     FormControlDirective,
     FormLabelDirective,
     ReactiveFormsModule,
+    TooltipDirective,
     FormsModule,
+    InfoPanelComponent,
   ],
 })
 export class UsuarioComponent implements OnInit, AfterViewInit {
@@ -91,14 +95,16 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
     console.info(`🔧 Activando usuario ID: ${usuarioId}`);
 
     this.usuarioService.activarUsuario(usuarioId).subscribe({
-      next: () => {
-        console.log(`✅ Usuario ${usuarioId} activado correctamente`);
-        alert('Usuario activado correctamente');
-        this.cargarUsuarios();
+      next: (res) => {
+        if (!res) return;
+        console.log(`✅ [UsuarioComponent] ${res.message}`);
+        alert(res.message); 
+        if (res.success) this.cargarUsuarios();
       },
       error: (err) => {
+        const mensaje = err.error?.message || 'Error al activar usuario';
         console.error(`❌ Error al activar usuario ${usuarioId}`, err);
-        alert('Error al activar el usuario');
+        alert(mensaje); 
       },
     });
   }
@@ -107,14 +113,16 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
     console.info(`🔧 Inactivando usuario ID: ${usuarioId}`);
 
     this.usuarioService.inactivarUsuario(usuarioId).subscribe({
-      next: () => {
-        console.log(`✅ Usuario ${usuarioId} inactivado correctamente`);
-        alert('Usuario inactivado correctamente');
-        this.cargarUsuarios();
+      next: (res) => {
+        if (!res) return;
+        console.log(`✅ [UsuarioComponent] ${res.message}`);
+        alert(res.message); 
+        if (res.success) this.cargarUsuarios();
       },
       error: (err) => {
+        const mensaje = err.error?.message || 'Error al inactivar usuario';
         console.error(`❌ Error al inactivar usuario ${usuarioId}`, err);
-        alert('Error al inactivar el usuario');
+        alert(mensaje); 
       },
     });
   }

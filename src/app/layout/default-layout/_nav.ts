@@ -21,12 +21,12 @@ export const navItems: INavData[] = [
   {
     name: 'Categorías',
     url: '/mantenedores/categorias',
-    iconComponent: { name: 'cil-user-follow' },
+    iconComponent: { name: 'cil-badge' },
   },
   {
     name:'Proveedores',
     url:'/mantenedores/proveedores',
-    iconComponent:{name:'cil-user-follow'}
+    iconComponent:{name:'cil-people'},
   },
 
   // Seccion de Sistema

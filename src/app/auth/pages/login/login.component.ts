@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { NgStyle } from '@angular/common';
+import { NgStyle,CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import { RouterModule, Router } from '@angular/router';
 import {
@@ -25,6 +25,7 @@ import { LoggerService } from '../../../core/services/logger.service';
   templateUrl: './login.component.html',
   standalone: true,
   imports: [
+    CommonModule,
     ContainerComponent,
     RowComponent,
     ColComponent,
@@ -113,7 +114,7 @@ export class LoginComponent {
         this.loading = false;
 
         // Mostrar mensaje del backend en consola
-        window.alert(res.message); // <-- aquí aparece el mensaje del SP/backend
+        window.alert(res.message); 
         console.log('Mensaje backend:', res.message);
 
         if (res.success) {
