@@ -5,7 +5,9 @@ export interface Usuario {
   persona: Persona;
   username: string;
   password?: string | null;
+  passwordNueva?: string | null;
   rol: string;
   estado: string;
-  nombreCompleto?: string; 
+  rutaFoto?: string | null;
+  nombreCompleto?: string;
 }

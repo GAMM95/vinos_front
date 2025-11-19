@@ -15,6 +15,14 @@ export const routes: Routes = [
           title: 'Usuarios',
         },
       },
+      {
+        path: 'perfil',
+        loadComponent: () =>
+          import('./profile/profile.component').then((m) => m.ProfileComponent),
+        data: {
+          title: 'Perfil',
+        },
+      },
     ],
   },
 ];

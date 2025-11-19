@@ -24,9 +24,19 @@ export const navItems: INavData[] = [
     iconComponent: { name: 'cil-badge' },
   },
   {
-    name:'Proveedores',
-    url:'/mantenedores/proveedores',
-    iconComponent:{name:'cil-people'},
+    name: 'Proveedores',
+    url: '/mantenedores/proveedores',
+    iconComponent: { name: 'cil-people' },
+  },
+  {
+    name: 'Presentacion de vinos',
+    url: '/mantenedores/presentacion-de-vinos',
+    iconComponent: { name: 'cil-gradient' },
+  },
+  {
+    name: 'Catálogos',
+    url: '/mantenedores/catalogos',
+    iconComponent: { name: 'cil-basket' },
   },
 
   // Seccion de Sistema
@@ -34,11 +44,16 @@ export const navItems: INavData[] = [
     title: true,
     name: 'Sistema',
   },
-  // Items de mantenedores
+  // Items de sistema
   {
     name: 'Usuarios',
     url: '/sistema/usuarios',
     iconComponent: { name: 'cil-user-follow' },
+  },
+  {
+    name: 'Perfil',
+    url: '/sistema/perfil',
+    iconComponent: { name: 'cil-user' },
   },
 
   // Seccion de temas

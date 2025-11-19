@@ -12,10 +12,7 @@
   </c-modal-body>
 
   <c-modal-footer>
-    <button (click)="modalVisible = false" cButton color="secondary">
-      Cancelar
-    </button>
-
+    <button (click)="modalVisible = false" cButton color="secondary"> Cancelar </button>
     <button cButton color="primary" (click)="formProveedorComponent.guardarProveedor()">
       {{ modo === 'crear' ? 'Registrar' : 'Actualizar' }}
     </button>
@@ -59,7 +56,9 @@
 
 <!-- Sin resultados -->
 <div *ngIf="!loading && proveedores.length === 0" class="text-center text-muted fs-5 py-5">
-  <img class="img-fluid" ngSrc="./assets/images/empty.png" width="75" height="75" alt="Info icon" />
+  <div>
+    <img class="img-fluid" ngSrc="./assets/images/empty.png" width="75" height="75" alt="Info icon" />
+  </div>
   No se encontraron proveedores disponibles.
 </div>
 
@@ -76,7 +75,7 @@
 
           <!-- SIN codProveedor (no existe en el modelo) -->
           <span class="text-body-secondary">
-            ID: {{ prov.idProveedor }}
+            Código: {{ prov.codProveedor }}
           </span>
         </div>
 

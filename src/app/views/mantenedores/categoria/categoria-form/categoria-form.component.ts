@@ -5,10 +5,15 @@ import {
   EventEmitter,
   Output,
 } from '@angular/core';
-import { ReactiveFormsModule, FormGroup } from '@angular/forms';
+import {
+  ReactiveFormsModule,
+  FormGroup,
+  FormControl,
+  Validators,
+} from '@angular/forms';
 import { FormModule, ButtonModule } from '@coreui/angular';
 import { CategoriaService } from '../../../../services/mantenedores/categoria/categoria.service';
-
+import { Categoria } from '../../../../models/categoria';
 @Component({
   selector: 'app-categoria-form',
   standalone: true,
@@ -17,13 +22,16 @@ import { CategoriaService } from '../../../../services/mantenedores/categoria/ca
   styleUrls: ['./categoria-form.component.scss'],
 })
 export class CategoriaFormComponent implements OnChanges {
-  @Input() categoria: any | null = null;
-  @Input() form!: FormGroup;
-
+  @Input() categoria: Categoria | null = null;
   @Output() close = new EventEmitter<void>();
   @Output() refresh = new EventEmitter<void>();
 
   modo: 'crear' | 'editar' = 'crear';
+
+  form: FormGroup = new FormGroup({
+    nombre: new FormControl('', Validators.required),
+    descripcion: new FormControl('', Validators.required),
+  });
 
   constructor(private categoriaService: CategoriaService) {}
 
@@ -52,12 +60,13 @@ export class CategoriaFormComponent implements OnChanges {
       alert('Por favor, complete todos los campos requeridos.');
       return;
     }
-    if (!nombre) {
-      alert('El campo "Nombre" es obligatorio.');
-      return;
-    }
-    if (!descripcion) {
-      alert('El campo "Descripción" es obligatorio.');
+
+    const errores: string[] = [];
+    if (!nombre) errores.push('El campo "Nombre" es obligatorio.');
+    if (!descripcion) errores.push('El campo "Descripción" es obligatorio.');
+
+    if (errores.length > 0) {
+      alert(errores.join('\n'));
       return;
     }
 
@@ -85,7 +94,7 @@ export class CategoriaFormComponent implements OnChanges {
       // Actualizar categoria
     } else if (this.categoria) {
       this.categoriaService
-        .actualizarCategoria(this.categoria.idCategoria, data)
+        .actualizarCategoria(this.categoria.idCategoria!, data)
         .subscribe({
           next: (res) => {
             console.log(`✏️ [CategoriaFormComponent] ${res.message}`);

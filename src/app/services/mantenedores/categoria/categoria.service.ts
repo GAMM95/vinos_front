@@ -4,6 +4,7 @@ import { catchError, map, of, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
+import { Categoria } from '../../../models/categoria';
 
 @Injectable({
   providedIn: 'root',
@@ -12,17 +13,6 @@ export class CategoriaService {
   private baseUrl = `${environment.apiUrl}/api/categorias`;
 
   constructor(private http: HttpClient, private logger: LoggerService) {}
-
-  /** Listar categorías */
-  listarCategorias() {
-    return this.http.get<ResponseVO>(this.baseUrl).pipe(
-      map((res) => res.data),
-      catchError((err) => {
-        this.logger.error('❌ [CategoriaService] Error listarCategorias:', err);
-        return of([]);
-      })
-    );
-  }
 
   /** Registrar categoría */
   registrarCategoria(categoria: any) {
@@ -57,19 +47,24 @@ export class CategoriaService {
   }
 
   /** Cambiar estado */
-  cambiarEstado(id: number) {
-    return this.http.patch<ResponseVO>(`${this.baseUrl}/${id}/estado`, {}).pipe(
-      tap((res) => this.logger.info(`🔄 [CategoriaService] ${res.message}`)),
-      catchError((err) => {
-        this.logger.error('❌ Error cambiarEstado:', err);
+  cambiarEstado(idCategoria: number, activo: boolean) {
+    return this.http
+      .patch<ResponseVO>(
+        `${this.baseUrl}/${idCategoria}/estado?activo=${activo}`,
+        {}
+      )
+      .pipe(
+        tap((res) => this.logger.info(`🔄 [CategoriaService] ${res.message}`)),
+        catchError((err) => {
+          this.logger.error('❌[CategoriaService] Error cambiarEstado:', err);
 
-        return of({
-          success: false,
-          message: err.error?.message || 'Error al cambiar estado',
-          data: null,
-        } as ResponseVO);
-      })
-    );
+          return of({
+            success: false,
+            message: err.error?.message || 'Error al cambiar estado',
+            data: null,
+          } as ResponseVO);
+        })
+      );
   }
 
   /** Combo categorías */
@@ -78,6 +73,17 @@ export class CategoriaService {
       map((res) => res.data),
       catchError((err) => {
         this.logger.error('❌ Error comboCategorias:', err);
+        return of([]);
+      })
+    );
+  }
+
+  /** Listar categorías */
+  listarCategorias() {
+    return this.http.get<ResponseVO>(this.baseUrl).pipe(
+      map((res) => res.data),
+      catchError((err) => {
+        this.logger.error('❌ [CategoriaService] Error listarCategorias:', err);
         return of([]);
       })
     );

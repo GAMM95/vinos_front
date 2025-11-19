@@ -18,7 +18,7 @@ export const routes: Routes = [
         },
       },
       {
-        path:'proveedores',
+        path: 'proveedores',
         loadComponent: () =>
           import('./proveedor/proveedor.component').then(
             (m) => m.ProveedorComponent
@@ -26,7 +26,27 @@ export const routes: Routes = [
         data: {
           title: 'Proveedores',
         },
-      }
+      },
+      {
+        path: 'presentacion-de-vinos',
+        loadComponent: () =>
+          import('./presentacion/presentacion.component').then(
+            (m) => m.PresentacionComponent
+          ),
+        data: {
+          title: 'Presentacion de vinos',
+        },
+      },
+      {
+        path: 'catalogos',
+        loadComponent: () =>
+          import('./catalogo/catalogo.component').then(
+            (m) => m.CatalogoComponent
+          ),
+        data: {
+          title: 'Catalogos',
+        },
+      },
     ],
   },
 ];

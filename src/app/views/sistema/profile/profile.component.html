@@ -1,45 +1,68 @@
-<c-row class="mb-4">
-  <!-- Información de usuario -->
-  <c-col xl="4" lg="5" class="mb-4">
-    <c-card class="h-100 shadow-sm">
-      <c-card-body class="text-center">
-        <c-avatar size="xl" shape="rounded-circle" src="./assets/images/avatars/8.jpg" class="mb-3"></c-avatar>
-        <h4 class="fw-bold mb-1">Jessica Williams</h4>
-        <p class="text-muted mb-2">Full Stack Developer</p>
-        <c-badge color="success" class="mb-2">Active</c-badge>
+<!-- Bloque principal -->
+<c-row class="mb-4" *ngIf="usuario">
 
-        <div class="d-flex justify-content-center gap-2 mt-3">
-          <button class="btn btn-primary btn-sm">Edit Profile</button>
-          <button class="btn btn-outline-secondary btn-sm">Settings</button>
+  <!-- Panel izquierdo: Perfil -->
+  <c-col xl="4" lg="5" class="mb-4">
+    <c-card class="h-100 shadow-sm border-0">
+      <c-card-body class="text-center p-4">
+
+        <c-avatar size="xl" shape="rounded-circle" [src]="fotoPerfil" class="mb-3 shadow-sm">
+        </c-avatar>
+
+        <h4 class="fw-bold mb-1">
+          {{ usuario.persona.nombres }} {{ usuario.persona.apellidoPaterno }} {{ usuario.persona.apellidoMaterno }}
+        </h4>
+
+        <p class="text-muted mb-2 fs-6">{{ usuario.rol }}</p>
+
+        <c-badge [color]="usuario.estado === 'ACTIVO' ? 'success' : 'danger'" class="px-3 py-2">
+          {{ usuario.estado }}
+        </c-badge>
+
+        <hr class="my-4">
+
+        <div class="text-start px-3">
+          <h6 class="text-muted text-uppercase small mb-2">Contacto</h6>
+          <p class="mb-1"><strong>Celular:</strong> {{ usuario.persona.celular || 'No registrado' }}</p>
+          <p class="mb-1"><strong>Email:</strong> {{ usuario.username }}</p>
         </div>
+
       </c-card-body>
     </c-card>
   </c-col>
 
-  <!-- Detalles adicionales -->
+  <!-- Panel derecho: Detalles -->
   <c-col xl="8" lg="7">
-    <c-card class="shadow-sm">
-      <c-card-header>
-        <h5 class="mb-0">Profile Details</h5>
+    <c-card class="shadow-sm border-0">
+      <c-card-header class="py-3">
+        <h5 class="mb-0 fw-bold">Detalles del Perfil</h5>
       </c-card-header>
-      <c-card-body>
-        <c-row class="mb-3">
-          <c-col md="6"><strong>Email:</strong> jessica.williams@example.com</c-col>
-          <c-col md="6"><strong>Username:</strong> jessica.w</c-col>
-        </c-row>
-        <c-row class="mb-3">
-          <c-col md="6"><strong>Phone:</strong> +1 234 567 890</c-col>
-          <c-col md="6"><strong>Location:</strong> New York, USA</c-col>
-        </c-row>
-        <c-row>
-          <c-col>
-            <strong>Bio:</strong>
-            <p class="text-muted">
-              Passionate developer with 5+ years of experience in Angular, Spring Boot, and building scalable web applications.
-            </p>
-          </c-col>
-        </c-row>
+
+      <c-card-body class="px-4 py-3">
+
+        <dl class="row mb-3">
+          <dt class="col-sm-4 fw-bold">Username</dt>
+          <dd class="col-sm-8">{{ usuario.username }}</dd>
+
+          <dt class="col-sm-4 fw-bold">Rol</dt>
+          <dd class="col-sm-8">{{ usuario.rol }}</dd>
+
+          <dt class="col-sm-4 fw-bold">Estado</dt>
+          <dd class="col-sm-8">{{ usuario.estado }}</dd>
+
+          <dt class="col-sm-4 fw-bold">Celular</dt>
+          <dd class="col-sm-8">{{ usuario.persona.celular || 'No registrado' }}</dd>
+
+          <dt class="col-sm-4 fw-bold">Domicilio</dt>
+          <dd class="col-sm-8">{{ usuario.persona.domicilio || 'No registrado' }}</dd>
+        </dl>
+
       </c-card-body>
     </c-card>
   </c-col>
 </c-row>
+
+<!-- Loading -->
+<div *ngIf="cargando" class="text-center py-5">
+  <p class="fs-5 text-muted">Cargando perfil...</p>
+</div>

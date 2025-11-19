@@ -1,5 +1,16 @@
-import { Component, Input, OnChanges, EventEmitter, Output } from '@angular/core';
-import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
+import {
+  Component,
+  Input,
+  OnChanges,
+  EventEmitter,
+  Output,
+} from '@angular/core';
+import {
+  FormGroup,
+  FormControl,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { FormModule, ButtonModule } from '@coreui/angular';
 import { ProveedorService } from '../../../../services/mantenedores/proveedor/proveedor.service';
 import { Proveedor } from '../../../../models/proveedor';
@@ -51,14 +62,20 @@ export class ProveedorFormComponent implements OnChanges {
   guardarProveedor() {
     this.form.markAllAsTouched();
 
-    const errores: string[] = [];
-
     const razonSocial = this.form.get('razonSocial')?.value?.trim();
     const ruc = this.form.get('ruc')?.value?.trim();
     const contacto = this.form.get('contacto')?.value?.trim();
     const ubicacion = this.form.get('ubicacion')?.value?.trim();
 
-    // Validaciones
+    // Si todos los campos están vacíos
+    if (!razonSocial && !ruc && !contacto && !ubicacion) {
+      alert('Por favor, complete todos los campos requeridos.');
+      return;
+    }
+
+    const errores: string[] = [];
+
+    // Validaciones individuales
     if (!razonSocial) errores.push('El campo "Razón Social" es obligatorio.');
     if (!ruc) {
       errores.push('El campo "RUC" es obligatorio.');

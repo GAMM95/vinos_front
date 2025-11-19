@@ -7,8 +7,9 @@
   </c-modal-header>
 
   <c-modal-body>
-    <app-categoria-form #formCategoriaComponent [form]="formCategoria" [categoria]="categoriaSeleccionada"
-      (close)="modalVisible = false" (refresh)="cargarCategorias()"></app-categoria-form>
+    <app-categoria-form #formCategoriaComponent [categoria]="categoriaSeleccionada" (close)="modalVisible = false"
+      (refresh)="cargarCategorias()">
+    </app-categoria-form>
   </c-modal-body>
 
   <c-modal-footer>

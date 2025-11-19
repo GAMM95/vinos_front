@@ -1,9 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import {
-  FormControl,
-  ReactiveFormsModule,
-  FormsModule,
-} from '@angular/forms';
+import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 import { ProveedorService } from '../../../services/mantenedores/proveedor/proveedor.service';
@@ -99,17 +95,20 @@ export class ProveedorComponent {
           estado: p.estado?.toUpperCase() === 'ACTIVO' ? 'ACTIVO' : 'INACTIVO',
         }));
         this.loading = false;
+        console.log(`✅ Se cargaron ${data.length} proveedores`);
       },
-      error: () => {
+      error: (err) => {
         this.proveedores = [];
         this.loading = false;
         alert('Error al cargar proveedores.');
+        console.error('❌ Error al cargar proveedores', err);
       },
     });
   }
 
   filtrarProveedores(termino: string) {
     this.loading = true;
+    console.info(`🔎 Filtrando proveedores por: "${termino}"`);
     this.proveedorService.filtrarProveedor(termino).subscribe({
       next: (data: Proveedor[]) => {
         this.proveedores = data.map((p) => ({
@@ -117,10 +116,11 @@ export class ProveedorComponent {
           estado: p.estado?.toUpperCase() === 'ACTIVO' ? 'ACTIVO' : 'INACTIVO',
         }));
         this.loading = false;
+        console.log(`✅ Resultados encontrados: ${this.proveedores.length}`);
       },
       error: (err) => {
         this.loading = false;
-        console.error(err);
+        console.error('❌ Error al filtrar categorías', err);
       },
     });
   }
@@ -138,22 +138,31 @@ export class ProveedorComponent {
     const nuevoEstado: EstadoProveedor =
       prov.estado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO';
 
+    console.info(
+      `🔄 Cambiando estado de categoría (ID: ${prov.idProveedor}) → ${nuevoEstado}`
+    );
     this.proveedorService
       .cambiarEstado(prov.idProveedor, nuevoEstado === 'ACTIVO')
       .subscribe({
         next: (res) => {
+          console.log(`🔄 [Estado] ${res.message}`);
           alert(res.message);
           if (res.success) prov.estado = nuevoEstado;
           this.loadingSwitch = null;
         },
-        error: () => {
+        error: (err) => {
           this.loadingSwitch = null;
+          console.error(
+            `❌ Error al cambiar estado (ID: ${prov.idProveedor})`,
+            err
+          );
           alert('Error al cambiar estado.');
         },
       });
   }
 
   abrirFormulario(prov?: Proveedor) {
+    console.log('Abriendo formulario de proveedor...');
     this.proveedorSeleccionado = prov || null;
     this.modo = prov ? 'editar' : 'crear';
     this.modalVisible = true;
