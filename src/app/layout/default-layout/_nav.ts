@@ -12,6 +12,18 @@ export const navItems: INavData[] = [
     // }
   },
 
+  // Session Productos
+  {
+    title: true,
+    name: 'Productos',
+  },
+    // Items de productos
+   {
+    name: 'Vinos',
+    url: '/productos/vinos',
+    iconComponent: { name: 'cil-drop' },
+  },
+
   // Seccion de mantenedores
   {
     title: true,

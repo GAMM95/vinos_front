@@ -1,68 +1,126 @@
-<!-- Bloque principal -->
-<c-row class="mb-4" *ngIf="usuario">
+<app-info-panel
+  [text]="'Este módulo te permite ver y actualizar los datos de tu perfil, modificar tu foto y consultar tu información de usuario.'">
+</app-info-panel>
 
-  <!-- Panel izquierdo: Perfil -->
-  <c-col xl="4" lg="5" class="mb-4">
-    <c-card class="h-100 shadow-sm border-0">
-      <c-card-body class="text-center p-4">
+<!-- BLOQUE PRINCIPAL -->
+<c-row class="g-4" *ngIf="usuario">
 
-        <c-avatar size="xl" shape="rounded-circle" [src]="fotoPerfil" class="mb-3 shadow-sm">
-        </c-avatar>
+  <!-- PANEL IZQUIERDO MEJORADO -->
+  <c-col xl="4" lg="5">
+    <c-card class="h-100 shadow-sm border-0 rounded-4">
+      <div class="text-center p-4 pb-5 position-relative">
 
-        <h4 class="fw-bold mb-1">
+        <!-- CONTENEDOR DE FOTO CON BOTÓN SUPERPUESTO -->
+        <div style="position: relative; display: inline-block;">
+
+          <!-- FOTO -->
+          <div
+            class="mx-auto mb-3 rounded-circle shadow overflow-hidden d-flex justify-content-center align-items-center"
+            style="width: 200px; height: 200px;">
+            <img [src]="fotoPerfil" alt="Foto de perfil" class="w-100 h-100 object-fit-cover object-position-center">
+          </div>
+
+          <!-- BOTÓN FLOTANTE SUPERPUESTO -->
+          <label class="btn btn-info outline shadow-lg d-flex justify-content-center align-items-center" style="
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;">
+
+            <input type="file" accept="image/*" (change)="cambiarFoto($event)" hidden />
+            <svg cIcon name="cilCamera" class="text-white" style="width: 26px; height: 26px;"></svg>
+          </label>
+        </div>
+
+        <!-- Nombre -->
+        <h4 class="fw-bold mt-2 mb-0">
           {{ usuario.persona.nombres }} {{ usuario.persona.apellidoPaterno }} {{ usuario.persona.apellidoMaterno }}
         </h4>
 
-        <p class="text-muted mb-2 fs-6">{{ usuario.rol }}</p>
+        <h5 class="fw-semibold text-muted mt-2">
+          {{ usuario.username }}
+        </h5>
 
-        <c-badge [color]="usuario.estado === 'ACTIVO' ? 'success' : 'danger'" class="px-3 py-2">
+        <p class="text-muted mb-1">{{ usuario.rol }}</p>
+
+        <c-badge [color]="usuario.estado === 'ACTIVO' ? 'success' : 'danger'" class="px-4 py-2 rounded-pill">
           {{ usuario.estado }}
         </c-badge>
 
-        <hr class="my-4">
-
-        <div class="text-start px-3">
-          <h6 class="text-muted text-uppercase small mb-2">Contacto</h6>
-          <p class="mb-1"><strong>Celular:</strong> {{ usuario.persona.celular || 'No registrado' }}</p>
-          <p class="mb-1"><strong>Email:</strong> {{ usuario.username }}</p>
-        </div>
-
-      </c-card-body>
+      </div>
     </c-card>
   </c-col>
 
-  <!-- Panel derecho: Detalles -->
+
+  <!-- PANEL DERECHO -->
   <c-col xl="8" lg="7">
-    <c-card class="shadow-sm border-0">
-      <c-card-header class="py-3">
-        <h5 class="mb-0 fw-bold">Detalles del Perfil</h5>
+    <c-card class="shadow-sm border-0 rounded-4">
+
+      <c-card-header class="py-4 bg-body border-bottom rounded-top-4 d-flex justify-content-between align-items-center">
+
+        <h4 class="fw-bold mb-0">Detalles del Perfil</h4>
+
+        <button cButton color="info" class="px-3" (click)="editarPerfil()">
+          <svg cIcon name="cilPencil" class="text-white" style="width: 22px; height: 22px;"></svg>
+        </button>
+
       </c-card-header>
 
-      <c-card-body class="px-4 py-3">
+      <c-card-body class="px-4 py-4">
+        <c-row class="g-3">
 
-        <dl class="row mb-3">
-          <dt class="col-sm-4 fw-bold">Username</dt>
-          <dd class="col-sm-8">{{ usuario.username }}</dd>
+          <!-- Usuario -->
+          <c-col md="6">
+            <div class="p-3 rounded bg-body-tertiary shadow-sm">
+              <small class="text-muted text-uppercase fw-bold">Usuario</small>
+              <p class="mb-0 fs-5">{{ usuario.username }}</p>
+            </div>
+          </c-col>
 
-          <dt class="col-sm-4 fw-bold">Rol</dt>
-          <dd class="col-sm-8">{{ usuario.rol }}</dd>
+          <!-- Rol -->
+          <c-col md="6">
+            <div class="p-3 rounded bg-body-tertiary shadow-sm">
+              <small class="text-muted text-uppercase fw-bold">Rol</small>
+              <p class="mb-0 fs-5">{{ usuario.rol }}</p>
+            </div>
+          </c-col>
 
-          <dt class="col-sm-4 fw-bold">Estado</dt>
-          <dd class="col-sm-8">{{ usuario.estado }}</dd>
+          <!-- Estado -->
+          <c-col md="6">
+            <div class="p-3 rounded bg-body-tertiary shadow-sm">
+              <small class="text-muted text-uppercase fw-bold">Estado</small>
+              <p class="mb-0 fs-5">{{ usuario.estado }}</p>
+            </div>
+          </c-col>
 
-          <dt class="col-sm-4 fw-bold">Celular</dt>
-          <dd class="col-sm-8">{{ usuario.persona.celular || 'No registrado' }}</dd>
+          <!-- Celular -->
+          <c-col md="6">
+            <div class="p-3 rounded bg-body-tertiary shadow-sm">
+              <small class="text-muted text-uppercase fw-bold">Celular</small>
+              <p class="mb-0 fs-5">{{ usuario.persona.celular || 'No registrado' }}</p>
+            </div>
+          </c-col>
 
-          <dt class="col-sm-4 fw-bold">Domicilio</dt>
-          <dd class="col-sm-8">{{ usuario.persona.domicilio || 'No registrado' }}</dd>
-        </dl>
+          <!-- Domicilio -->
+          <c-col cols="12">
+            <div class="p-3 rounded bg-body-tertiary shadow-sm">
+              <small class="text-muted text-uppercase fw-bold">Domicilio</small>
+              <p class="mb-0 fs-5">{{ usuario.persona.domicilio || 'No registrado' }}</p>
+            </div>
+          </c-col>
 
+        </c-row>
       </c-card-body>
+
     </c-card>
   </c-col>
+
 </c-row>
 
-<!-- Loading -->
+<!-- LOADING -->
 <div *ngIf="cargando" class="text-center py-5">
   <p class="fs-5 text-muted">Cargando perfil...</p>
 </div>

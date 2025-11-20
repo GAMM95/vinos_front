@@ -98,6 +98,7 @@ import {
   cilAddressBook,
   cilBadge,
   cilGradient,
+  cilCamera,
 } from '@coreui/icons';
 
 import { signet } from './signet';
@@ -205,6 +206,7 @@ export const iconSubset = {
   cilAddressBook,
   cilBadge,
   cilGradient,
+  cilCamera,
 };
 
 export enum IconSubset {
@@ -309,4 +311,5 @@ export enum IconSubset {
   cilAddressBook = 'cilAddressBook',
   cilBadge = 'cilBadge',
   cilGradient = 'cilGradient',
+  cilCamera = 'cilCamera',
 }

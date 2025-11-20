@@ -40,6 +40,36 @@ export class UsuarioService {
       );
   }
 
+  // filtrarUsuarios(termino: string) {
+  //   return this.http
+  //     .get<ResponseVO<Usuario[]>>(`${this.baseUrl}/filtrar`, {
+  //       params: { termino },
+  //     })
+  //     .pipe(
+  //       tap(() =>
+  //         console.log(
+  //           'URL llamada:',
+  //           `${this.baseUrl}/filtrar?termino=${termino}`
+  //         )
+  //       ),
+  //       map((res) => {
+  //         const data = res.data;
+
+  //         if (!data) return [];
+
+  //         // Si el backend manda una lista → retornar tal cual
+  //         if (Array.isArray(data)) return data;
+
+  //         // Si el backend manda un objeto → envolverlo en una lista
+  //         return [data];
+  //       }),
+  //       catchError((err) => {
+  //         this.logger.error('❌ [UsuarioService] filtrarUsuarios:', err);
+  //         return of([]);
+  //       })
+  //     );
+  // }
+
   /** Activar usuario */
   activarUsuario(id: number) {
     return this.http
