@@ -17,26 +17,45 @@ export class PerfilService {
   obtenerPerfil(): Observable<Usuario | null> {
     const token = localStorage.getItem('token');
 
-    console.log('📌 TOKEN ENCONTRADO:', token);
-
     if (!token) {
-      console.warn('⚠️ No existe token, devolviendo null');
       return of(null);
     }
 
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
 
-    console.log('📌 Enviando petición a:', this.baseUrl);
-
     return this.http.get<ResponseVO<Usuario>>(this.baseUrl, { headers }).pipe(
       map((res) => {
-        console.log('📌 RESPUESTA DEL BACKEND:', res);
-        return res.data ?? null;
+        const u = res.data;
+        if (!u) return null;
+
+        return {
+          ...u,
+          urlFoto:
+            u.rutaFoto && u.rutaFoto.trim() !== ''
+              ? u.rutaFoto.startsWith('http')
+                ? u.rutaFoto
+                : `${environment.apiUrl}${u.rutaFoto}`
+              : 'assets/images/avatarSinFoto.png',
+        };
       }),
       catchError((err) => {
         console.error('❌ ERROR EN obtenerPerfil:', err);
         return of(null);
       })
+    );
+  }
+
+  actualizarFoto(foto: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('foto', foto);
+
+    const token = localStorage.getItem('token') ?? '';
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+
+    return this.http.post<any>(
+      `${environment.apiUrl}/usuarios/foto`,
+      formData,
+      { headers }
     );
   }
 }

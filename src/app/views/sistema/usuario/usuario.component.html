@@ -21,11 +21,12 @@
     <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
       <thead class="text-muted text-uppercase small">
         <tr>
-          <th class="text-center">ID</th>
-          <th>Username</th>
-          <th>Nombre Completo</th>
-          <th class="text-center">Estado</th>
-          <th class="text-center">Acciones</th>
+          <th class="bg-body-tertiary text-center">ID</th>
+          <th class="bg-body-tertiary text-center ">Foto</th>
+          <th class="bg-body-tertiary">Username</th>
+          <th class="bg-body-tertiary">Nombre Completo</th>
+          <th class="bg-body-tertiary text-center">Estado</th>
+          <th class="bg-body-tertiary text-center">Acciones</th>
         </tr>
       </thead>
 
@@ -33,6 +34,9 @@
       <tbody *ngIf="!loading && usuarios.length > 0">
         <tr *ngFor="let usuario of usuarios">
           <td class="text-center">{{ usuario.idUsuario }}</td>
+          <td class="text-center">
+            <img [src]="usuario.urlFoto" alt="foto usuario" class="rounded-circle" width="40" height="40" />
+          </td>
           <td>{{ usuario.username }}</td>
           <td>
             {{ usuario.nombreCompleto || (usuario.persona.nombres + ' ' + usuario.persona.apellidoPaterno) }}
@@ -42,27 +46,34 @@
               {{ usuario.estado }}
             </c-badge>
           </td>
-          <td class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+          <td class="text-center">
+            <div class="d-flex justify-content-center align-items-center gap-2">
 
-            <!-- Botón de activar -->
-            <button *ngIf="usuario.estado !== 'Activo'" cButton color="warning" size="sm"
-              (click)="activar(usuario.idUsuario)">
-              Activar
-            </button>
+              <!-- Botón de activar -->
+              <button *ngIf="usuario.estado !== 'Activo'" cButton color="warning" size="sm"
+                (click)="activar(usuario.idUsuario)">
+                Activar
+              </button>
 
-            <!-- Botón de inactivar -->
-            <button *ngIf="usuario.estado === 'Activo'" cButton color="secondary" size="sm"
-              (click)="inactivar(usuario.idUsuario)">
-              Inactivar
-            </button>
+              <!-- Botón de inactivar -->
+              <button *ngIf="usuario.estado === 'Activo'" cButton color="secondary" size="sm"
+                (click)="inactivar(usuario.idUsuario)">
+                Inactivar
+              </button>
 
-            <!-- Botón de editar -->
-            <button class="btn btn-outline-warning btn-sm" [cTooltip]="tooltipContent" cTooltipPlacement="bottom">
-              <ng-template #tooltipContent> Editar usuario </ng-template>
-              <img class="img-fluid" ngSrc="./assets/images/edit.png" width="16" height="16" alt="Editar icon" />
-            </button>
+              <!-- Editar -->
+              <button class="btn btn-outline-warning btn-sm" [cTooltip]="tooltipContent" cTooltipPlacement="bottom">
 
+                <ng-template #tooltipContent>
+                  Editar usuario
+                </ng-template>
+
+                <img class="img-fluid" ngSrc="./assets/images/edit.png" width="16" height="16" alt="Editar icon" />
+              </button>
+
+            </div>
           </td>
+
 
         </tr>
       </tbody>

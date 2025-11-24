@@ -17,7 +17,17 @@ export class UsuarioService {
   /** Listar todos los usuarios */
   listarUsuarios() {
     return this.http.get<ResponseVO<Usuario[]>>(this.baseUrl).pipe(
-      map((res) => res.data || []),
+      map((res) => {
+        const data = res.data || [];
+
+        return data.map((u) => ({
+          ...u,
+          urlFoto:
+            u.rutaFoto && u.rutaFoto.trim() !== ''
+              ? `${environment.apiUrl}${u.rutaFoto}`
+              : 'assets/images/avatarSinFoto.png',
+        }));
+      }),
       catchError((err) => {
         this.logger.error('❌ [UsuarioService] listarUsuarios:', err);
         return of([]);
@@ -32,43 +42,23 @@ export class UsuarioService {
         params: { termino },
       })
       .pipe(
-        map((res) => res.data || []),
+        map((res) => {
+          const data = res.data || [];
+
+          return data.map((u) => ({
+            ...u,
+            urlFoto:
+              u.rutaFoto && u.rutaFoto.trim() !== ''
+                ? `${environment.apiUrl}${u.rutaFoto}`
+                : 'assets/images/avatarSinFoto.png',
+          }));
+        }),
         catchError((err) => {
           this.logger.error('❌ [UsuarioService] filtrarUsuarios:', err);
           return of([]);
         })
       );
   }
-
-  // filtrarUsuarios(termino: string) {
-  //   return this.http
-  //     .get<ResponseVO<Usuario[]>>(`${this.baseUrl}/filtrar`, {
-  //       params: { termino },
-  //     })
-  //     .pipe(
-  //       tap(() =>
-  //         console.log(
-  //           'URL llamada:',
-  //           `${this.baseUrl}/filtrar?termino=${termino}`
-  //         )
-  //       ),
-  //       map((res) => {
-  //         const data = res.data;
-
-  //         if (!data) return [];
-
-  //         // Si el backend manda una lista → retornar tal cual
-  //         if (Array.isArray(data)) return data;
-
-  //         // Si el backend manda un objeto → envolverlo en una lista
-  //         return [data];
-  //       }),
-  //       catchError((err) => {
-  //         this.logger.error('❌ [UsuarioService] filtrarUsuarios:', err);
-  //         return of([]);
-  //       })
-  //     );
-  // }
 
   /** Activar usuario */
   activarUsuario(id: number) {

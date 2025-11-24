@@ -1,7 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
-import { NgStyle,CommonModule } from '@angular/common';
+import { Component, computed, inject, OnInit } from '@angular/core';
+import { NgStyle, CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import {
   ButtonDirective,
   CardBodyComponent,
@@ -43,7 +43,7 @@ import { LoggerService } from '../../../core/services/logger.service';
     ReactiveFormsModule,
   ],
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   readonly colorModeService = inject(ColorModeService);
   readonly colorMode = this.colorModeService.colorMode;
 
@@ -56,11 +56,23 @@ export class LoginComponent {
     private fb: FormBuilder,
     private loginService: LoginService,
     private router: Router,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private route: ActivatedRoute
   ) {
     this.form = fb.group({
       username: ['', Validators.required],
       password: ['', Validators.required],
+    });
+  }
+
+  ngOnInit() {
+    this.route.queryParams.subscribe((params) => {
+      if (params['expired'] === '1') {
+        window.alert(
+          'Tu sesión ha expirado. Por favor vuelve a iniciar sesión.'
+        );
+        console.warn('Sesión expirada detectada');
+      }
     });
   }
 
@@ -73,7 +85,6 @@ export class LoginComponent {
   login() {
     this.error = false;
 
-    // Validación de campos vacíos
     const username = this.form.get('username')?.value?.trim();
     const password = this.form.get('password')?.value?.trim();
 
@@ -113,8 +124,7 @@ export class LoginComponent {
       next: (res) => {
         this.loading = false;
 
-        // Mostrar mensaje del backend en consola
-        window.alert(res.message); 
+        window.alert(res.message);
         console.log('Mensaje backend:', res.message);
 
         if (res.success) {
@@ -132,7 +142,7 @@ export class LoginComponent {
         this.loading = false;
         this.error = true;
 
-        window.alert('Error de conexión con el servidor.'); // <-- alert para errores de backend
+        window.alert('Error de conexión con el servidor.');
         console.error('Error servicio login', err);
         this.logger.error('❌ Error en el servicio de login', err);
       },

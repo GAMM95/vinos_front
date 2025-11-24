@@ -1,10 +1,8 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet, CommonModule  } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LoginService } from '../../../auth/services/login/login.service';
 import {
-  AvatarComponent,
-  BadgeComponent,
   BreadcrumbRouterComponent,
   ColorModeService,
   ContainerComponent,
@@ -23,11 +21,14 @@ import {
 } from '@coreui/angular';
 
 import { IconDirective } from '@coreui/icons-angular';
+import { PerfilService } from '../../../services/sistema/perfil/perfil.service';
+import { Usuario } from '../../../models/usuario';
 
 @Component({
   selector: 'app-default-header',
   templateUrl: './header.component.html',
   imports: [
+    CommonModule ,
     ContainerComponent,
     HeaderTogglerDirective,
     SidebarToggleDirective,
@@ -41,19 +42,32 @@ import { IconDirective } from '@coreui/icons-angular';
     BreadcrumbRouterComponent,
     DropdownComponent,
     DropdownToggleDirective,
-    AvatarComponent,
     DropdownMenuDirective,
     DropdownHeaderDirective,
     DropdownItemDirective,
-    BadgeComponent,
     DropdownDividerDirective,
   ],
 })
 export class DefaultHeaderComponent extends HeaderComponent {
   private loginService = inject(LoginService);
+  private perfilService = inject(PerfilService);
+
+  usuario: Usuario | null = null;
+
+  constructor() {
+    super();
+
+    this.perfilService.obtenerPerfil().subscribe((data) => {
+      console.log('HEADER FOTO URL:', data?.urlFoto);
+      this.usuario = data;
+    });
+  }
 
   logout() {
-    this.loginService.logout();
+    const confirmar = confirm('¿Deseas cerrar sesión?');
+    if (confirmar) {
+      this.loginService.logout();
+    }
   }
 
   readonly #colorModeService = inject(ColorModeService);
@@ -73,10 +87,6 @@ export class DefaultHeaderComponent extends HeaderComponent {
     );
   });
 
-  constructor() {
-    super();
-  }
-
   sidebarId = input('sidebar1');
 
   public newMessages = [
@@ -89,7 +99,7 @@ export class DefaultHeaderComponent extends HeaderComponent {
       time: 'Just now',
       link: 'apps/email/inbox/message',
       message:
-        "Attention team, we'll be conducting critical system maintenance tonight from 10 PM to 2 AM. Plan accordingly...",
+        "Attention team, we'll be conducting critical system maintenance tonight from 10 PM to 2 AM...",
     },
     {
       id: 1,
@@ -100,40 +110,7 @@ export class DefaultHeaderComponent extends HeaderComponent {
       time: '5 minutes ago',
       link: 'apps/email/inbox/message',
       message:
-        "Kudos on hitting sales targets last quarter! Let's keep the momentum. New goals, new victories ahead...",
-    },
-    {
-      id: 2,
-      from: 'Angela Rodriguez',
-      avatar: '5.jpg',
-      status: 'danger',
-      title: 'Social Media Campaign Launch',
-      time: '1:52 PM',
-      link: 'apps/email/inbox/message',
-      message:
-        'Exciting news! Our new social media campaign goes live tomorrow. Brace yourselves for engagement...',
-    },
-    {
-      id: 3,
-      from: 'Jane Lewis',
-      avatar: '4.jpg',
-      status: 'info',
-      title: 'Inventory Checkpoint',
-      time: '4:03 AM',
-      link: 'apps/email/inbox/message',
-      message:
-        "Team, it's time for our monthly inventory check. Accurate counts ensure smooth operations. Let's nail it...",
-    },
-    {
-      id: 4,
-      from: 'Ryan Miller',
-      avatar: '3.jpg',
-      status: 'info',
-      title: 'Customer Feedback Results',
-      time: '3 days ago',
-      link: 'apps/email/inbox/message',
-      message:
-        "Our latest customer feedback is in. Let's analyze and discuss improvements for an even better service...",
+        "Kudos on hitting sales targets last quarter! Let's keep the momentum...",
     },
   ];
 
@@ -151,13 +128,6 @@ export class DefaultHeaderComponent extends HeaderComponent {
       icon: 'cilChartPie',
       color: 'info',
     },
-    { id: 3, title: 'New client', icon: 'cilBasket', color: 'primary' },
-    {
-      id: 4,
-      title: 'Server overloaded',
-      icon: 'cilSpeedometer',
-      color: 'warning',
-    },
   ];
 
   public newStatus = [
@@ -174,13 +144,6 @@ export class DefaultHeaderComponent extends HeaderComponent {
       value: 70,
       color: 'warning',
       details: '11444GB/16384MB',
-    },
-    {
-      id: 2,
-      title: 'SSD 1 Usage',
-      value: 90,
-      color: 'danger',
-      details: '243GB/256GB',
     },
   ];
 

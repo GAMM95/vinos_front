@@ -38,6 +38,7 @@ export const appConfig: ApplicationConfig = {
     // Registrar el interceptor en la DI
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
 
+
     importProvidersFrom(SidebarModule, DropdownModule),
     IconSetService,
     provideAnimationsAsync(),

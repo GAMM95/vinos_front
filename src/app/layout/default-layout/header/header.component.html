@@ -1,10 +1,13 @@
-<!--<c-header class="mb-4 d-print-none" position="sticky">-->
+<!-- HEADER PRINCIPAL -->
 <ng-container>
   <c-container [fluid]="true" class="border-bottom px-4">
+    <!-- Toggle Sidebar -->
     <button [cSidebarToggle]="sidebarId()" cHeaderToggler class="btn" toggle="visible"
       style="margin-inline-start: -14px;" aria-label="Toggle sidebar navigation">
       <svg cIcon name="cilMenu" size="lg"></svg>
     </button>
+
+    <!-- Navegación principal -->
     <c-header-nav class="d-none d-md-flex">
       <c-nav-item>
         <a cNavLink routerLink="/dashboard" routerLinkActive="active">Inicio</a>
@@ -17,7 +20,8 @@
       </c-nav-item>
     </c-header-nav>
 
-    <c-header-nav class="d-none d-md-flex ms-auto ">
+    <!-- Notificaciones -->
+    <c-header-nav class="d-none d-md-flex ms-auto">
       <a cNavLink>
         <svg cIcon class="my-1" name="cilBell" size="lg"></svg>
       </a>
@@ -29,110 +33,71 @@
       </a>
     </c-header-nav>
 
+    <!-- Theme selector -->
     <c-header-nav class="ms-auto ms-md-0">
       <div class="nav-item py-1">
         <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
       </div>
-      <ng-container *ngTemplateOutlet="themeDropdown" />
+      <ng-container *ngTemplateOutlet="themeDropdown"></ng-container>
       <div class="nav-item py-1">
         <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
       </div>
     </c-header-nav>
 
+    <!-- User dropdown -->
     <c-header-nav class="mx-0">
-      <ng-container *ngTemplateOutlet="userDropdown" />
+      <ng-container *ngTemplateOutlet="userDropdown"></ng-container>
     </c-header-nav>
 
   </c-container>
+
+  <!-- Breadcrumb -->
   <c-container [fluid]="true" class="px-4v">
-    <c-breadcrumb-router />
+    <c-breadcrumb-router></c-breadcrumb-router>
   </c-container>
 </ng-container>
-<!--</c-header>-->
 
+<!-- USER DROPDOWN -->
 <ng-template #userDropdown>
   <c-dropdown [popperOptions]="{ placement: 'bottom-start' }" variant="nav-item">
-    <button [caret]="false" cDropdownToggle class="py-0 pe-0" aria-label="Open user menu">
-      <c-avatar shape="rounded-1" size="md" src="./assets/images/avatars/8.jpg" status="success" textColor="primary"
-        alt="User avatar" />
+    <button [caret]="false" cDropdownToggle class="py-0 pe-0 d-flex align-items-center" aria-label="Open user menu">
+      <img [src]="usuario?.urlFoto || 'assets/images/avatarSinFoto.png'" alt="foto usuario" class="rounded-circle me-2"
+        width="40" height="40" />
+      <div class="d-none d-md-flex flex-column">
+        <span class="fw-semibold text-truncate" style="max-width: 120px;">{{ usuario?.username || 'Usuario' }}</span>
+        <small class="text-muted text-truncate" style="max-width: 120px;">{{ usuario?.rol || 'Rol' }}</small>
+      </div>
     </button>
+
     <ul cDropdownMenu class="pt-0 w-auto">
+      <!-- Account Header -->
       <li>
-        <h6 cDropdownHeader class="bg-body-secondary text-body-secondary fw-semibold py-2 rounded-top">
-          Account
+        <h6 cDropdownHeader class="bg-light text-secondary fw-semibold py-2 px-3 rounded-top">
+          Cuenta
         </h6>
       </li>
+
+      <!-- Links rápidos -->
       <li>
-        <a cDropdownItem routerLink="">
-          <svg cIcon class="me-2" name="cilBell"></svg>
-          Updates
-          <c-badge class="ms-2 float-end" color="info"> 42</c-badge>
-        </a>
-      </li>
-      <li>
-        <a cDropdownItem routerLink="/apps/email/inbox">
-          <svg cIcon class="me-2" name="cilEnvelopeOpen"></svg>
-          Messages
-          <c-badge class="ms-2 float-end" color="success">
-            42
-          </c-badge>
-        </a>
-      </li>
-      <li>
-        <a cDropdownItem routerLink="">
-          <svg cIcon class="me-2" name="cilTask"></svg>
-          Tasks
-          <c-badge class="ms-2 float-end" color="danger"> 42</c-badge>
-        </a>
-      </li>
-      <li>
-        <a cDropdownItem routerLink="">
-          <svg cIcon class="me-2" name="cilCommentSquare"></svg>
-          Comments
-          <c-badge class="ms-auto" color="warning"> 42</c-badge>
-        </a>
-      </li>
-      <li>
-        <h6 cDropdownHeader class="bg-body-secondary text-body-secondary fw-semibold py-2">
-          Settings
-        </h6>
-      </li>
-      <li></li>
-      <li>
-        <a cDropdownItem routerLink="/profile">
+        <a cDropdownItem [routerLink]="['profile']" class="d-flex align-items-center px-3 py-2">
           <svg cIcon class="me-2" name="cilUser"></svg>
-          Profile
+          Mi perfil
         </a>
       </li>
       <li>
-        <a cDropdownItem routerLink="">
-          <svg cIcon class="me-2" name="cilCreditCard"></svg>
-          Payments
-          <c-badge class="ms-2 float-end" color="secondary">
-            42
-          </c-badge>
+        <a cDropdownItem [routerLink]="['settings']" class="d-flex align-items-center px-3 py-2">
+          <svg cIcon class="me-2" name="cilSettings"></svg>
+          Ajustes
         </a>
       </li>
+
       <li>
-        <a cDropdownItem routerLink="">
-          <svg cIcon class="me-2" name="cilFile"></svg>
-          Projects
-          <c-badge class="ms-2 float-end" color="primary">
-            42
-          </c-badge>
-        </a>
+        <hr cDropdownDivider class="my-1" />
       </li>
+
+      <!-- Logout -->
       <li>
-        <hr cDropdownDivider />
-      </li>
-      <li>
-        <a cDropdownItem routerLink="">
-          <svg cIcon class="me-2" name="cilLockLocked"></svg>
-          Lock Account
-        </a>
-      </li>
-      <li>
-        <button cDropdownItem (click)="logout()">
+        <button cDropdownItem (click)="logout()" class="d-flex align-items-center px-3 py-2 text-danger">
           <svg cIcon class="me-2" name="cilAccountLogout"></svg>
           Cerrar sesión
         </button>
@@ -141,19 +106,21 @@
   </c-dropdown>
 </ng-template>
 
+
 <ng-template #themeDropdown>
   <c-dropdown alignment="end" variant="nav-item">
     <button [caret]="false" cDropdownToggle aria-label="Open theme picker">
       <svg cIcon [name]="icons()" size="lg"></svg>
     </button>
     <div cDropdownMenu>
-      @for (mode of colorModes; track mode.name) {
-      <button (click)="colorMode.set(mode.name)" [active]="colorMode()===mode.name" cDropdownItem
-        class="d-flex align-items-center">
-        <svg cIcon class="me-2" [name]="mode.icon" size="lg"></svg>
-        {{ mode.text }}
+      <button *ngFor="let mode of colorModes" 
+              (click)="colorMode.set(mode.name)" 
+              [active]="colorMode()===mode.name"
+              cDropdownItem 
+              class="d-flex align-items-center gap-2 px-3 py-2">
+        <svg cIcon [name]="mode.icon" size="lg"></svg>
+        <span>{{ mode.text }}</span>
       </button>
-      }
     </div>
   </c-dropdown>
 </ng-template>

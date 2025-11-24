@@ -10,4 +10,6 @@ export interface Usuario {
   estado: string;
   rutaFoto?: string | null;
   nombreCompleto?: string;
+    /** Propiedad calculada para mostrar foto en el front */
+  urlFoto?: string;
 }
