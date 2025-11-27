@@ -1,9 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import {
-  FormControl,
-  ReactiveFormsModule,
-  FormsModule,
-} from '@angular/forms';
+import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CategoriaService } from '../../../services/mantenedores/categoria/categoria.service';
 
@@ -156,7 +152,6 @@ export class CategoriaComponent {
         },
       });
   }
-
 
   abrirFormulario(cat?: Categoria) {
     console.log('Abriendo formulario de categoria...');

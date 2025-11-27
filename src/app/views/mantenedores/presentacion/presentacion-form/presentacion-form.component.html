@@ -1,0 +1,29 @@
+<form [formGroup]="form" class="row g-3">
+
+  <!-- Descripción -->
+  <div class="col-12 col-md-6">
+    <label>Descripción *</label>
+    <input type="text" class="form-control" formControlName="descripcion" />
+  </div>
+
+  <!-- Volumen -->
+  <div class="col-6 col-md-3">
+    <label>Volumen *</label>
+    <input type="number" class="form-control" formControlName="volumen" step="0.01" min="0" />
+  </div>
+
+  <!-- Unidad de volumen (COMBO) -->
+  <div class="col-6 col-md-3">
+    <label>Unidad *</label>
+    <select cSelect class="form-select cursor-pointer" formControlName="idUnidadVolumen">
+      <!-- opción por defecto -->
+      <option value="" disabled [selected]="!form.value.idUnidadVolumen">Seleccione...</option>
+
+      <!-- opciones dinámicas -->
+      <option *ngFor="let u of unidadesVolumen" [value]="u.idUnidadVolumen">
+        {{ u.unidad }}
+      </option>
+    </select>
+  </div>
+
+</form>

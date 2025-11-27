@@ -21,7 +21,7 @@
     <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
       <thead class="text-muted text-uppercase small">
         <tr>
-          <th class="bg-body-tertiary text-center">ID</th>
+          <th class="bg-body-tertiary text-center d-none">ID</th>
           <th class="bg-body-tertiary text-center ">Foto</th>
           <th class="bg-body-tertiary">Username</th>
           <th class="bg-body-tertiary">Nombre Completo</th>
@@ -33,7 +33,7 @@
       <!-- CUERPO NORMAL -->
       <tbody *ngIf="!loading && usuarios.length > 0">
         <tr *ngFor="let usuario of usuarios">
-          <td class="text-center">{{ usuario.idUsuario }}</td>
+          <td class="text-center d-none">{{ usuario.idUsuario }}</td>
           <td class="text-center">
             <img [src]="usuario.urlFoto" alt="foto usuario" class="rounded-circle" width="40" height="40" />
           </td>

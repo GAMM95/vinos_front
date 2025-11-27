@@ -47,6 +47,16 @@ export const routes: Routes = [
           title: 'Catalogos',
         },
       },
+      {
+        path: 'sucursales',
+        loadComponent: () =>
+          import('./sucursales/sucursales.component').then(
+            (m) => m.SucursalesComponent
+          ),
+        data: {
+          title: 'Sucursales',
+        },
+      },
     ],
   },
 ];

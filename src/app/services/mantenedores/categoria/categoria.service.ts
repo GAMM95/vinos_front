@@ -80,8 +80,8 @@ export class CategoriaService {
 
   /** Listar categorías */
   listarCategorias() {
-    return this.http.get<ResponseVO>(this.baseUrl).pipe(
-      map((res) => res.data),
+    return this.http.get<ResponseVO<Categoria[]>>(this.baseUrl).pipe(
+      map((res) => res.data as Categoria[]),
       catchError((err) => {
         this.logger.error('❌ [CategoriaService] Error listarCategorias:', err);
         return of([]);

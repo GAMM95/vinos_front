@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { Presentacion } from '../../../models/presentacion';
+import { PresentacionView } from '../../../models/views/presentacionView';
 @Injectable({
   providedIn: 'root',
 })
@@ -49,7 +50,7 @@ export class PresentacionService {
       );
   }
 
-  /** Cambiar estado */
+  /** Cambiar estado: dar de alta o de baja (disponible o descontinuado) */
   cambiarEstado(idPresentacion: number, disponible: boolean) {
     return this.http
       .patch<ResponseVO>(
@@ -71,10 +72,26 @@ export class PresentacionService {
       );
   }
 
+  /** Filtrar presentaciones */
+  filtrarPresentaciones(descripcion: string) {
+    return this.http
+      .get<ResponseVO<PresentacionView[]>>(`${this.baseUrl}/filtrar?descripcion=${descripcion}`)
+      .pipe(
+        map((res) => res.data as PresentacionView[]),
+        catchError((err) => {
+          this.logger.error(
+            '❌ [PresentacionService] filtrarPresentaciones:',
+            err
+          );
+          return of([]);
+        })
+      );
+  }
+
   /** Listar presentaciones */
   listarPresentaciones() {
-    return this.http.get<ResponseVO>(this.baseUrl).pipe(
-      map((res) => res.data),
+    return this.http.get<ResponseVO<PresentacionView[]>>(this.baseUrl).pipe(
+      map((res) => res.data as PresentacionView[]),
       catchError((err) => {
         this.logger.error(
           '❌ [PresentacionService] listarPresentaciones:',

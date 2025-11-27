@@ -31,7 +31,9 @@ export class ProveedorService {
 
   /** Actualizar proveedor */
   actualizarProveedor(id: number, proveedor: Proveedor) {
-    return this.http.put<ResponseVO>(`${this.baseUrl}/${id}`, proveedor).pipe(
+    return this.http
+    .put<ResponseVO>(`${this.baseUrl}/${id}`, proveedor)
+    .pipe(
       tap((res) => this.logger.info(`✏️ [ProveedorService] ${res.message}`)),
       catchError((err) => {
         this.logger.error('❌ Error actualizarProveedor:', err);
@@ -68,9 +70,9 @@ export class ProveedorService {
   /** Filtrar proveedores */
   filtrarProveedor(termino: string) {
     return this.http
-      .get<ResponseVO>(`${this.baseUrl}/filtrar?termino=${termino}`)
+      .get<ResponseVO<Proveedor[]>>(`${this.baseUrl}/filtrar?termino=${termino}`)
       .pipe(
-        map((res) => res.data),
+        map((res) => res.data as Proveedor[]),
         catchError((err) => {
           this.logger.error('❌ [ProveedorService] filtrarProveedor:', err);
           return of([]);
@@ -80,8 +82,8 @@ export class ProveedorService {
 
   /** Listar proveedores */
   listarProveedores() {
-    return this.http.get<ResponseVO>(this.baseUrl).pipe(
-      map((res) => res.data),
+    return this.http.get<ResponseVO<Proveedor[]>>(this.baseUrl).pipe(
+      map((res) => res.data as Proveedor[]),
       catchError((err) => {
         this.logger.error('❌ [ProveedorService] listarProveedores:', err);
         return of([]);

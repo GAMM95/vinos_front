@@ -20,10 +20,54 @@ export const navItems: INavData[] = [
     // Items de productos
    {
     name: 'Vinos',
-    url: '/productos/vinos',
+    url: '/productos/',
     iconComponent: { name: 'cil-drop' },
+    children: [
+      {
+        name: 'Registrar vinos',
+        url: '/productos/registro',
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Consultar vinos',
+        url: '/productos/listar',
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Consultar stock',
+        url: '/productos/stock',
+        icon: 'nav-icon-bullet',
+      },
+    ]
   },
 
+  // Seccion de compras
+    {
+    title: true,
+    name: 'Finanzas',
+  },
+  {
+    name: 'Compras',
+    url: '/compras/',
+    iconComponent: { name: 'cil-drop' },
+    children: [
+      {
+        name: 'Registrar compras',
+        url: '/compras/registro',
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Consultar compras',
+        url: '/compras/listar',
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Consultar stock',
+        url: '/compras/stock',
+        icon: 'nav-icon-bullet',
+      },
+    ]
+  },
   // Seccion de mantenedores
   {
     title: true,
@@ -48,6 +92,11 @@ export const navItems: INavData[] = [
   {
     name: 'Catálogos',
     url: '/mantenedores/catalogos',
+    iconComponent: { name: 'cil-basket' },
+  },
+  {
+    name: 'Sucursales',
+    url: '/mantenedores/sucursales',
     iconComponent: { name: 'cil-basket' },
   },
 
