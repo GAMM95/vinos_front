@@ -38,13 +38,13 @@ export const routes: Routes = [
         },
       },
       {
-        path: 'catalogos',
+        path: 'vinos',
         loadComponent: () =>
-          import('./catalogo/catalogo.component').then(
-            (m) => m.CatalogoComponent
+          import('./vino/vino.component').then(
+            (m) => m.VinoComponent
           ),
         data: {
-          title: 'Catalogos',
+          title: 'Vinos',
         },
       },
       {

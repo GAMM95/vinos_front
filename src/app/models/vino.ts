@@ -2,8 +2,7 @@ export type EstadoVino = 'DISPONIBLE' | 'AGOTADO' | 'INACTIVO';
 export interface Vino {
   idVino?: number;
   nombre: string;
-  idCategoria: number;
-  precioVenta: number;
+  categoria: { idCategoria: number; nombreCategoria?: string };
   descripcion?: string;
   estado?: EstadoVino;
 }

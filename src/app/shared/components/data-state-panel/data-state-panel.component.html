@@ -1,0 +1,8 @@
+<app-error-panel *ngIf="error" [text]="error">
+</app-error-panel>
+
+<app-info-panel *ngIf="!error && !loading && totalItems > 0" [text]="infoText">
+</app-info-panel>
+
+<app-warn-panel *ngIf="!error && !loading && totalItems === 0" [text]="emptyText" [image]="emptyImage">
+</app-warn-panel>

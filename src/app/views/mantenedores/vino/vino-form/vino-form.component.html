@@ -1,0 +1,32 @@
+<form [formGroup]="form">
+  <div class="row">
+
+    <!-- Nombre (más ancho) -->
+    <div class="col-12 col-md-8 mb-3">
+      <label>Nombre *</label>
+      <input type="text" class="form-control" formControlName="nombre" placeholder="Ingrese nombre del vino" />
+    </div>
+
+    <!-- Categoría (más angosta) -->
+    <div class="col-12 col-md-4 mb-3">
+      <label>Categoría *</label>
+      <select cSelect class="form-select cursor-pointer" formControlName="idCategoria">
+        <option [ngValue]="null" disabled>
+          Seleccione...
+        </option>
+
+        <option *ngFor="let c of categorias" [ngValue]="c.idCategoria">
+          {{ c.nombreCategoria }}
+        </option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- Descripción (fila completa) -->
+  <div class="mb-3">
+    <label>Descripción</label>
+    <input type="text" class="form-control" formControlName="descripcion"
+      placeholder="Ingrese descripción (opcional)" />
+  </div>
+</form>

@@ -15,8 +15,8 @@ import {
 import { FormModule, ButtonModule, FormSelectDirective } from '@coreui/angular';
 import { PresentacionService } from '../../../../services/mantenedores/presentacion/presentacion.service';
 import { Presentacion } from '../../../../models/presentacion';
-import { ComboService } from '../../../../services/combos/unidad_volumen/combo.service';
-import { UnidadVolumen } from '../../../../models/dropdowns/unidadVolumen';
+import { ComboService } from '../../../../services/combos/combo.service';
+import { UnidadVolumenCbo } from '../../../../models/dropdowns/unidadVolumenCbo';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -45,7 +45,7 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
     idUnidadVolumen: new FormControl('', Validators.required),
   });
 
-  unidadesVolumen: UnidadVolumen[] = [];
+  unidadesVolumen: UnidadVolumenCbo[] = [];
 
   constructor(
     private presentacionService: PresentacionService,
@@ -54,7 +54,7 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
 
   ngOnInit(): void {
     this.comboService.listarCboUnidadVolumen().subscribe({
-      next: (data: UnidadVolumen[]) => {
+      next: (data: UnidadVolumenCbo[]) => {
         this.unidadesVolumen = data;
       },
       error: (err) => {
@@ -74,8 +74,6 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
       });
     } else {
       this.inicializarFormulario();
-      // this.modo = 'crear';
-      // this.form.reset();
     }
   }
 

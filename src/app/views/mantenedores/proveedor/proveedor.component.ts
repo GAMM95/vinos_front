@@ -4,6 +4,9 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ProveedorService } from '../../../services/mantenedores/proveedor/proveedor.service';
 
 import {
+  AccordionComponent,
+  AccordionItemComponent,
+  TemplateIdDirective,
   CardComponent,
   CardHeaderComponent,
   CardBodyComponent,
@@ -17,8 +20,9 @@ import {
   TooltipDirective,
 } from '@coreui/angular';
 
+import { IconDirective } from '@coreui/icons-angular';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
-import { InfoPanelComponent } from '../../../shared/components/info-panel/info-panel.component';
+import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { ProveedorFormComponent } from './proveedor-form/proveedor-form.component';
 import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
 
@@ -32,7 +36,11 @@ import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
     NgOptimizedImage,
     ReactiveFormsModule,
     FormsModule,
+    IconDirective,
 
+    AccordionComponent,
+    AccordionItemComponent,
+    TemplateIdDirective,
     CardComponent,
     CardHeaderComponent,
     CardBodyComponent,
@@ -47,13 +55,14 @@ import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
     ButtonDirective,
     TooltipDirective,
 
-    InfoPanelComponent,
+    DataStatePanelComponent,
     ProveedorFormComponent,
   ],
 })
 export class ProveedorComponent {
   proveedores: Proveedor[] = [];
   loading = true;
+  errorMessage: string | null = null;
   loadingSwitch: number | null = null;
 
   searchControl: FormControl = new FormControl('');
@@ -99,6 +108,9 @@ export class ProveedorComponent {
       error: (err) => {
         this.proveedores = [];
         this.loading = false;
+        this.errorMessage =
+          'No fue posible cargar la información de los proveedores registrados en este momento. ' +
+          'Verifica tu conexión o intenta nuevamente más tarde.';
         alert('Error al cargar proveedores.');
         console.error('❌ Error al cargar proveedores', err);
       },
@@ -165,5 +177,9 @@ export class ProveedorComponent {
     this.proveedorSeleccionado = prov || null;
     this.modo = prov ? 'editar' : 'crear';
     this.modalVisible = true;
+  }
+
+  registrarCatalogo() {
+    console.log('Abriendo formulario de registro de catálogo...');
   }
 }

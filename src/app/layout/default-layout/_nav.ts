@@ -90,8 +90,8 @@ export const navItems: INavData[] = [
     iconComponent: { name: 'cil-gradient' },
   },
   {
-    name: 'Catálogos',
-    url: '/mantenedores/catalogos',
+    name: 'Vinos',
+    url: '/mantenedores/vinos',
     iconComponent: { name: 'cil-basket' },
   },
   {

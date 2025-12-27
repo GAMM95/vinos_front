@@ -18,8 +18,8 @@ import {
 } from '@coreui/angular';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { CategoriaFormComponent } from './categoria-form/categoria-form.component';
-import { InfoPanelComponent } from './../../../shared/components/info-panel/info-panel.component';
 import { Categoria, EstadoCategoria } from '../../../models/categoria';
+import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 @Component({
   selector: 'app-categoria',
   standalone: true,
@@ -42,13 +42,14 @@ import { Categoria, EstadoCategoria } from '../../../models/categoria';
     ButtonDirective,
     TooltipDirective,
     CategoriaFormComponent,
-    InfoPanelComponent,
+    DataStatePanelComponent,
   ],
 })
 export class CategoriaComponent {
   categorias: Categoria[] = [];
   loading = true;
   loadingSwitch: number | null = null;
+  errorMessage: string | null = null;
 
   searchControl: FormControl = new FormControl('');
 
@@ -94,6 +95,9 @@ export class CategoriaComponent {
       error: (err) => {
         this.categorias = [];
         this.loading = false;
+        this.errorMessage =
+          'No fue posible cargar la información de las categorías en este momento. ' +
+          'Verifica tu conexión o intenta nuevamente más tarde.';
         alert('Error al cargar categorías.');
         console.error('❌ Error al cargar categorías', err);
       },

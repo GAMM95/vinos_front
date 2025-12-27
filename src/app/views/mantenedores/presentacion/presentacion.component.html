@@ -24,10 +24,13 @@
 </c-modal>
 <!-- Fin del modal de presentación -->
 
-<!-- PANEL SUPERIOR -->
-<app-info-panel
-  [text]="'Gestiona de manera rápida y sencilla las presentaciones de vinos. Desde esta sección podrás ver toda la información de cada presentación, editar sus datos y activar o desactivar su disponibilidad con un solo clic.'">
-</app-info-panel>
+<!-- Panel informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="presentaciones.length" [error]="errorMessage"
+  infoText="Gestiona de manera rápida y sencilla las presentaciones de vinos. Desde esta sección podrás ver toda la información de cada presentación, editar sus datos y activar o desactivar su disponibilidad con un solo clic."
+  emptyText="No existen presentaciones de vinos registrados actualmente. Puedes comenzar creando uno nuevo."
+  emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de panel informativo -->
 
 <!-- BUSCADOR + BOTÓN -->
 <div class="mb-4">

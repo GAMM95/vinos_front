@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
+import { IdleService } from '../../../core/services/idle.service';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +21,8 @@ export class LoginService {
   constructor(
     private http: HttpClient,
     private router: Router,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private idl: IdleService
   ) {}
 
   // Login
@@ -38,6 +40,9 @@ export class LoginService {
           localStorage.setItem(this.tokenKey, res.data.accessToken);
           localStorage.setItem(this.userKey, JSON.stringify(res.data.usuario));
           this.loggedIn$.next(true);
+          this.idl.start(() => {
+            this.logout();
+          });
           return { success: true, message: res.message };
         } else {
           return {
@@ -69,6 +74,7 @@ export class LoginService {
   // Logout
   logout() {
     this.logger.info('🚪 [LoginService] Cerrando sesión...');
+    this.idl.stop(); // Detiene el control de inactividad
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
     this.loggedIn$.next(false);

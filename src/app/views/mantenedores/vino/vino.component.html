@@ -1,0 +1,167 @@
+<!-- Modal vino -->
+<c-modal [(visible)]="modalVisible" alignment="center" id="modalVino">
+  <c-modal-header>
+    <h5 cModalTitle>
+      {{ modo === 'crear' ? 'Registrar nuevo vino' : 'Editar vino' }}
+    </h5>
+  </c-modal-header>
+
+  <c-modal-body>
+    <app-vino-form #formVinoComponent [vino]="vinoSeleccionado" (close)="modalVisible = false"
+      (refresh)="cargarVinos()"></app-vino-form>
+  </c-modal-body>
+
+  <c-modal-footer>
+    <button cButton color="secondary" (click)="modalVisible = false">
+      Cancelar
+    </button>
+    <button cButton color="primary" (click)="formVinoComponent.guardarVino()">
+      {{ modo === 'crear' ? 'Registrar' : 'Actualizar' }}
+    </button>
+  </c-modal-footer>
+</c-modal>
+<!-- Fin modal -->
+
+<!-- Panel informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="vinos.length" [error]="errorMessage" infoText="Este módulo permite la administración de los vinos registrados en el sistema. 
+Puedes crear nuevos vinos, modificar su información y consultar su estado actual. 
+Algunos estados se actualizan automáticamente según los movimientos del sistema."
+  emptyText="No existen vinos registrados actualmente. Puedes comenzar creando uno nuevo."
+  emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+
+<!-- Barra superior -->
+<div class="mb-4">
+  <div class="d-lg-flex justify-content-between align-items-center">
+
+    <!-- Buscador -->
+    <div class="col-12 col-md-6 col-lg-4 p-0 mb-2 mb-lg-0">
+      <div class="form-floating">
+        <input type="text" class="form-control" id="buscarVino" placeholder="Buscar vino"
+          [formControl]="searchControl" />
+        <label for="buscarVino">Buscar vinos por nombre 🔎</label>
+      </div>
+    </div>
+
+    <!-- Botón -->
+    <button class="btn btn-info text-white fw-bold px-3 py-2" style="max-width: 220px;" (click)="abrirFormulario()"
+      [cModalToggle]="'modalVino'">
+      + Nuevo vino
+    </button>
+
+  </div>
+</div>
+
+<!-- CARD CONTENEDORA -->
+<c-card class="mb-4 shadow-sm border-0 rounded-4">
+  <c-card-header>
+    <small>Lista de <strong>vinos registrados</strong></small>
+  </c-card-header>
+
+  <c-card-body>
+
+    <!-- TABLA (DESKTOP) -->
+    <div class="d-none d-md-block">
+      <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+        <thead class="text-muted text-uppercase small">
+          <tr>
+            <th class="text-center">Nombre</th>
+            <th>Categoría</th>
+            <th>Descripción</th>
+            <th class="text-center">Estado</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody *ngIf="!loading && vinos.length > 0">
+          <tr *ngFor="let v of vinos">
+            <td>{{ v.nombreVino }}</td>
+            <td>{{ v.nombreCategoria }}</td>
+            <td>{{ v.descripcionVino }}</td>
+            <td class="text-center">
+              <c-badge [color]="v.estadoVino === 'DISPONIBLE' ? 'success' : 'danger'">
+                {{ v.estadoVino | lowercase | titlecase }}
+              </c-badge>
+            </td>
+            <td class="text-center">
+              <button class="btn btn-outline-warning btn-sm" (click)="abrirFormulario(v)">
+                Editar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Cargando -->
+        <tbody *ngIf="loading">
+          <tr>
+            <td colspan="5" class="text-center py-5">
+              <div class="spinner-border text-info" style="width: 3rem; height: 3rem"></div>
+              <p class="mt-3 text-info mb-0">Cargando vinos...</p>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Sin resultados -->
+        <tbody *ngIf="!loading && vinos.length === 0">
+          <tr>
+            <td colspan="5" class="text-center py-5 text-muted">
+              <img ngSrc="./assets/images/empty.png" width="75" height="75" class="img-fluid mb-3 opacity-75"
+                alt="Empty icon" />
+              <div class="fs-5">No se encontraron vinos disponibles.</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CARDS (MOBILE) -->
+    <div class="d-block d-md-none">
+
+      <div *ngIf="!loading && vinos.length > 0" class="d-flex flex-column gap-3">
+        <c-card *ngFor="let v of vinos" class="shadow-sm border-0 rounded-4">
+          <c-card-body>
+
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h6 class="fw-bold mb-0">{{ v.nombreVino }}</h6>
+              <c-badge [color]="v.estadoVino === 'DISPONIBLE' ? 'success' : 'danger'">
+                {{ v.estadoVino | lowercase | titlecase }}
+              </c-badge>
+            </div>
+
+            <div class="text-muted small mb-1">
+              <strong>Categoría:</strong> {{ v.nombreCategoria }}
+            </div>
+
+            <div class="text-muted small mb-3">
+              <strong>Descripción:</strong>
+              {{ v.descripcionVino || 'Sin descripción' }}
+            </div>
+
+            <div class="text-end">
+              <button class="btn btn-outline-warning btn-sm" (click)="abrirFormulario(v)">
+                Editar
+              </button>
+            </div>
+
+          </c-card-body>
+        </c-card>
+      </div>
+
+      <!-- Cargando -->
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-info" style="width: 3rem; height: 3rem"></div>
+        <p class="mt-3 text-info mb-0">Cargando vinos...</p>
+      </div>
+
+      <!-- Sin resultados -->
+      <div *ngIf="!loading && vinos.length === 0" class="text-center text-muted fs-5 py-5">
+        <div>
+          <img class="img-fluid" ngSrc="./assets/images/empty.png" width="75" height="75" alt="Info icon" />
+        </div>
+        No se encontraron vinos disponibles.
+      </div>
+
+    </div>
+
+  </c-card-body>
+</c-card>

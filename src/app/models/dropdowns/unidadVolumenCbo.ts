@@ -1,4 +1,4 @@
-export interface UnidadVolumen {
+export interface UnidadVolumenCbo {
   idUnidadVolumen: number;
   unidad: string;
 }

@@ -22,9 +22,13 @@
 </c-modal>
 <!-- Fin de modal de categorías -->
 
-<app-info-panel
-  [text]=" 'Administra fácilmente las categorías del sistema. En cada tarjeta podrás ver su información, actualizar sus datos y activar o desactivar la categoría con un solo clic.'">
-</app-info-panel>
+<!-- Panel informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="categorias.length" [error]="errorMessage"
+  infoText="Administra fácilmente las categorías del sistema. En cada tarjeta podrás ver su información, actualizar sus datos y activar o desactivar la categoría con un solo clic."
+  emptyText="No existen categorías de vinos registrados actualmente. Puedes comenzar creando uno nuevo."
+  emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de panel informativo -->
 
 <!-- BUSCADOR + BOTÓN -->
 <div class="mb-4">

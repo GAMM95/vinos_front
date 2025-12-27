@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Catalogo } from '../../../models/catalogo';
 
 @Component({
   selector: 'app-catalogo',
@@ -7,5 +8,7 @@ import { Component } from '@angular/core';
   styleUrl: './catalogo.component.scss',
 })
 export class CatalogoComponent {
-
+  catalogos: Catalogo[] = [];
+  loading = true;
+  
 }

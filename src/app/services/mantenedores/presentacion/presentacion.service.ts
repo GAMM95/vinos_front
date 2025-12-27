@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, of, tap } from 'rxjs';
+import { catchError, map, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
@@ -75,7 +75,9 @@ export class PresentacionService {
   /** Filtrar presentaciones */
   filtrarPresentaciones(descripcion: string) {
     return this.http
-      .get<ResponseVO<PresentacionView[]>>(`${this.baseUrl}/filtrar?descripcion=${descripcion}`)
+      .get<ResponseVO<PresentacionView[]>>(
+        `${this.baseUrl}/filtrar?descripcion=${descripcion}`
+      )
       .pipe(
         map((res) => res.data as PresentacionView[]),
         catchError((err) => {
@@ -97,7 +99,7 @@ export class PresentacionService {
           '❌ [PresentacionService] listarPresentaciones:',
           err
         );
-        return of([]);
+        return throwError(() => err);
       })
     );
   }

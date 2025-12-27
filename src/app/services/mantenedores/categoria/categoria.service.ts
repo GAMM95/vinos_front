@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, of, tap } from 'rxjs';
+import { catchError, map, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
@@ -84,7 +84,7 @@ export class CategoriaService {
       map((res) => res.data as Categoria[]),
       catchError((err) => {
         this.logger.error('❌ [CategoriaService] Error listarCategorias:', err);
-        return of([]);
+        return throwError(() => err);
       })
     );
   }

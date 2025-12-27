@@ -2,9 +2,9 @@ import { Component, ViewChild } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { InfoPanelComponent } from './../../../shared/components/info-panel/info-panel.component';
 import { Presentacion, EstadoPresentacion } from '../../../models/presentacion';
 import { PresentacionService } from '../../../services/mantenedores/presentacion/presentacion.service';
+import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import {
   CardComponent,
   CardHeaderComponent,
@@ -47,7 +47,7 @@ import { PresentacionView } from '../../../models/views/presentacionView';
     ButtonDirective,
     TooltipDirective,
 
-    InfoPanelComponent,
+    DataStatePanelComponent,
     PresentacionFormComponent,
     TableModule,
     BadgeModule,
@@ -60,6 +60,7 @@ export class PresentacionComponent {
   presentaciones: PresentacionView[] = [];
   loading = true;
   loadingSwitch: number | null = null;
+  errorMessage: string | null = null;
 
   searchControl: FormControl = new FormControl('');
   modo: 'crear' | 'editar' = 'crear';
@@ -78,6 +79,7 @@ export class PresentacionComponent {
     this.cargarPresentaciones();
   }
 
+  /** Comportamiento de la búsqueda */
   private setupSearch() {
     this.searchControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged())
@@ -90,6 +92,7 @@ export class PresentacionComponent {
       });
   }
 
+  /** Listar presentaciones */
   cargarPresentaciones() {
     this.loading = true;
     this.presentacionService.listarPresentaciones().subscribe({
@@ -101,6 +104,9 @@ export class PresentacionComponent {
       error: (err) => {
         this.presentaciones = [];
         this.loading = false;
+        this.errorMessage =
+          'No fue posible cargar la información de las presentaciones de vinos en este momento. ' +
+          'Verifica tu conexión o intenta nuevamente más tarde.';
         console.error('❌ Error al cargar presentaciones', err);
         alert('Error al cargar presentaciones.');
       },
@@ -126,6 +132,7 @@ export class PresentacionComponent {
     });
   }
 
+  /** Normalizar estado de presentaciones */
   private normalizarEstado(data: PresentacionView[]): PresentacionView[] {
     return data.map((p) => ({
       ...p,
