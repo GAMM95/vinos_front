@@ -172,6 +172,7 @@ export class ProveedorComponent {
       });
   }
 
+  /** Abrir formulario de proveedor */
   abrirFormulario(prov?: Proveedor) {
     console.log('Abriendo formulario de proveedor...');
     this.proveedorSeleccionado = prov || null;
@@ -179,6 +180,7 @@ export class ProveedorComponent {
     this.modalVisible = true;
   }
 
+  
   registrarCatalogo() {
     console.log('Abriendo formulario de registro de catálogo...');
   }

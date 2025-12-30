@@ -1,7 +1,14 @@
-import { NgTemplateOutlet, CommonModule  } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet, CommonModule } from '@angular/common';
+import {
+  Component,
+  computed,
+  EventEmitter,
+  Output,
+  inject,
+  input,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LoginService } from '../../../auth/services/login/login.service';
+// import { LoginService } from '../../../auth/services/login/login.service';
 import {
   BreadcrumbRouterComponent,
   ColorModeService,
@@ -19,7 +26,6 @@ import {
   NavLinkDirective,
   SidebarToggleDirective,
 } from '@coreui/angular';
-
 import { IconDirective } from '@coreui/icons-angular';
 import { PerfilService } from '../../../services/sistema/perfil/perfil.service';
 import { Usuario } from '../../../models/usuario';
@@ -28,7 +34,7 @@ import { Usuario } from '../../../models/usuario';
   selector: 'app-default-header',
   templateUrl: './header.component.html',
   imports: [
-    CommonModule ,
+    CommonModule,
     ContainerComponent,
     HeaderTogglerDirective,
     SidebarToggleDirective,
@@ -49,27 +55,25 @@ import { Usuario } from '../../../models/usuario';
   ],
 })
 export class DefaultHeaderComponent extends HeaderComponent {
-  private loginService = inject(LoginService);
   private perfilService = inject(PerfilService);
+
+  @Output() logoutRequested = new EventEmitter<void>();
 
   usuario: Usuario | null = null;
 
   constructor() {
     super();
-
     this.perfilService.obtenerPerfil().subscribe((data) => {
       console.log('HEADER FOTO URL:', data?.urlFoto);
       this.usuario = data;
     });
   }
 
-  logout() {
-    const confirmar = confirm('¿Deseas cerrar sesión?');
-    if (confirmar) {
-      this.loginService.logout();
-    }
+  /** Solicitar cierre de sesión */
+  solicitarLogout(){
+    this.logoutRequested.emit();
   }
-
+  
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
 

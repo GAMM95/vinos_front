@@ -52,6 +52,7 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
     private comboService: ComboService
   ) {}
 
+  /** Inicializar componente */
   ngOnInit(): void {
     this.comboService.listarCboUnidadVolumen().subscribe({
       next: (data: UnidadVolumenCbo[]) => {
@@ -64,6 +65,7 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
     });
   }
 
+  /** Detectar cambios en las propiedades de entrada */
   ngOnChanges(): void {
     if (this.presentacion) {
       this.modo = 'editar';
@@ -77,6 +79,7 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
     }
   }
 
+  /** Inicializar formulario */
   private inicializarFormulario() {
     this.modo = 'crear';
     this.form.reset({
@@ -86,6 +89,7 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
     });
   }
 
+  /** Registrar presentación */
   guardarPresentacion() {
     this.form.markAllAsTouched();
 

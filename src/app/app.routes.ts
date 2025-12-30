@@ -9,6 +9,7 @@ export const routes: Routes = [
     redirectTo: 'login',
     pathMatch: 'full',
   },
+  ...authRoutes,
   {
     path: '',
     loadComponent: () =>
@@ -91,7 +92,7 @@ export const routes: Routes = [
       },
     ],
   },
-  ...authRoutes,
+
   {
     path: '404',
     loadComponent: () =>

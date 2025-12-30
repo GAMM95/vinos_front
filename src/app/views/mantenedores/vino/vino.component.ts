@@ -2,10 +2,11 @@ import { Component, ViewChild } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { Vino, EstadoVino } from '../../../models/vino';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { IconDirective } from '@coreui/icons-angular';
 import { VinoService } from '../../../services/mantenedores/vino/vino.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
-
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import {
   TableDirective,
   TooltipDirective,
@@ -13,9 +14,6 @@ import {
   CardComponent,
   CardHeaderComponent,
   CardBodyComponent,
-  FormFloatingDirective,
-  FormControlDirective,
-  FormLabelDirective,
   ModalComponent,
   ModalBodyComponent,
   ModalFooterComponent,
@@ -41,12 +39,10 @@ import { VinoView } from '../../../models/views/vinoView';
     CardHeaderComponent,
     CardBodyComponent,
 
-    FormFloatingDirective,
-    FormControlDirective,
-    FormLabelDirective,
     ReactiveFormsModule,
     FormsModule,
     DataStatePanelComponent,
+    IconDirective,
 
     ModalComponent,
     ModalBodyComponent,
@@ -57,19 +53,25 @@ import { VinoView } from '../../../models/views/vinoView';
     ModalModule,
     ButtonDirective,
     VinoFormComponent,
+    ConfirmDialogComponent,
   ],
   templateUrl: './vino.component.html',
   styleUrl: './vino.component.scss',
 })
 export class VinoComponent {
   vinos: VinoView[] = [];
-  loading = true;
+  loading = true; //  Indica si esta cargando datos en la tabla
+  loadingEliminar = false; // Indica si se está eliminando un vino
   errorMessage: string | null = null;
 
   searchControl: FormControl = new FormControl('');
   modo: 'crear' | 'editar' = 'crear';
   vinoSeleccionado: Vino | null = null;
   modalVisible = false;
+
+  // Estado del componente confirm dialog
+  mostrarConfirmEliminar = false;
+  vinoAEliminar: VinoView | null = null;
 
   @ViewChild('modalVino') modalVino!: ModalComponent;
 
@@ -89,11 +91,11 @@ export class VinoComponent {
   private setupSearch() {
     this.searchControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged())
-      .subscribe((termino: string) => {
-        if (!termino) {
+      .subscribe((nombre: string) => {
+        if (!nombre) {
           this.cargarVinos();
         } else {
-          this.filtrarVinos(termino);
+          this.filtrarVinos(nombre);
         }
       });
   }
@@ -104,7 +106,7 @@ export class VinoComponent {
     this.errorMessage = null;
     this.vinoService.listarVinos().subscribe({
       next: (data: VinoView[]) => {
-        this.vinos = this.normalizarEstadoVinos(data);
+        this.vinos = this.normalizarEstados(data);
         this.loading = false;
         console.log(`✅ Se cargaron ${data.length} vinos`);
       },
@@ -128,7 +130,7 @@ export class VinoComponent {
     // Filtrado desde el backend para eficiencia:
     this.vinoService.buscarVinoPorNombre(nombre).subscribe({
       next: (data: VinoView[]) => {
-        this.vinos = this.normalizarEstadoVinos(data);
+        this.vinos = this.normalizarEstados(data);
         this.loading = false;
         console.log(`✅ Resultados encontrados: ${this.vinos.length}`);
       },
@@ -140,13 +142,28 @@ export class VinoComponent {
     });
   }
 
-  /** Normalizar estado de vinos */
-  private normalizarEstadoVinos(data: VinoView[]): VinoView[] {
+  /** Normalizar estado de vinos (DISPONIBLE, AGOTADO, INACTIVO) */
+  private normalizarEstados(data: VinoView[]): VinoView[] {
     return data.map((v) => ({
       ...v,
-      estado:
-        v.estadoVino?.toUpperCase() === 'DISPONIBLE' ? 'DISPONIBLE' : 'INACTIVO',
+      estadoVino: v.estadoVino?.toUpperCase() as EstadoVino,
     }));
+  }
+
+  /** Mapeo del estado y su color  */
+  getColorEstado(estado?: EstadoVino): string {
+    switch (estado) {
+      case 'REGISTRADO':
+        return 'secondary';
+      case 'DISPONIBLE':
+        return 'success';
+      case 'AGOTADO':
+        return 'warning';
+      case 'INACTIVO':
+        return 'danger';
+      default:
+        return 'info';
+    }
   }
 
   /** Abrir formulario de vino */
@@ -154,7 +171,7 @@ export class VinoComponent {
     this.vinoSeleccionado = v
       ? {
           idVino: v.idVino,
-          nombre: v.nombreVino,
+          nombre: v.nombre,
           descripcion: v.descripcionVino,
           categoria: {
             idCategoria: v.idCategoria,
@@ -165,5 +182,48 @@ export class VinoComponent {
       : null;
     this.modo = v ? 'editar' : 'crear';
     this.modalVisible = true;
+  }
+
+  /** Mostrar dialogo de confirmación para eliminar vino */
+  mostrarConfirmacionEliminar(vino: VinoView) {
+    console.log('🧨 Solicitud de eliminación:', vino.idVino, vino.nombre);
+    // Fuerza cambio de estado siempre
+    this.resetConfirmEliminar();
+    setTimeout(() => {
+      this.vinoAEliminar = vino;
+      this.mostrarConfirmEliminar = true;
+    });
+  }
+
+  /** Resetear confirmacion de eliminar vino */
+  resetConfirmEliminar(): void {
+    console.log('🔁 Reset confirm dialog');
+    this.mostrarConfirmEliminar = false;
+    this.vinoAEliminar = null;
+    this.loadingEliminar = false;
+  }
+
+  /** Eliminar vino */
+  confirmarEliminarVino(): void {
+    if (!this.vinoAEliminar) return;
+
+    this.loadingEliminar = true;
+
+    this.vinoService.eliminarVino(this.vinoAEliminar.idVino).subscribe({
+      next: (res) => {
+        if (res?.success) {
+          this.resetConfirmEliminar();
+          this.cargarVinos();
+        } else {
+          this.loadingEliminar = false;
+          alert(res?.message || 'No se pudo eliminar el vino');
+        }
+      },
+      error: (err) => {
+        console.error('❌ Error al eliminar vino', err);
+        this.resetConfirmEliminar();
+        alert(err.error?.message || 'Error inesperado al eliminar');
+      },
+    });
   }
 }

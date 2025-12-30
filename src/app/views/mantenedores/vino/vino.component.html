@@ -22,6 +22,13 @@
 </c-modal>
 <!-- Fin modal -->
 
+<!-- Confirmación de eliminar vino -->
+<app-confirm-dialog [visible]="mostrarConfirmEliminar" title="Eliminar vino"
+  [message]="'¿Desea eliminar el vino ' + vinoAEliminar?.nombre + '?'" confirmText="Eliminar" confirmColor="danger"
+  [loading]="loadingEliminar" (confirm)="confirmarEliminarVino()" (cancel)="resetConfirmEliminar()">
+</app-confirm-dialog>
+<!-- Fin confirmación de eliminar vino -->
+
 <!-- Panel informativo -->
 <app-data-state-panel [loading]="loading" [totalItems]="vinos.length" [error]="errorMessage" infoText="Este módulo permite la administración de los vinos registrados en el sistema. 
 Puedes crear nuevos vinos, modificar su información y consultar su estado actual. 
@@ -66,8 +73,8 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
         <thead class="text-muted text-uppercase small">
           <tr>
             <th class="text-center">Nombre</th>
-            <th>Categoría</th>
-            <th>Descripción</th>
+            <th class="text-center">Categoría</th>
+            <th class="text-center">Descripción</th>
             <th class="text-center">Estado</th>
             <th class="text-center">Acciones</th>
           </tr>
@@ -75,18 +82,28 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
 
         <tbody *ngIf="!loading && vinos.length > 0">
           <tr *ngFor="let v of vinos">
-            <td>{{ v.nombreVino }}</td>
-            <td>{{ v.nombreCategoria }}</td>
-            <td>{{ v.descripcionVino }}</td>
+            <td class="text-center">{{ v.nombre }}</td>
+            <td class="text-center">{{ v.nombreCategoria }}</td>
+            <td class="text-center"> {{ v.descripcionVino || 'Sin descripción' }}</td>
             <td class="text-center">
-              <c-badge [color]="v.estadoVino === 'DISPONIBLE' ? 'success' : 'danger'">
+              <c-badge [color]="getColorEstado(v.estadoVino)">
                 {{ v.estadoVino | lowercase | titlecase }}
               </c-badge>
             </td>
             <td class="text-center">
-              <button class="btn btn-outline-warning btn-sm" (click)="abrirFormulario(v)">
-                Editar
-              </button>
+              <div class="d-flex justify-content-center align-items-center gap-2">
+                <!-- Editar -->
+                <button class="btn btn-outline-warning btn-sm " cTooltip="Editar vino" cTooltipPlacement="top"
+                  (click)="abrirFormulario(v)">
+                  <svg cIcon name="cilPen"></svg>
+                </button>
+
+                <!-- Eliminar -->
+                <button class="btn btn-outline-danger btn-sm " cTooltip="Eliminar vino" cTooltipPlacement="top"
+                  (click)="mostrarConfirmacionEliminar(v)">
+                  <svg cIcon name="cilTrash"></svg>
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -122,8 +139,8 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
           <c-card-body>
 
             <div class="d-flex justify-content-between align-items-start mb-2">
-              <h6 class="fw-bold mb-0">{{ v.nombreVino }}</h6>
-              <c-badge [color]="v.estadoVino === 'DISPONIBLE' ? 'success' : 'danger'">
+              <h6 class="fw-bold mb-0">{{ v.nombre }}</h6>
+              <c-badge [color]="getColorEstado(v.estadoVino)">
                 {{ v.estadoVino | lowercase | titlecase }}
               </c-badge>
             </div>
@@ -138,9 +155,18 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
             </div>
 
             <div class="text-end">
-              <button class="btn btn-outline-warning btn-sm" (click)="abrirFormulario(v)">
-                Editar
-              </button>
+
+              <div class="d-flex justify-content-center align-items-center gap-2">
+                <!-- Editar -->
+                <button class="btn btn-outline-warning btn-sm " (click)="abrirFormulario(v)">
+                  <svg cIcon name="cilPen"></svg>
+                </button>
+
+                <!-- Eliminar -->
+                <button class="btn btn-outline-danger btn-sm " (click)="mostrarConfirmacionEliminar(v)">
+                  <svg cIcon name="cilTrash"></svg>
+                </button>
+              </div>
             </div>
 
           </c-card-body>

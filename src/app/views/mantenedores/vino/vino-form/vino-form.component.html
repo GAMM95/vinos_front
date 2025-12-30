@@ -11,13 +11,18 @@
     <div class="col-12 col-md-4 mb-3">
       <label>Categoría *</label>
       <select cSelect class="form-select cursor-pointer" formControlName="idCategoria">
-        <option [ngValue]="null" disabled>
-          Seleccione...
-        </option>
+        <!-- Opcion por defecto -->
+        <option value="" disabled [selected]="!form.value.idCategoria">Seleccione...</option>
 
-        <option *ngFor="let c of categorias" [ngValue]="c.idCategoria">
+        <!-- Opciones dinámicas -->
+        <option *ngFor="let c of categorias" [value]="c.idCategoria">
           {{ c.nombreCategoria }}
         </option>
+
+
+        <!-- <option *ngFor="let c of categorias" [ngValue]="c.idCategoria">
+          {{ c.nombreCategoria }}
+        </option> -->
       </select>
     </div>
 

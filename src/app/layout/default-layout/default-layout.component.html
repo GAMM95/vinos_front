@@ -27,7 +27,8 @@
 <div class="wrapper d-flex flex-column min-vh-100">
   <!--app-header-->
   <app-default-header [cShadowOnScroll]="'sm'" class="mb-4 d-print-none header header-sticky p-0 shadow-sm"
-    position="sticky" sidebarId="sidebar1" />
+    position="sticky" sidebarId="sidebar1" (logoutRequested)="mostrarConfirmacionLogout()" />
+
   <!--app-body-->
   <div class="body flex-grow-1">
     <c-container breakpoint="lg" class="h-auto px-4">
@@ -37,3 +38,10 @@
   <!--app footer-->
   <app-default-footer />
 </div>
+
+<!-- Modal de confirmación de cierre de sesión -->
+<app-confirm-dialog [visible]="mostrarConfirmLogout" title="Cerrar sesión"
+  message="¿Está seguro que desea cerrar sesión?" confirmText="Cerrar sesión" confirmColor="danger"
+  [loading]="loadingLogout" (confirm)="confirmarLogout()" (cancel)="resetConfirmLogout()">
+</app-confirm-dialog>
+<!-- Fin modal de confirmación de cierre de sesión -->

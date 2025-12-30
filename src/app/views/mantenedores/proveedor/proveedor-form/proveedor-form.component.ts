@@ -14,6 +14,7 @@ import {
 import { FormModule, ButtonModule } from '@coreui/angular';
 import { ProveedorService } from '../../../../services/mantenedores/proveedor/proveedor.service';
 import { Proveedor } from '../../../../models/proveedor';
+import { soloDigitos } from '../../../../shared/utils/validators-utils/validators-utils';
 
 @Component({
   selector: 'app-proveedor-form',
@@ -33,11 +34,15 @@ export class ProveedorFormComponent implements OnChanges {
     razonSocial: new FormControl('', Validators.required),
     ruc: new FormControl('', [
       Validators.required,
-      Validators.pattern(/^[0-9]{11}$/),
+      soloDigitos,
+      Validators.minLength(11),
+      Validators.maxLength(11),
     ]),
     contacto: new FormControl('', [
       Validators.required,
-      Validators.pattern(/^[0-9]{7,15}$/),
+      soloDigitos,
+      Validators.minLength(7),
+      Validators.maxLength(15),
     ]),
     ubicacion: new FormControl('', Validators.required),
   });
@@ -79,13 +84,13 @@ export class ProveedorFormComponent implements OnChanges {
     if (!razonSocial) errores.push('El campo "Razón Social" es obligatorio.');
     if (!ruc) {
       errores.push('El campo "RUC" es obligatorio.');
-    } else if (!/^[0-9]{11}$/.test(ruc)) {
-      errores.push('El RUC debe contener 11 números válidos.');
+      // } else if (!/^[0-9]{11}$/.test(ruc)) {
+      //   errores.push('El RUC debe contener 11 números válidos.');
     }
     if (!contacto) {
       errores.push('El campo "Teléfono" es obligatorio.');
-    } else if (!/^[0-9]{7,15}$/.test(contacto)) {
-      errores.push('El teléfono debe contener solo números (7 a 15 dígitos).');
+      // } else if (!/^[0-9]{7,15}$/.test(contacto)) {
+      //   errores.push('El teléfono debe contener solo números (7 a 15 dígitos).');
     }
     if (!ubicacion) errores.push('El campo "Dirección" es obligatorio.');
 

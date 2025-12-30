@@ -1,18 +1,18 @@
 <form [formGroup]="form">
   <div class="mb-3">
     <label>Razón Social</label>
-    <input type="text" class="form-control" formControlName="razonSocial" />
+    <input type="text" class="form-control" formControlName="razonSocial" placeholder="Ingrese nombre o razón social"/>
   </div>
 
   <div class="row">
     <div class="col-md-6 mb-3">
       <label>RUC</label>
-      <input type="text" class="form-control" formControlName="ruc" maxlength="11" />
+      <input type="text" class="form-control" formControlName="ruc" maxlength="11" placeholder="12345678900"/>
     </div>
 
     <div class="col-md-6 mb-3">
       <label>Teléfono</label>
-      <input type="text" class="form-control" formControlName="contacto" />
+      <input type="text" class="form-control" formControlName="contacto" maxlength="9" placeholder="987654321"/>
     </div>
   </div>
 

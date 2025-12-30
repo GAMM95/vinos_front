@@ -13,6 +13,33 @@
     min-height: 100%;
   }
 
+  .nav-icon-wine {
+    width: 1.25rem;
+    height: 1.25rem;
+    display: inline-block;
+
+    background-color: #75797F; // color normal
+
+    mask: url('/assets/icons/wine.svg') no-repeat center;
+    -webkit-mask: url('/assets/icons/wine.svg') no-repeat center;
+
+    mask-size: contain;
+    -webkit-mask-size: contain;
+
+    transition: background-color 0.2s ease;
+  }
+
+  /* Hover */
+  .sidebar-nav .nav-link:hover .nav-icon-wine {
+    background-color: #ffffff;
+  }
+
+  /* Activo */
+  .sidebar-nav .nav-link.active .nav-icon-wine {
+    background-color: #ffffff;
+  }
+
+
   //.sidebar-nav {
   //  scrollbar-color: var(--cui-gray-500, #444) transparent;
   //}

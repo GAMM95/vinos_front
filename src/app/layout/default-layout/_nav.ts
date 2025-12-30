@@ -17,8 +17,8 @@ export const navItems: INavData[] = [
     title: true,
     name: 'Productos',
   },
-    // Items de productos
-   {
+  // Items de productos
+  {
     name: 'Vinos',
     url: '/productos/',
     iconComponent: { name: 'cil-drop' },
@@ -38,11 +38,11 @@ export const navItems: INavData[] = [
         url: '/productos/stock',
         icon: 'nav-icon-bullet',
       },
-    ]
+    ],
   },
 
   // Seccion de compras
-    {
+  {
     title: true,
     name: 'Finanzas',
   },
@@ -66,7 +66,7 @@ export const navItems: INavData[] = [
         url: '/compras/stock',
         icon: 'nav-icon-bullet',
       },
-    ]
+    ],
   },
   // Seccion de mantenedores
   {
@@ -92,7 +92,8 @@ export const navItems: INavData[] = [
   {
     name: 'Vinos',
     url: '/mantenedores/vinos',
-    iconComponent: { name: 'cil-basket' },
+    icon: 'nav-icon-wine',
+    // iconComponent: { name: 'cil-basket' },
   },
   {
     name: 'Sucursales',

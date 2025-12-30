@@ -1,4 +1,4 @@
-export type EstadoVino = 'DISPONIBLE' | 'AGOTADO' | 'INACTIVO';
+export type EstadoVino = 'REGISTRADO' | 'DISPONIBLE' | 'AGOTADO' | 'INACTIVO';
 export interface Vino {
   idVino?: number;
   nombre: string;

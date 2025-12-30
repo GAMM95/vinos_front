@@ -1,0 +1,29 @@
+<c-modal [(visible)]="visible" alignment="center">
+  <c-modal-header>
+    <h5 cModalTitle>{{ title }}</h5>
+  </c-modal-header>
+
+  <c-modal-body>
+    <p class="mb-0">{{ message }}</p>
+  </c-modal-body>
+
+  <c-modal-footer>
+    <button
+      cButton
+      color="secondary"
+      (click)="onCancel()"
+      [disabled]="loading"
+    >
+      {{ cancelText }}
+    </button>
+
+    <button
+      cButton
+      [color]="confirmColor"
+      (click)="onConfirm()"
+      [disabled]="loading"
+    >
+      {{ confirmText }}
+    </button>
+  </c-modal-footer>
+</c-modal>

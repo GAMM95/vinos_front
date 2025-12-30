@@ -16,8 +16,8 @@ import { FormModule, ButtonModule, FormSelectDirective } from '@coreui/angular';
 import { CommonModule } from '@angular/common';
 import { Vino } from '../../../../models/vino';
 import { VinoService } from '../../../../services/mantenedores/vino/vino.service';
-import { CategoriaCbo } from 'src/app/models/dropdowns/categoriaCbo';
-import { ComboService } from 'src/app/services/combos/combo.service';
+import { CategoriaCbo } from '../../../../models/dropdowns/categoriaCbo';
+import { ComboService } from '../../../../services/combos/combo.service';
 
 @Component({
   selector: 'app-vino-form',
@@ -40,9 +40,9 @@ export class VinoFormComponent implements OnChanges, OnInit {
   modo: 'crear' | 'editar' = 'crear';
 
   form: FormGroup = new FormGroup({
-    nombre: new FormControl(null, [Validators.required]),
-    descripcion: new FormControl(null),
-    idCategoria: new FormControl('', Validators.required),
+    nombre: new FormControl('', [Validators.required]),
+    descripcion: new FormControl(''),
+    idCategoria: new FormControl('', [Validators.required]),
   });
 
   categorias: CategoriaCbo[] = [];
@@ -92,6 +92,7 @@ export class VinoFormComponent implements OnChanges, OnInit {
   /** Registrar vino */
   guardarVino() {
     this.form.markAllAsTouched();
+    console.log('FORM:', this.form.value, typeof this.form.value.idCategoria);
 
     if (this.form.invalid) {
       alert('Complete todos los campos.');
@@ -101,7 +102,7 @@ export class VinoFormComponent implements OnChanges, OnInit {
     const { nombre, descripcion, idCategoria } = this.form.value;
     const cat = this.categorias.find((c) => c.idCategoria === +idCategoria);
     const data: Vino = {
-      nombre,
+      nombre: nombre!.trim(),
       descripcion,
       categoria: cat
         ? { idCategoria: cat.idCategoria, nombreCategoria: cat.nombreCategoria }

@@ -72,17 +72,18 @@
     <ul cDropdownMenu class="pt-0 w-auto">
       <!-- Account Header -->
       <li>
-        <h6 cDropdownHeader class="bg-light text-secondary fw-semibold py-2 px-3 rounded-top">
+        <h6 cDropdownHeader class=" text-secondary fw-semibold py-2 px-3 rounded-top">
           Cuenta
         </h6>
       </li>
 
       <!-- Links rápidos -->
       <li>
-        <a cDropdownItem [routerLink]="['profile']" class="d-flex align-items-center px-3 py-2">
+        <a cDropdownItem [routerLink]="['/sistema/perfil']" class="d-flex align-items-center px-3 py-2">
           <svg cIcon class="me-2" name="cilUser"></svg>
           Mi perfil
         </a>
+
       </li>
       <li>
         <a cDropdownItem [routerLink]="['settings']" class="d-flex align-items-center px-3 py-2">
@@ -97,7 +98,7 @@
 
       <!-- Logout -->
       <li>
-        <button cDropdownItem (click)="logout()" class="d-flex align-items-center px-3 py-2 text-danger">
+        <button cDropdownItem (click)="solicitarLogout()" class="d-flex align-items-center px-3 py-2 text-danger">
           <svg cIcon class="me-2" name="cilAccountLogout"></svg>
           Cerrar sesión
         </button>
@@ -113,11 +114,8 @@
       <svg cIcon [name]="icons()" size="lg"></svg>
     </button>
     <div cDropdownMenu>
-      <button *ngFor="let mode of colorModes" 
-              (click)="colorMode.set(mode.name)" 
-              [active]="colorMode()===mode.name"
-              cDropdownItem 
-              class="d-flex align-items-center gap-2 px-3 py-2">
+      <button *ngFor="let mode of colorModes" (click)="colorMode.set(mode.name)" [active]="colorMode()===mode.name"
+        cDropdownItem class="d-flex align-items-center gap-2 px-3 py-2">
         <svg cIcon [name]="mode.icon" size="lg"></svg>
         <span>{{ mode.text }}</span>
       </button>
