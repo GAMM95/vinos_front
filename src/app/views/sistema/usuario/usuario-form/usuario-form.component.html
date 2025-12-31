@@ -1,0 +1,89 @@
+<form [formGroup]="form" style="max-width: 800px; margin:auto;">
+  <div class="row g-4">
+
+    <!-- FOTO DE USUARIO (solo visual) -->
+    <div class="col-12 col-md-4 text-center">
+      <div class="mb-3">
+        <img [src]="usuario?.urlFoto || 'assets/images/user-default.png'" alt="Foto usuario"
+          class="rounded-circle shadow-sm border" width="150" height="150" style="object-fit: cover" />
+      </div>
+
+      <small class="text-muted">
+        Foto de perfil (no editable)
+      </small>
+    </div>
+
+    <!-- DATOS DEL USUARIO -->
+    <div class="col-12 col-md-8">
+      <div class="row g-3">
+
+        <!-- Username -->
+        <div class="col-12 col-md-6">
+          <div class="form-floating">
+            <input type="text" class="form-control" id="floatingUsername" formControlName="username"
+              placeholder="Usuario" />
+            <label for="floatingUsername">Usuario *</label>
+          </div>
+        </div>
+
+        <!-- Rol -->
+        <div class="col-12 col-md-6">
+          <div class="form-floating">
+            <input type="text" class="form-control" [value]="usuario?.rol" disabled />
+            <label>Rol</label>
+          </div>
+        </div>
+
+        <!-- Nombres -->
+        <div class="col-12">
+          <div class="form-floating">
+            <input type="text" class="form-control" id="floatingNombres" formControlName="nombres"
+              placeholder="Nombres" />
+            <label for="floatingNombres">Nombres *</label>
+          </div>
+        </div>
+
+        <!-- Apellido Paterno -->
+        <div class="col-12 col-md-6">
+          <div class="form-floating">
+            <input type="text" class="form-control" id="floatingApellidoPaterno" formControlName="apellidoPaterno"
+              placeholder="Apellido paterno" />
+            <label for="floatingApellidoPaterno">Apellido paterno *</label>
+          </div>
+        </div>
+
+        <!-- Apellido Materno -->
+        <div class="col-12 col-md-6">
+          <div class="form-floating">
+            <input type="text" class="form-control" id="floatingApellidoMaterno" formControlName="apellidoMaterno"
+              placeholder="Apellido materno" />
+            <label for="floatingApellidoMaterno">Apellido materno *</label>
+          </div>
+        </div>
+        <!-- Celular -->
+        <div class="col-12 col-md-6">
+          <div class="form-floating">
+            <input type="text" class="form-control" formControlName="celular" placeholder="Celular" />
+            <label>Celular</label>
+          </div>
+        </div>
+
+        <!-- Domicilio -->
+        <div class="col-12">
+          <div class="form-floating">
+            <input type="text" class="form-control" formControlName="domicilio" placeholder="Domicilio" />
+            <label>Domicilio</label>
+          </div>
+        </div>
+
+        <!-- Estado -->
+        <div class="form-floating">
+          <input type="text" class="form-control" [value]="usuario?.estado" disabled />
+          <label>Estado</label>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</form>

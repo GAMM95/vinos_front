@@ -7,13 +7,13 @@
   </c-modal-header>
 
   <c-modal-body>
-    <app-categoria-form #formCategoriaComponent [categoria]="categoriaSeleccionada" (close)="modalVisible = false"
+    <app-categoria-form #formCategoriaComponent [categoria]="categoriaSeleccionada" (close)="cerrarFormularioCategoria()"
       (refresh)="cargarCategorias()">
     </app-categoria-form>
   </c-modal-body>
 
   <c-modal-footer>
-    <button (click)="modalVisible = false" cButton color="secondary">Cancelar</button>
+    <button (click)="formCategoriaComponent.cancelarFormulario()" cButton color="secondary">Cancelar</button>
     <button cButton color="primary" (click)="formCategoriaComponent.guardarCategoria()">
       {{ modo === 'crear' ? 'Registrar' : 'Actualizar' }}
     </button>
@@ -45,7 +45,7 @@
     </div>
 
     <!-- Botón para agregar nueva categoría -->
-    <button class="btn btn-info text-white fw-bold px-3 py-2" style="max-width: 180px;" (click)="abrirFormulario()"
+    <button class="btn btn-info text-white fw-bold px-3 py-2" style="max-width: 180px;" (click)="mostrarFormularioCategoria()"
       [cModalToggle]="'modalCategoria'">
       + Nueva categoría
     </button>
@@ -85,7 +85,7 @@
         <div class="d-flex align-items-center ms-auto gap-2">
 
           <!-- Botón editar como ícono -->
-          <button (click)="abrirFormulario(cat)" class="btn btn-outline-warning btn-sm" cTooltip="Editar categoría"
+          <button (click)="mostrarFormularioCategoria(cat)" class="btn btn-outline-warning btn-sm" cTooltip="Editar categoría"
             cTooltipPlacement="top">
             <img class="img-fluid" ngSrc="./assets/images/edit.png" width="32" height="32" alt="Editar icon" />
           </button>

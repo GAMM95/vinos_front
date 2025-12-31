@@ -1,11 +1,11 @@
 import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { IconDirective } from '@coreui/icons-angular';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { UsuarioService } from '../../../services/sistema/usuario/usuario.service';
 import { Usuario } from '../../../models/usuario';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { InfoPanelComponent } from './../../../shared/components/info-panel/info-panel.component';
-
+import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import {
   CardComponent,
   CardHeaderComponent,
@@ -17,7 +17,15 @@ import {
   FormControlDirective,
   FormLabelDirective,
   TooltipDirective,
+  ModalBodyComponent,
+  ModalComponent,
+  ModalFooterComponent,
+  ModalHeaderComponent,
+  ModalTitleDirective,
+  ModalModule,
 } from '@coreui/angular';
+import { UsuarioFormComponent } from './usuario-form/usuario-form.component';
+import { UsuarioView } from '../../../models/views/usuarioView';
 
 @Component({
   selector: 'app-usuario',
@@ -25,6 +33,7 @@ import {
   templateUrl: './usuario.component.html',
   styleUrls: ['./usuario.component.scss'],
   imports: [
+    IconDirective,
     CommonModule,
     CardComponent,
     CardHeaderComponent,
@@ -39,14 +48,28 @@ import {
     ReactiveFormsModule,
     TooltipDirective,
     FormsModule,
-    InfoPanelComponent,
+    DataStatePanelComponent,
+
+    ModalBodyComponent,
+    ModalComponent,
+    ModalFooterComponent,
+    ModalHeaderComponent,
+    ModalTitleDirective,
+    ModalModule,
+    UsuarioFormComponent,
   ],
 })
 export class UsuarioComponent implements OnInit, AfterViewInit {
   usuarios: Usuario[] = [];
+  usuariosView: UsuarioView[] = [];
   loading = true;
+  errorMessage: string | null = null;
 
   searchControl: FormControl = new FormControl('');
+
+  // Variables para el formulario de edición
+  usuarioAEditar: Usuario | null = null;
+  modalVisible = false;
 
   constructor(private usuarioService: UsuarioService) {}
 
@@ -70,6 +93,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       });
   }
 
+  /** Listar usuarios */
   cargarUsuarios(): void {
     this.loading = true;
 
@@ -84,13 +108,16 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       error: (err) => {
         this.usuarios = [];
         this.loading = false;
-
+        this.errorMessage =
+          'No fue posible cargar la información de las usuarios vendedores registrados en este momento. ' +
+          'Verifica tu conexión o intenta nuevamente más tarde.';
         console.error('❌ Error al cargar usuarios', err);
         alert('Error al cargar la lista de usuarios.');
       },
     });
   }
 
+  /** Dar de alta a usuario */
   activar(usuarioId: number) {
     console.info(`🔧 Activando usuario ID: ${usuarioId}`);
 
@@ -98,17 +125,18 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       next: (res) => {
         if (!res) return;
         console.log(`✅ [UsuarioComponent] ${res.message}`);
-        alert(res.message); 
+        alert(res.message);
         if (res.success) this.cargarUsuarios();
       },
       error: (err) => {
         const mensaje = err.error?.message || 'Error al activar usuario';
         console.error(`❌ Error al activar usuario ${usuarioId}`, err);
-        alert(mensaje); 
+        alert(mensaje);
       },
     });
   }
 
+  /** Dar de baja a usuario */
   inactivar(usuarioId: number) {
     console.info(`🔧 Inactivando usuario ID: ${usuarioId}`);
 
@@ -116,18 +144,19 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       next: (res) => {
         if (!res) return;
         console.log(`✅ [UsuarioComponent] ${res.message}`);
-        alert(res.message); 
+        alert(res.message);
         if (res.success) this.cargarUsuarios();
       },
       error: (err) => {
         const mensaje = err.error?.message || 'Error al inactivar usuario';
         console.error(`❌ Error al inactivar usuario ${usuarioId}`, err);
-        alert(mensaje); 
+        alert(mensaje);
       },
     });
   }
 
-  filtrarUsuarios(termino: string) {
+  /** Filtrar usuarios */
+  private filtrarUsuarios(termino: string) {
     this.loading = true;
 
     console.info(`🔎 Filtrando usuarios por: ${termino}`);
@@ -145,5 +174,20 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
         alert('Error al filtrar usuarios');
       },
     });
+  }
+
+  /** Abrir formulario de edición de usuario */
+  mostrarFormularioEdicionUsuario(usuario: Usuario) {
+    console.log('Abriendo formulario de edición de usuario...');
+    console.log(usuario);
+    this.usuarioAEditar = { ...usuario };
+    this.modalVisible = true;
+  }
+
+  /** Cerrar formulario de edición de usuario */
+  cerrarFormularioEdicionUsuario() {
+    console.log('Cerrando formulario de edición de usuario...');
+    this.modalVisible = false;
+    this.usuarioAEditar = null;
   }
 }

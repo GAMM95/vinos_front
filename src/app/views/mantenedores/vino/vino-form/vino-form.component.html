@@ -1,37 +1,33 @@
-<form [formGroup]="form">
-  <div class="row">
+<form [formGroup]="form" style="max-width: 700px; margin:auto;">
 
+  <div class="row mb-3">
     <!-- Nombre (más ancho) -->
-    <div class="col-12 col-md-8 mb-3">
-      <label>Nombre *</label>
-      <input type="text" class="form-control" formControlName="nombre" placeholder="Ingrese nombre del vino" />
+    <div class="col-12 col-md-8 mb-3 mb-md-0">
+      <div class="form-floating">
+        <input type="text" class="form-control" id="floatingNombreVino" formControlName="nombre"
+          placeholder="Nombre del vino" />
+        <label for="floatingNombreVino">Nombre *</label>
+      </div>
     </div>
 
     <!-- Categoría (más angosta) -->
-    <div class="col-12 col-md-4 mb-3">
-      <label>Categoría *</label>
-      <select cSelect class="form-select cursor-pointer" formControlName="idCategoria">
-        <!-- Opcion por defecto -->
-        <option value="" disabled [selected]="!form.value.idCategoria">Seleccione...</option>
-
-        <!-- Opciones dinámicas -->
-        <option *ngFor="let c of categorias" [value]="c.idCategoria">
-          {{ c.nombreCategoria }}
-        </option>
-
-
-        <!-- <option *ngFor="let c of categorias" [ngValue]="c.idCategoria">
-          {{ c.nombreCategoria }}
-        </option> -->
-      </select>
+    <div class="col-12 col-md-4">
+      <div class="form-floating">
+        <select class="form-select" id="floatingCategoria" formControlName="idCategoria">
+          <option value="" disabled [selected]="!form.value.idCategoria">Seleccione...</option>
+          <option *ngFor="let c of categorias" [value]="c.idCategoria">
+            {{ c.nombreCategoria }}
+          </option>
+        </select>
+        <label for="floatingCategoria">Categoría *</label>
+      </div>
     </div>
-
   </div>
 
   <!-- Descripción (fila completa) -->
-  <div class="mb-3">
-    <label>Descripción</label>
-    <input type="text" class="form-control" formControlName="descripcion"
-      placeholder="Ingrese descripción (opcional)" />
+  <div class="form-floating mb-3">
+    <input type="text" class="form-control" id="floatingDescripcionVino" formControlName="descripcion"
+      placeholder="Descripción (opcional)" />
+    <label for="floatingDescripcionVino">Descripción</label>
   </div>
 </form>

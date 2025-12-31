@@ -167,7 +167,8 @@ export class VinoComponent {
   }
 
   /** Abrir formulario de vino */
-  abrirFormulario(v?: VinoView) {
+  mostrarFormularioVino(v?: VinoView) {
+    console.log('Abriendo formulario de vino...');
     this.vinoSeleccionado = v
       ? {
           idVino: v.idVino,
@@ -182,6 +183,13 @@ export class VinoComponent {
       : null;
     this.modo = v ? 'editar' : 'crear';
     this.modalVisible = true;
+  }
+
+  /** Cerrar formulario de vino */
+  cerrarFormularioVino() {
+    console.log('Cerrando formulario de vino...');
+    this.modalVisible = false;
+    this.vinoSeleccionado = null;
   }
 
   /** Mostrar dialogo de confirmación para eliminar vino */

@@ -12,7 +12,7 @@ import {
   FormControl,
   Validators,
 } from '@angular/forms';
-import { FormModule, ButtonModule, FormSelectDirective } from '@coreui/angular';
+import { FormModule, ButtonModule } from '@coreui/angular';
 import { CommonModule } from '@angular/common';
 import { Vino } from '../../../../models/vino';
 import { VinoService } from '../../../../services/mantenedores/vino/vino.service';
@@ -22,13 +22,7 @@ import { ComboService } from '../../../../services/combos/combo.service';
 @Component({
   selector: 'app-vino-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    FormModule,
-    ButtonModule,
-    CommonModule,
-    FormSelectDirective,
-  ],
+  imports: [ReactiveFormsModule, FormModule, ButtonModule, CommonModule],
   templateUrl: './vino-form.component.html',
   styleUrl: './vino-form.component.scss',
 })
@@ -39,14 +33,17 @@ export class VinoFormComponent implements OnChanges, OnInit {
 
   modo: 'crear' | 'editar' = 'crear';
 
+  /** Formulario de vino */
   form: FormGroup = new FormGroup({
     nombre: new FormControl('', [Validators.required]),
     descripcion: new FormControl(''),
     idCategoria: new FormControl('', [Validators.required]),
   });
 
+  // Opciones de categoria
   categorias: CategoriaCbo[] = [];
 
+  // Constructor
   constructor(
     private vinoService: VinoService,
     private comboService: ComboService
@@ -75,18 +72,19 @@ export class VinoFormComponent implements OnChanges, OnInit {
         idCategoria: this.vino.categoria.idCategoria,
       });
     } else {
-      this.inicializarFormulario();
+      this.limpiarFormulario();
     }
   }
 
-  /** Inicializar formulario */
-  private inicializarFormulario() {
-    this.modo = 'crear';
+  /** Limpiar formulario */
+  private limpiarFormulario() {
     this.form.reset({
       nombre: '',
       descripcion: '',
       idCategoria: '',
     });
+    this.modo = 'crear';
+    this.vino = null;
   }
 
   /** Registrar vino */
@@ -99,8 +97,10 @@ export class VinoFormComponent implements OnChanges, OnInit {
       return;
     }
 
+    // Preparar datos
     const { nombre, descripcion, idCategoria } = this.form.value;
     const cat = this.categorias.find((c) => c.idCategoria === +idCategoria);
+    // Datos a enviar al servidor
     const data: Vino = {
       nombre: nombre!.trim(),
       descripcion,
@@ -109,17 +109,16 @@ export class VinoFormComponent implements OnChanges, OnInit {
         : { idCategoria },
     };
 
+    /** Registrar vino */
     if (this.modo === 'crear') {
       this.vinoService.registrarVino(data).subscribe({
         next: (res) => {
+          console.log(`📥 [VinoFormComponent] ${res.message}`);
           alert(res.message);
           if (res.success) {
             this.refresh.emit();
             this.close.emit();
-
-            // Resetear formulario manualmente
-            this.form.reset();
-            this.modo = 'crear';
+            this.limpiarFormulario();
           }
         },
         error: (err) => alert(err.error?.message || 'Error inesperado'),
@@ -128,6 +127,7 @@ export class VinoFormComponent implements OnChanges, OnInit {
     } else if (this.vino?.idVino) {
       this.vinoService.actualizarVino(this.vino.idVino, data).subscribe({
         next: (res) => {
+          console.log(`✏️ [VinoFormComponent] ${res.message}`);
           alert(res.message);
           if (res.success) {
             this.refresh.emit();
@@ -137,5 +137,12 @@ export class VinoFormComponent implements OnChanges, OnInit {
         error: (err) => alert(err.error?.message || 'Error inesperado'),
       });
     }
+  }
+
+  /** Cancelar formulario */
+  cancelarFormulario() {
+    console.log('Cancelando formulario de vino...');
+    this.close.emit();
+    this.limpiarFormulario();
   }
 }

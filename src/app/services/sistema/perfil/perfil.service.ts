@@ -11,15 +11,14 @@ import { Usuario } from '../../../models/usuario';
 })
 export class PerfilService {
   private baseUrl = `${environment.apiUrl}/auth/me`;
+  private baseUrlFoto = `${environment.apiUrl}/api/usuarios/`;
 
   constructor(private http: HttpClient, private logger: LoggerService) {}
 
+  /** Obtener perfil del usuario actual */
   obtenerPerfil(): Observable<Usuario | null> {
     const token = localStorage.getItem('token');
-
-    if (!token) {
-      return of(null);
-    }
+    if (!token) return of(null);
 
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
 
@@ -30,12 +29,11 @@ export class PerfilService {
 
         return {
           ...u,
-          urlFoto:
-            u.rutaFoto && u.rutaFoto.trim() !== ''
-              ? u.rutaFoto.startsWith('http')
-                ? u.rutaFoto
-                : `${environment.apiUrl}${u.rutaFoto}`
-              : 'assets/images/avatarSinFoto.png',
+          urlFoto: u.rutaFoto
+            ? u.rutaFoto.startsWith('http')
+              ? u.rutaFoto
+              : `${environment.apiUrl}/${u.rutaFoto}`
+            : 'assets/images/avatarSinFoto.png',
         };
       }),
       catchError((err) => {
@@ -45,7 +43,8 @@ export class PerfilService {
     );
   }
 
-  actualizarFoto(foto: File): Observable<any> {
+  /** Actualizar foto de usuario */
+  actualizarFoto(idUsuario: number, foto: File): Observable<any> {
     const formData = new FormData();
     formData.append('foto', foto);
 
@@ -53,7 +52,7 @@ export class PerfilService {
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
 
     return this.http.post<any>(
-      `${environment.apiUrl}/usuarios/foto`,
+      `${this.baseUrlFoto}${idUsuario}/foto`,
       formData,
       { headers }
     );

@@ -81,6 +81,7 @@ export class CategoriaComponent {
       });
   }
 
+  /** Listado de categorías */
   cargarCategorias(): void {
     this.loading = true;
     this.categoriaService.listarCategorias().subscribe({
@@ -104,6 +105,7 @@ export class CategoriaComponent {
     });
   }
 
+  /** Filtrado de categorías */
   filtrarCategorias(termino: string) {
     this.loading = true;
     console.info(`🔎 Filtrando categorías por: "${termino}"`);
@@ -122,6 +124,7 @@ export class CategoriaComponent {
     });
   }
 
+  /** Cambiar estado de la categoría */
   onToggleEstado(cat: any) {
     if (!cat.idCategoria) return;
 
@@ -157,10 +160,18 @@ export class CategoriaComponent {
       });
   }
 
-  abrirFormulario(cat?: Categoria) {
+  /** Abrir formulario de categoria */
+  mostrarFormularioCategoria(cat?: Categoria) {
     console.log('Abriendo formulario de categoria...');
     this.categoriaSeleccionada = cat || null;
     this.modo = cat ? 'editar' : 'crear';
     this.modalVisible = true;
+  }
+
+  /** Cerrar formulario de categoria */
+  cerrarFormularioCategoria() {
+    console.log('Cerrando formulario de categoria...');
+    this.modalVisible = false;
+    this.categoriaSeleccionada = null;
   }
 }

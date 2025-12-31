@@ -7,12 +7,12 @@
   </c-modal-header>
 
   <c-modal-body>
-    <app-proveedor-form #formProveedorComponent [proveedor]="proveedorSeleccionado" (close)="modalVisible = false"
-      (refresh)="cargarProveedores()"></app-proveedor-form>
+    <app-proveedor-form #formProveedorComponent [proveedor]="proveedorSeleccionado"
+      (close)="cerrarFormularioProveedor()" (refresh)="cargarProveedores()"></app-proveedor-form>
   </c-modal-body>
 
   <c-modal-footer>
-    <button (click)="modalVisible = false" cButton color="secondary"> Cancelar </button>
+    <button cButton color="secondary" (click)="formProveedorComponent.cancelarFormulario()"> Cancelar </button>
     <button cButton color="primary" (click)="formProveedorComponent.guardarProveedor()">
       {{ modo === 'crear' ? 'Registrar' : 'Actualizar' }}
     </button>
@@ -43,8 +43,8 @@
     </div>
 
     <!-- Botón nuevo proveedor -->
-    <button class="btn btn-info text-white fw-bold px-3 py-2" style="max-width: 200px;" (click)="abrirFormulario()"
-      [cModalToggle]="'modalProveedor'">
+    <button class="btn btn-info text-white fw-bold px-3 py-2" style="max-width: 200px;"
+      (click)="mostrarFormularioProveedor()" [cModalToggle]="'modalProveedor'">
       + Nuevo proveedor
     </button>
   </div>
@@ -117,6 +117,7 @@
                 <p class="text-muted mb-0">
                   <strong>RUC:</strong> {{ prov.ruc }}<br />
                   <strong>Contacto:</strong> {{ prov.contacto || 'No registrado' }}<br />
+                  <strong>Origen:</strong> {{ prov.origen }}<br />
                   <strong>Ubicación:</strong> {{ prov.ubicacion || 'No registrado' }}<br />
                   <strong>Estado:</strong>
                   <span class="fw-semibold" [class.text-success]="prov.estado === 'ACTIVO'"
@@ -141,8 +142,8 @@
             </button>
 
             <!-- Botón editar -->
-            <button (click)="abrirFormulario(prov)" class="btn btn-outline-warning btn-sm" cButton class="float-end"
-              color="warning" cTooltip="Editar proveedor" cTooltipPlacement="top">
+            <button (click)="mostrarFormularioProveedor(prov)" class="btn btn-outline-warning btn-sm" cButton
+              class="float-end" color="warning" cTooltip="Editar proveedor" cTooltipPlacement="top">
               <svg cIcon name="cilPen"></svg>
             </button>
 

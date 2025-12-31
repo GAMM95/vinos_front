@@ -1,11 +1,17 @@
-<form [formGroup]="form">
-  <div class="mb-3">
-    <label>Nombre</label>
-    <input type="text" class="form-control" formControlName="nombre" />
+<form [formGroup]="form" style="max-width: 500px; margin:auto;">
+
+  <!-- Nombre -->
+  <div class="form-floating mb-3">
+    <input type="text" class="form-control" id="floatingNombre" formControlName="nombre"
+      placeholder="Nombre de categoría" />
+    <label for="floatingNombre">Nombre *</label>
   </div>
 
-  <div class="mb-3">
-    <label>Descripción</label>
-    <textarea class="form-control" rows="3" formControlName="descripcion"></textarea>
+  <!-- Descripción -->
+  <div class="form-floating mb-3">
+    <textarea class="form-control" id="floatingDescripcion" rows="4" formControlName="descripcion"
+      placeholder="Descripción de categoría">
+    </textarea>
+    <label for="floatingDescripcion">Descripción *</label>
   </div>
 </form>

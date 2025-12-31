@@ -7,12 +7,12 @@
   </c-modal-header>
 
   <c-modal-body>
-    <app-vino-form #formVinoComponent [vino]="vinoSeleccionado" (close)="modalVisible = false"
+    <app-vino-form #formVinoComponent [vino]="vinoSeleccionado" (close)="cerrarFormularioVino()"
       (refresh)="cargarVinos()"></app-vino-form>
   </c-modal-body>
 
   <c-modal-footer>
-    <button cButton color="secondary" (click)="modalVisible = false">
+    <button cButton color="secondary" (click)="formVinoComponent.cancelarFormulario()">
       Cancelar
     </button>
     <button cButton color="primary" (click)="formVinoComponent.guardarVino()">
@@ -36,6 +36,7 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
   emptyText="No existen vinos registrados actualmente. Puedes comenzar creando uno nuevo."
   emptyImage="./assets/images/warn.png">
 </app-data-state-panel>
+<!-- Fin de panel informativo -->
 
 <!-- Barra superior -->
 <div class="mb-4">
@@ -51,8 +52,8 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
     </div>
 
     <!-- Botón -->
-    <button class="btn btn-info text-white fw-bold px-3 py-2" style="max-width: 220px;" (click)="abrirFormulario()"
-      [cModalToggle]="'modalVino'">
+    <button class="btn btn-info text-white fw-bold px-3 py-2" style="max-width: 220px;"
+      (click)="mostrarFormularioVino()" [cModalToggle]="'modalVino'">
       + Nuevo vino
     </button>
 
@@ -61,13 +62,14 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
 
 <!-- CARD CONTENEDORA -->
 <c-card class="mb-4 shadow-sm border-0 rounded-4">
+  <!-- Titulo de cabecera del card -->
   <c-card-header>
     <small>Lista de <strong>vinos registrados</strong></small>
   </c-card-header>
 
+  <!-- Cuerpo del card -->
   <c-card-body>
-
-    <!-- TABLA (DESKTOP) -->
+    <!-- Tabla de vinos para desktop -->
     <div class="d-none d-md-block">
       <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
         <thead class="text-muted text-uppercase small">
@@ -94,7 +96,7 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
               <div class="d-flex justify-content-center align-items-center gap-2">
                 <!-- Editar -->
                 <button class="btn btn-outline-warning btn-sm " cTooltip="Editar vino" cTooltipPlacement="top"
-                  (click)="abrirFormulario(v)">
+                  (click)="mostrarFormularioVino(v)">
                   <svg cIcon name="cilPen"></svg>
                 </button>
 
@@ -131,7 +133,7 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
       </table>
     </div>
 
-    <!-- CARDS (MOBILE) -->
+    <!-- Card de vinos para mobile -->
     <div class="d-block d-md-none">
 
       <div *ngIf="!loading && vinos.length > 0" class="d-flex flex-column gap-3">
@@ -158,7 +160,7 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
 
               <div class="d-flex justify-content-center align-items-center gap-2">
                 <!-- Editar -->
-                <button class="btn btn-outline-warning btn-sm " (click)="abrirFormulario(v)">
+                <button class="btn btn-outline-warning btn-sm " (click)="mostrarFormularioVino(v)">
                   <svg cIcon name="cilPen"></svg>
                 </button>
 

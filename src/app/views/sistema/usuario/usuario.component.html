@@ -1,6 +1,33 @@
-<app-info-panel
-  [text]="'En esta sección puedes visualizar y gestionar todos los usuarios del sistema. Puedes activar o desactivar cuentas según sea necesario y editar la información de cada usuario desde la columna de acciones.'">
-</app-info-panel>
+<!-- Modal de edicion de usuario -->
+<c-modal size="lg" [(visible)]="modalVisible" alignment="center" id="modalUsuario">
+  <!-- Titulo del modal -->
+  <c-modal-header>
+    <h5 cModalTitle>Actualizar datos de usuario</h5>
+  </c-modal-header>
+
+  <!-- Cuerpo del modal -->
+  <c-modal-body>
+    <app-usuario-form #formUsuarioComponent [usuario]="usuarioAEditar" (close)="cerrarFormularioEdicionUsuario()"
+      (refresh)="cargarUsuarios()">
+    </app-usuario-form>
+  </c-modal-body>
+
+  <!-- Pie del modal -->
+  <c-modal-footer>
+    <button (click)="formUsuarioComponent.cancelarFormulario()" cButton color="secondary">Cancelar</button>
+    <button cButton color="primary" (click)="formUsuarioComponent.actualizarUsuario()">Actualizar
+    </button>
+  </c-modal-footer>
+</c-modal>
+<!-- Fin de modal de edición de usuario -->
+
+<!-- Panel informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="usuarios.length" [error]="errorMessage"
+  infoText="Este módulo permite gestionar los usuarios del sistema. 
+Puedes activar o desactivar cuentas según sea necesario y editar la información de cada usuario desde la columna de acciones." emptyText="No existen usuarios registrados actualmente."
+  emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de panel informativo -->
 
 <!-- Caja de búsqueda -->
 <div class="row mb-3">
@@ -12,93 +39,173 @@
   </div>
 </div>
 
+<!-- Card component -->
 <c-card class="mb-4 shadow-sm border-0 rounded-4">
+  <!-- Titulo de cabecera del card -->
   <c-card-header>
     <small>Lista de <strong>usuarios registrados</strong></small>
   </c-card-header>
 
+  <!-- Cuerpo del card -->
   <c-card-body>
-    <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
-      <thead class="text-muted text-uppercase small">
-        <tr>
-          <th class="bg-body-tertiary text-center d-none">ID</th>
-          <th class="bg-body-tertiary text-center ">Foto</th>
-          <th class="bg-body-tertiary">Username</th>
-          <th class="bg-body-tertiary">Nombre Completo</th>
-          <th class="bg-body-tertiary text-center">Estado</th>
-          <th class="bg-body-tertiary text-center">Acciones</th>
-        </tr>
-      </thead>
+    <!-- Tabla de usuarios para desktop -->
+    <div class="d-none d-md-block">
+      <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+        <!-- Cabecera de la tabla -->
+        <thead class="text-muted text-uppercase small">
+          <tr>
+            <th class="bg-body-tertiary text-center d-none">ID</th>
+            <th class="bg-body-tertiary text-center ">Foto</th>
+            <th class="bg-body-tertiary">Username</th>
+            <th class="bg-body-tertiary">Nombre Completo</th>
+            <th class="bg-body-tertiary text-center">Estado</th>
+            <th class="bg-body-tertiary text-center">Acciones</th>
+          </tr>
+        </thead>
+        <!-- Fin de la cabecera de la tabla -->
 
-      <!-- CUERPO NORMAL -->
-      <tbody *ngIf="!loading && usuarios.length > 0">
-        <tr *ngFor="let usuario of usuarios">
-          <td class="text-center d-none">{{ usuario.idUsuario }}</td>
-          <td class="text-center">
-            <img [src]="usuario.urlFoto" alt="foto usuario" class="rounded-circle" width="40" height="40" />
-          </td>
-          <td>{{ usuario.username }}</td>
-          <td>
-            {{ usuario.nombreCompleto || (usuario.persona.nombres + ' ' + usuario.persona.apellidoPaterno) }}
-          </td>
-          <td class="text-center">
-            <c-badge [color]="usuario.estado === 'Activo' ? 'success' : 'danger'">
-              {{ usuario.estado }}
-            </c-badge>
-          </td>
-          <td class="text-center">
-            <div class="d-flex justify-content-center align-items-center gap-2">
+        <!-- Cuerpo de la tabla -->
+        <tbody *ngIf="!loading && usuarios.length > 0">
+          <tr *ngFor="let usuario of usuarios">
+            <td class="text-center d-none">{{ usuario.idUsuario }}</td>
+            <td class="text-center">
+              <img [src]="usuario.urlFoto" alt="foto usuario" class="rounded-circle" width="40" height="40" />
+            </td>
+            <td>{{ usuario.username }}</td>
+            <td>
+              {{ usuario.nombreCompleto || (usuario.persona.nombres + ' ' + usuario.persona.apellidoPaterno) }}
+            </td>
+            <td class="text-center">
+              <c-badge [color]="usuario.estado === 'Activo' ? 'success' : 'danger'">
+                {{ usuario.estado }}
+              </c-badge>
+            </td>
+            <td class="text-center">
+              <div class="d-flex justify-content-center align-items-center gap-2">
+                <!-- Editar -->
+                <button class="btn btn-outline-warning btn-sm" [cTooltip]="tooltipContent" cTooltipPlacement="bottom"
+                  (click)="mostrarFormularioEdicionUsuario(usuario)">
+                  <ng-template #tooltipContent> Editar usuario </ng-template>
+                  <svg cIcon name="cilPen"></svg>
+                </button>
 
-              <!-- Botón de activar -->
-              <button *ngIf="usuario.estado !== 'Activo'" cButton color="warning" size="sm"
+                <!-- Botón de activar -->
+                <button *ngIf="usuario.estado !== 'Activo'" cButton color="warning" size="sm"
+                  (click)="activar(usuario.idUsuario)">
+                  Activar
+                </button>
+
+                <!-- Botón de inactivar -->
+                <button *ngIf="usuario.estado === 'Activo'" cButton color="secondary" size="sm"
+                  (click)="inactivar(usuario.idUsuario)">
+                  Inactivar
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <!-- Fin del cuerpo de la tabla -->
+
+        <!-- Loading dentro de la tabla -->
+        <tbody *ngIf="loading">
+          <tr>
+            <td colspan="5" class="text-center py-5">
+              <div class="spinner-border text-info" style="width: 3rem; height: 3rem"></div>
+              <p class="mt-3 text-info mb-0">Cargando usuarios...</p>
+            </td>
+          </tr>
+        </tbody>
+        <!-- Fin del spinner de carga -->
+
+        <!-- SIN RESULTADOS -->
+        <tbody *ngIf="!loading && usuarios.length === 0">
+          <tr>
+            <td colspan="5" class="text-center py-5 text-muted">
+              <img ngSrc="./assets/images/empty.png" width="75" height="75" class="img-fluid mb-3 opacity-75"
+                alt="Empty icon" />
+              <div class="fs-5">No se encontraron usuarios registrados.</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- Fin de la tabla de usuarios para desktop -->
+
+    <!-- Cards de usuarios para mobile -->
+    <div class="d-block d-md-none">
+      <div *ngIf="!loading && usuarios.length > 0" class="d-flex flex-column gap-3">
+        <c-card *ngFor="let usuario of usuarios" class="shadow-sm rounded-4 p-2 mb-1">
+          <c-card-body>
+            <!-- Nombre completo -->
+            <div class=" small mb-4">
+              <h5 class="fw-bold mb-0"> {{ usuario.nombreCompleto || (usuario.persona.nombres + ' ' +
+                usuario.persona.apellidoPaterno)
+                }}</h5>
+            </div>
+
+            <!-- Header: foto + username + estado -->
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div class="d-flex align-items-center gap-3">
+                <!-- Foto -->
+                <img [src]="usuario.urlFoto" alt="Foto usuario" class="rounded-circle border" width="80" height="80" />
+
+                <!-- Username + rol + estado -->
+                <div class="mb-3">
+                  <small class="text-muted"> Usuario: </small>
+                  <span class="fw-bold mb-0">{{ usuario.username }}</span> <br>
+                  <small class="text-muted"> Rol: </small>
+                  <span class="fw-semibold">{{ usuario.rol }}</span> <br>
+                  <small class="text-muted"> Estado: </small>
+                  <span class="fw-semibold" [class.text-success]="usuario.estado === 'Activo'"
+                    [class.text-danger]="usuario.estado === 'Inactivo'">
+                    {{ usuario.estado === 'Activo' ? 'Activo' : 'Inactivo' }}
+                  </span>
+
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Acciones -->
+            <div class="d-flex justify-content-end gap-2">
+
+              <!-- Editar -->
+              <button class="btn btn-outline-warning btn-sm" (click)="mostrarFormularioEdicionUsuario(usuario)">
+                <svg cIcon name="cilPen"></svg> Editar
+              </button>
+
+              <!-- Activar -->
+              <button *ngIf="usuario.estado !== 'Activo'" cButton color="success" size="sm"
                 (click)="activar(usuario.idUsuario)">
                 Activar
               </button>
 
-              <!-- Botón de inactivar -->
+              <!-- Inactivar -->
               <button *ngIf="usuario.estado === 'Activo'" cButton color="secondary" size="sm"
                 (click)="inactivar(usuario.idUsuario)">
                 Inactivar
               </button>
 
-              <!-- Editar -->
-              <button class="btn btn-outline-warning btn-sm" [cTooltip]="tooltipContent" cTooltipPlacement="bottom">
-
-                <ng-template #tooltipContent>
-                  Editar usuario
-                </ng-template>
-
-                <img class="img-fluid" ngSrc="./assets/images/edit.png" width="16" height="16" alt="Editar icon" />
-              </button>
-
             </div>
-          </td>
 
+          </c-card-body>
+        </c-card>
+      </div>
 
-        </tr>
-      </tbody>
+      <!-- Sin resultados -->
+      <div *ngIf="!loading && usuarios.length === 0" class="text-center py-5 text-muted">
+        <img ngSrc="./assets/images/empty.png" width="75" height="75" class="img-fluid mb-3 opacity-75"
+          alt="Empty icon" />
+        <div class="fs-5">No se encontraron usuarios registrados.</div>
+      </div>
 
-      <!-- LOADING DENTRO DE LA TABLA -->
-      <tbody *ngIf="loading">
-        <tr>
-          <td colspan="5" class="text-center py-5">
-            <div class="spinner-border text-info" style="width: 3rem; height: 3rem"></div>
-            <p class="mt-3 text-info mb-0">Cargando usuarios...</p>
-          </td>
-        </tr>
-      </tbody>
+      <!-- Cargando -->
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-info" style="width: 3rem; height: 3rem"></div>
+        <p class="mt-3 text-info mb-0">Cargando usuarios...</p>
+      </div>
+    </div>
+    <!-- Fin de la tabla de usuarios para mobile -->
 
-      <!-- SIN RESULTADOS -->
-      <tbody *ngIf="!loading && usuarios.length === 0">
-        <tr>
-          <td colspan="5" class="text-center py-5 text-muted">
-            <img ngSrc="./assets/images/empty.png" width="75" height="75" class="img-fluid mb-3 opacity-75"
-              alt="Empty icon" />
-            <div class="fs-5">No se encontraron usuarios registrados.</div>
-          </td>
-        </tr>
-      </tbody>
-
-    </table>
   </c-card-body>
 </c-card>

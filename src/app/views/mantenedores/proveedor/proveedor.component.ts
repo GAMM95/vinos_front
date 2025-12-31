@@ -67,21 +67,28 @@ export class ProveedorComponent {
 
   searchControl: FormControl = new FormControl('');
   modo: 'crear' | 'editar' = 'crear';
+
+  // Estados para el formulario de edición
   proveedorSeleccionado: Proveedor | null = null;
   modalVisible = false;
 
+  // Modal
   @ViewChild('modalProveedor') modalProveedor!: ModalComponent;
 
+  // Constructor
   constructor(private proveedorService: ProveedorService) {}
 
+  // Inicializar componente
   ngOnInit(): void {
     this.setupSearch();
   }
 
+  // Inicializar componente
   ngAfterViewInit(): void {
     this.cargarProveedores();
   }
 
+  // Configuracion de busqueda
   private setupSearch() {
     this.searchControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged())
@@ -94,6 +101,7 @@ export class ProveedorComponent {
       });
   }
 
+  // Listado de proveedores
   cargarProveedores(): void {
     this.loading = true;
     this.proveedorService.listarProveedores().subscribe({
@@ -117,7 +125,8 @@ export class ProveedorComponent {
     });
   }
 
-  filtrarProveedores(termino: string) {
+  // Filtrado de proveedores
+  private filtrarProveedores(termino: string) {
     this.loading = true;
     console.info(`🔎 Filtrando proveedores por: "${termino}"`);
     this.proveedorService.filtrarProveedor(termino).subscribe({
@@ -136,6 +145,7 @@ export class ProveedorComponent {
     });
   }
 
+  // Cambiar estado del proveedor
   onToggleEstado(prov: Proveedor) {
     if (!prov.idProveedor) return;
 
@@ -145,10 +155,8 @@ export class ProveedorComponent {
     }
 
     this.loadingSwitch = prov.idProveedor;
-
     const nuevoEstado: EstadoProveedor =
       prov.estado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO';
-
     console.info(
       `🔄 Cambiando estado de categoría (ID: ${prov.idProveedor}) → ${nuevoEstado}`
     );
@@ -173,14 +181,20 @@ export class ProveedorComponent {
   }
 
   /** Abrir formulario de proveedor */
-  abrirFormulario(prov?: Proveedor) {
+  mostrarFormularioProveedor(prov?: Proveedor) {
     console.log('Abriendo formulario de proveedor...');
     this.proveedorSeleccionado = prov || null;
     this.modo = prov ? 'editar' : 'crear';
     this.modalVisible = true;
   }
 
-  
+  /** Cerrar formulario de proveedor */
+  cerrarFormularioProveedor() {
+    console.log('Cerrando formulario de proveedor...');
+    this.modalVisible = false;
+    this.proveedorSeleccionado = null;
+  }
+
   registrarCatalogo() {
     console.log('Abriendo formulario de registro de catálogo...');
   }

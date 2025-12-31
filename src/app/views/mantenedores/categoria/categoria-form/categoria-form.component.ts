@@ -28,13 +28,16 @@ export class CategoriaFormComponent implements OnChanges {
 
   modo: 'crear' | 'editar' = 'crear';
 
+  // Formulario reactivo
   form: FormGroup = new FormGroup({
     nombre: new FormControl('', Validators.required),
     descripcion: new FormControl('', Validators.required),
   });
 
+  /** Constructor */
   constructor(private categoriaService: CategoriaService) {}
 
+  /** Inicializar componente */
   ngOnChanges(): void {
     if (this.categoria) {
       this.modo = 'editar';
@@ -43,11 +46,21 @@ export class CategoriaFormComponent implements OnChanges {
         descripcion: this.categoria.descripcion,
       });
     } else {
-      this.modo = 'crear';
-      this.form.reset();
+      this.limpiarFormulario();
     }
   }
 
+  /** Limpiar formulario */
+  private limpiarFormulario() {
+    this.form.reset({
+      nombre: '',
+      descripcion: '',
+    });
+    this.modo = 'crear';
+    this.categoria = null;
+  }
+
+  /** Guardar categoria */
   guardarCategoria() {
     // Mensaje de error usando validators
     this.form.markAllAsTouched();
@@ -70,8 +83,8 @@ export class CategoriaFormComponent implements OnChanges {
       return;
     }
 
+    /** Datos a enviar al servidor */
     const data = { nombre, descripcion };
-
     console.log('Datos a enviar:', data);
 
     // Registrar categoria
@@ -84,6 +97,7 @@ export class CategoriaFormComponent implements OnChanges {
           if (res.success) {
             this.refresh.emit();
             this.close.emit();
+            this.limpiarFormulario();
           }
         },
         error: (err) => {
@@ -110,5 +124,12 @@ export class CategoriaFormComponent implements OnChanges {
           },
         });
     }
+  }
+
+  /** Cancelar formulario */
+  cancelarFormulario() {
+    console.log('Cancelando formulario de categoría...');
+    this.close.emit();
+    this.limpiarFormulario();
   }
 }

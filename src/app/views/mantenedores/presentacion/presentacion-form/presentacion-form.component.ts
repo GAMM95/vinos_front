@@ -12,7 +12,7 @@ import {
   FormControl,
   Validators,
 } from '@angular/forms';
-import { FormModule, ButtonModule, FormSelectDirective } from '@coreui/angular';
+import { FormModule, ButtonModule } from '@coreui/angular';
 import { PresentacionService } from '../../../../services/mantenedores/presentacion/presentacion.service';
 import { Presentacion } from '../../../../models/presentacion';
 import { ComboService } from '../../../../services/combos/combo.service';
@@ -22,13 +22,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-presentacion-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    FormModule,
-    ButtonModule,
-    CommonModule,
-    FormSelectDirective,
-  ],
+  imports: [ReactiveFormsModule, FormModule, ButtonModule, CommonModule],
   templateUrl: './presentacion-form.component.html',
   styleUrls: ['./presentacion-form.component.scss'],
 })
@@ -45,8 +39,10 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
     idUnidadVolumen: new FormControl('', Validators.required),
   });
 
+  // Opciones de unidad de volumen
   unidadesVolumen: UnidadVolumenCbo[] = [];
 
+  // Constructor
   constructor(
     private presentacionService: PresentacionService,
     private comboService: ComboService
@@ -75,18 +71,19 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
         idUnidadVolumen: this.presentacion.unidadVolumen.idUnidadVolumen,
       });
     } else {
-      this.inicializarFormulario();
+      this.limpiarFormulario();
     }
   }
 
-  /** Inicializar formulario */
-  private inicializarFormulario() {
-    this.modo = 'crear';
+  /** Limpiar formulario */
+  private limpiarFormulario() {
     this.form.reset({
       descripcion: '',
       volumen: 0,
       idUnidadVolumen: '',
     });
+    this.modo = 'crear';
+    this.presentacion = null;
   }
 
   /** Registrar presentación */
@@ -102,6 +99,8 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
     const unidad = this.unidadesVolumen.find(
       (u) => u.idUnidadVolumen === +idUnidadVolumen
     );
+
+    // Datos a enviar al servidor
     const data: Presentacion = {
       descripcion,
       volumen,
@@ -110,26 +109,27 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
         : { idUnidadVolumen },
     };
 
+    // Registrar presentación
     if (this.modo === 'crear') {
       this.presentacionService.registrarPresentacion(data).subscribe({
         next: (res) => {
+          console.log(`📥 [PresentacionFormComponent] ${res.message}`);
           alert(res.message);
           if (res.success) {
             this.refresh.emit();
             this.close.emit();
-
-            // 🔹 Resetear formulario manualmente
-            this.form.reset();
-            this.modo = 'crear';
+            this.limpiarFormulario();
           }
         },
         error: (err) => alert(err.error?.message || 'Error inesperado'),
       });
+      // Actualizar presentación
     } else if (this.presentacion?.idPresentacion) {
       this.presentacionService
         .actualizarPresentacion(this.presentacion.idPresentacion, data)
         .subscribe({
           next: (res) => {
+            console.log(`✏️ [PresentacionFormComponent] ${res.message}`);
             alert(res.message);
             if (res.success) {
               this.refresh.emit();
@@ -139,5 +139,12 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
           error: (err) => alert(err.error?.message || 'Error inesperado'),
         });
     }
+  }
+
+  /** Cancelar formulario */
+  cancelarFormulario() {
+    console.log('Cancelando formulario de presentación...');
+    this.close.emit();
+    this.limpiarFormulario();
   }
 }

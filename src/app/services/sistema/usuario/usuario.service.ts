@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, of, tap } from 'rxjs';
+import { catchError, map, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
@@ -30,7 +30,7 @@ export class UsuarioService {
       }),
       catchError((err) => {
         this.logger.error('❌ [UsuarioService] listarUsuarios:', err);
-        return of([]);
+        return throwError(() => err);
       })
     );
   }
@@ -102,5 +102,21 @@ export class UsuarioService {
           } as ResponseVO);
         })
       );
+  }
+
+  /** Actualizar usuario  */
+  actualizarUsuario(id: number, usuario: any) {
+    return this.http.put<ResponseVO>(`${this.baseUrl}/${id}`, usuario).pipe(
+      tap((res) => this.logger.info(`✏️ [UsuarioService] ${res.message}`)),
+      catchError((err) => {
+        this.logger.error('❌ Error actualizarUsuario:', err);
+
+        return of({
+          success: false,
+          message: err.error?.message || 'Error al actualizar usuario',
+          data: null,
+        } as ResponseVO);
+      })
+    );
   }
 }

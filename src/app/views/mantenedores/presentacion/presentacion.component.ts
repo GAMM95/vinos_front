@@ -1,4 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
+import { IconDirective } from '@coreui/icons-angular';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -28,6 +29,7 @@ import { PresentacionView } from '../../../models/views/presentacionView';
   selector: 'app-presentacion',
   standalone: true,
   imports: [
+    IconDirective,
     CommonModule,
     NgOptimizedImage,
     ReactiveFormsModule,
@@ -113,11 +115,12 @@ export class PresentacionComponent {
     });
   }
 
-  filtrarPresentaciones(termino: string) {
+  /** Filtrar presentaciones */
+  private filtrarPresentaciones(termino: string) {
     this.loading = true;
     console.info(`🔎 Filtrando presentaciones por: "${termino}"`);
 
-    // Filtrado desde el backend para eficiencia:
+    // Filtrado desde el backend:
     this.presentacionService.filtrarPresentaciones(termino).subscribe({
       next: (data: PresentacionView[]) => {
         this.presentaciones = this.normalizarEstado(data);
@@ -143,6 +146,7 @@ export class PresentacionComponent {
     }));
   }
 
+  /** Cambiar estado de presentación */
   onToggleEstado(p: PresentacionView) {
     if (!p.idPresentacion) return;
 
@@ -177,7 +181,9 @@ export class PresentacionComponent {
       });
   }
 
-  abrirFormulario(p?: PresentacionView) {
+  /** Abrir formulario de presentación */
+  mostrarFormularioPresentacion(p?: PresentacionView) {
+    console.log('Abriendo formulario de presentación...');
     this.presentacionSeleccionada = p
       ? {
           idPresentacion: p.idPresentacion,
@@ -193,5 +199,12 @@ export class PresentacionComponent {
 
     this.modo = p ? 'editar' : 'crear';
     this.modalVisible = true;
+  }
+
+  /** Cerrar formulario de presentación */
+  cerrarFormularioPresentacion() {
+    console.log('Cerrando formulario de presentación...');
+    this.modalVisible = false;
+    this.presentacionSeleccionada = null;
   }
 }
