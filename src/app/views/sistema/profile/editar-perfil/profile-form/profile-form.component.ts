@@ -12,16 +12,17 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { FormModule, ButtonModule } from '@coreui/angular';
-import { PerfilService } from '../../../../services/sistema/perfil/perfil.service';
-
+import { PerfilService } from '../../../../../services/sistema/perfil/perfil.service';
+import { LoggerService } from '../../../../../core/services/logger.service';
 
 @Component({
   selector: 'app-profile-form',
+  standalone: true,
   imports: [ReactiveFormsModule, FormModule, ButtonModule],
   templateUrl: './profile-form.component.html',
   styleUrl: './profile-form.component.scss',
 })
-export class ProfileFormComponent implements OnChanges{
+export class ProfileFormComponent implements OnChanges {
   @Input() perfil: any | null = null;
   @Output() close = new EventEmitter<void>();
   @Output() refresh = new EventEmitter<void>();
@@ -36,7 +37,10 @@ export class ProfileFormComponent implements OnChanges{
     domicilio: new FormControl('', Validators.required),
   });
 
-  constructor(private perfilService: PerfilService) {}
+  constructor(
+    private perfilService: PerfilService,
+    private logger: LoggerService
+  ) {}
 
   ngOnChanges(): void {
     if (this.perfil) {
@@ -52,5 +56,18 @@ export class ProfileFormComponent implements OnChanges{
       this.modo = 'crear';
       this.form.reset();
     }
+  }
+
+  /** Actualizar perfil */
+  actualizarPerfil(): void {
+    this.logger.debug('🔄 Actualizando perfil...');
+    this.logger.debug('Datos de perfil:', this.perfil);
+  }
+
+  /** Cancelar formulario */
+  cancelarFormulario() {
+    this.logger.debug('🚫 Cancelando formulario de edicion de perfil...');
+    this.form.reset();
+    this.close.emit();
   }
 }

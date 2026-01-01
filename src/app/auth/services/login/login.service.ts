@@ -8,6 +8,10 @@ import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { IdleService } from '../../../core/services/idle.service';
+import { jwtDecode } from 'jwt-decode';
+interface JwtPayload {
+  exp: number; // fecha de expiración en segundos desde epoch
+}
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +20,7 @@ export class LoginService {
   private baseUrl = `${environment.apiUrl}/auth`;
   private tokenKey = 'token';
   private userKey = 'usuario';
-  private loggedIn$ = new BehaviorSubject<boolean>(this.tieneToken());
+  private loggedIn$ = new BehaviorSubject<boolean>(this.validarToken());
 
   constructor(
     private http: HttpClient,
@@ -98,16 +102,31 @@ export class LoginService {
 
   // Estado de sesión
   estaLogeado(): boolean {
-    const estado = this.loggedIn$.value;
+    const estado = this.validarToken();
+    this.loggedIn$.next(estado);
     this.logger.debug('🔎 [LoginService] Estado de sesión:', estado);
     return estado;
   }
 
-  // Verifica token al iniciar la app
-  private tieneToken(): boolean {
-    const tiene = !!localStorage.getItem(this.tokenKey);
-    this.logger.debug('🧩 [LoginService] Token existente:', tiene);
-    return tiene;
+  // Valida el token JWT
+  private validarToken(): boolean {
+    const token = this.obtenerToken();
+    if (!token) return false;
+
+    try {
+      const payload = jwtDecode<JwtPayload>(token);
+      const expirado = payload.exp * 1000 < Date.now();
+      if (expirado) {
+        this.logger.info('⏰ [LoginService] Token expirado, se hace logout');
+        this.logout();
+        return false;
+      }
+      return true;
+    } catch (error) {
+      this.logger.error('❌ [LoginService] Token inválido', error);
+      this.logout();
+      return false;
+    }
   }
 
   // Observable para otros componentes

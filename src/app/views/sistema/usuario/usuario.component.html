@@ -21,6 +21,10 @@
 </c-modal>
 <!-- Fin de modal de edición de usuario -->
 
+<!-- Modal de restablecimiento de contraseña -->
+
+<!-- Fin del modal de restablecimiento de contraseña -->
+ 
 <!-- Panel informativo -->
 <app-data-state-panel [loading]="loading" [totalItems]="usuarios.length" [error]="errorMessage"
   infoText="Este módulo permite gestionar los usuarios del sistema. 
@@ -83,10 +87,15 @@ Puedes activar o desactivar cuentas según sea necesario y editar la informació
             <td class="text-center">
               <div class="d-flex justify-content-center align-items-center gap-2">
                 <!-- Editar -->
-                <button class="btn btn-outline-warning btn-sm" [cTooltip]="tooltipContent" cTooltipPlacement="bottom"
+                <button class="btn btn-outline-warning btn-sm" cTooltip="Editar usuario" cTooltipPlacement="bottom"
                   (click)="mostrarFormularioEdicionUsuario(usuario)">
-                  <ng-template #tooltipContent> Editar usuario </ng-template>
                   <svg cIcon name="cilPen"></svg>
+                </button>
+
+                <!-- Boton de restablecer contraseña -->
+                <button class="btn btn-outline-info btn-sm" cTooltip="Restablecer contraseña"
+                  cTooltipPlacement="bottom">
+                  <svg cIcon name="cilLockLocked"></svg>
                 </button>
 
                 <!-- Botón de activar -->
@@ -134,62 +143,93 @@ Puedes activar o desactivar cuentas según sea necesario y editar la informació
     <!-- Cards de usuarios para mobile -->
     <div class="d-block d-md-none">
       <div *ngIf="!loading && usuarios.length > 0" class="d-flex flex-column gap-3">
+
         <c-card *ngFor="let usuario of usuarios" class="shadow-sm rounded-4 p-2 mb-1">
           <c-card-body>
+
             <!-- Nombre completo -->
-            <div class=" small mb-4">
-              <h5 class="fw-bold mb-0"> {{ usuario.nombreCompleto || (usuario.persona.nombres + ' ' +
-                usuario.persona.apellidoPaterno)
-                }}</h5>
+            <div class="small mb-4">
+              <h5 class="fw-bold mb-0">
+                {{ usuario.nombreCompleto || (usuario.persona.nombres + ' ' + usuario.persona.apellidoPaterno) }}
+              </h5>
             </div>
 
             <!-- Header: foto + username + estado -->
             <div class="d-flex align-items-center justify-content-between mb-2">
               <div class="d-flex align-items-center gap-3">
-                <!-- Foto -->
+
                 <img [src]="usuario.urlFoto" alt="Foto usuario" class="rounded-circle border" width="80" height="80" />
 
-                <!-- Username + rol + estado -->
-                <div class="mb-3">
-                  <small class="text-muted"> Usuario: </small>
-                  <span class="fw-bold mb-0">{{ usuario.username }}</span> <br>
-                  <small class="text-muted"> Rol: </small>
-                  <span class="fw-semibold">{{ usuario.rol }}</span> <br>
-                  <small class="text-muted"> Estado: </small>
+                <div class="mb-3 mt-1">
+                  <small class="text-muted">Usuario: </small>
+                  <span class="fw-bold">{{ usuario.username }}</span><br>
+
+                  <small class="text-muted">Rol: </small>
+                  <span class="fw-semibold">{{ usuario.rol }}</span><br>
+
+                  <small class="text-muted">Estado: </small>
                   <span class="fw-semibold" [class.text-success]="usuario.estado === 'Activo'"
                     [class.text-danger]="usuario.estado === 'Inactivo'">
                     {{ usuario.estado === 'Activo' ? 'Activo' : 'Inactivo' }}
                   </span>
-
                 </div>
+
               </div>
-
             </div>
 
-            <!-- Acciones -->
-            <div class="d-flex justify-content-end gap-2">
+            <!-- ACCIONES (Accordion) -->
+            <c-accordion [flush]="true" class="mt-3">
+              <c-accordion-item #acciones="cAccordionItem" [visible]="false">
 
-              <!-- Editar -->
-              <button class="btn btn-outline-warning btn-sm" (click)="mostrarFormularioEdicionUsuario(usuario)">
-                <svg cIcon name="cilPen"></svg> Editar
-              </button>
+                <!-- Header -->
+                <ng-template cTemplateId="accordionHeaderTemplate">
+                  <button cAccordionButton class="accordion-button fw-semibold py-2 text-light rounded-4" type="button"
+                    (click)="acciones.toggleItem()" [collapsed]="!acciones.visible"
+                    style="background-color: #73767D; box-shadow: none;">
 
-              <!-- Activar -->
-              <button *ngIf="usuario.estado !== 'Activo'" cButton color="success" size="sm"
-                (click)="activar(usuario.idUsuario)">
-                Activar
-              </button>
+                    <svg cIcon name="cilOptions" class="me-2"></svg>
+                    Acciones
+                  </button>
+                </ng-template>
 
-              <!-- Inactivar -->
-              <button *ngIf="usuario.estado === 'Activo'" cButton color="secondary" size="sm"
-                (click)="inactivar(usuario.idUsuario)">
-                Inactivar
-              </button>
 
-            </div>
+                <!-- Body -->
+                <ng-template cTemplateId="accordionBodyTemplate">
+                  <div class="accordion-body px-0 pt-2">
 
+                    <div class="d-flex flex-column gap-2">
+
+                      <button class="btn btn-outline-warning btn-sm" (click)="mostrarFormularioEdicionUsuario(usuario)">
+                        <svg cIcon name="cilPen"></svg>
+                        Editar
+                      </button>
+
+                      <button class="btn btn-outline-info btn-sm">
+                        <svg cIcon name="cilLockLocked"></svg>
+                        Restablecer contraseña
+                      </button>
+
+                      <button *ngIf="usuario.estado !== 'Activo'" class="btn btn-outline-success btn-sm"
+                        (click)="activar(usuario.idUsuario)">
+                        Activar
+                      </button>
+
+                      <button *ngIf="usuario.estado === 'Activo'" class="btn btn-outline-secondary btn-sm"
+                        (click)="inactivar(usuario.idUsuario)">
+                        Inactivar
+                      </button>
+
+                    </div>
+
+                  </div>
+                </ng-template>
+
+              </c-accordion-item>
+            </c-accordion>
+            <!-- Fin de accordion (acciones) -->
           </c-card-body>
         </c-card>
+
       </div>
 
       <!-- Sin resultados -->
@@ -205,6 +245,7 @@ Puedes activar o desactivar cuentas según sea necesario y editar la informació
         <p class="mt-3 text-info mb-0">Cargando usuarios...</p>
       </div>
     </div>
+
     <!-- Fin de la tabla de usuarios para mobile -->
 
   </c-card-body>

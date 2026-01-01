@@ -8,7 +8,7 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-// import { LoginService } from '../../../auth/services/login/login.service';
+import { LoggerService } from '../../../core/services/logger.service';
 import {
   BreadcrumbRouterComponent,
   ColorModeService,
@@ -32,6 +32,7 @@ import { Usuario } from '../../../models/usuario';
 
 @Component({
   selector: 'app-default-header',
+  standalone: true,
   templateUrl: './header.component.html',
   imports: [
     CommonModule,
@@ -56,6 +57,7 @@ import { Usuario } from '../../../models/usuario';
 })
 export class DefaultHeaderComponent extends HeaderComponent {
   private perfilService = inject(PerfilService);
+  private logger = inject(LoggerService);
 
   @Output() logoutRequested = new EventEmitter<void>();
 
@@ -63,17 +65,23 @@ export class DefaultHeaderComponent extends HeaderComponent {
 
   constructor() {
     super();
-    this.perfilService.obtenerPerfil().subscribe((data) => {
-      console.log('HEADER FOTO URL:', data?.urlFoto);
-      this.usuario = data;
+    this.perfilService.obtenerPerfil().subscribe({
+      next: (data) => {
+        this.logger.debug('✅ Perfil obtenido:', data);
+        this.usuario = data;
+      },
+      error: (err) => {
+        this.logger.error('❌ Error al obtener perfil en header:', err);
+      },
     });
   }
 
   /** Solicitar cierre de sesión */
-  solicitarLogout(){
+  solicitarLogout() {
+    this.logger.info('🔑 Solicitando cierre de sesión...');
     this.logoutRequested.emit();
   }
-  
+
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
 

@@ -23,9 +23,14 @@ import {
   ModalHeaderComponent,
   ModalTitleDirective,
   ModalModule,
+  AccordionButtonDirective,
+  AccordionComponent,
+  AccordionItemComponent,
+  TemplateIdDirective,
 } from '@coreui/angular';
 import { UsuarioFormComponent } from './usuario-form/usuario-form.component';
 import { UsuarioView } from '../../../models/views/usuarioView';
+import { LoggerService } from '../../../core/services/logger.service';
 
 @Component({
   selector: 'app-usuario',
@@ -49,7 +54,6 @@ import { UsuarioView } from '../../../models/views/usuarioView';
     TooltipDirective,
     FormsModule,
     DataStatePanelComponent,
-
     ModalBodyComponent,
     ModalComponent,
     ModalFooterComponent,
@@ -57,30 +61,37 @@ import { UsuarioView } from '../../../models/views/usuarioView';
     ModalTitleDirective,
     ModalModule,
     UsuarioFormComponent,
+    AccordionButtonDirective,
+    AccordionComponent,
+    AccordionItemComponent,
+    TemplateIdDirective,
   ],
 })
 export class UsuarioComponent implements OnInit, AfterViewInit {
-  usuarios: Usuario[] = [];
-  usuariosView: UsuarioView[] = [];
-  loading = true;
-  errorMessage: string | null = null;
+  usuarios: Usuario[] = []; // Lista de usuarios
+  usuariosView: UsuarioView[] = []; // Lista de usuarios con vista
+  loading = true; // Control del loading
+  errorMessage: string | null = null; // Mensaje de error
+  searchControl: FormControl = new FormControl(''); // Control de búsqueda
+  usuarioAEditar: Usuario | null = null; // Usuario actualmente editando
+  modalVisible = false; // Visibilidad del modal
 
-  searchControl: FormControl = new FormControl('');
+  constructor(
+    private usuarioService: UsuarioService,
+    private logger: LoggerService
+  ) {}
 
-  // Variables para el formulario de edición
-  usuarioAEditar: Usuario | null = null;
-  modalVisible = false;
-
-  constructor(private usuarioService: UsuarioService) {}
-
+  /** Inicializa listeners y lógica reactiva */
   ngOnInit(): void {
     this.setupSearch();
   }
 
+  /** Carga inicial de datos cuando la vista está lista */
   ngAfterViewInit(): void {
     this.cargarUsuarios();
   }
 
+  /** Configuración de búsqueda */
   private setupSearch() {
     this.searchControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged())
@@ -93,17 +104,16 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       });
   }
 
-  /** Listar usuarios */
+  /** Obtiene la lista completa de usuarios */
   cargarUsuarios(): void {
     this.loading = true;
 
-    console.info('🔄 Cargando usuarios...');
+    this.logger.debug('🔄 Cargando usuarios...');
     this.usuarioService.listarUsuarios().subscribe({
       next: (data) => {
         this.usuarios = data;
         this.loading = false;
-
-        console.log(`✅ Se cargaron ${data.length} usuarios`);
+        this.logger.info(`✅ Se cargaron ${data.length} usuarios`);
       },
       error: (err) => {
         this.usuarios = [];
@@ -111,66 +121,66 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
         this.errorMessage =
           'No fue posible cargar la información de las usuarios vendedores registrados en este momento. ' +
           'Verifica tu conexión o intenta nuevamente más tarde.';
-        console.error('❌ Error al cargar usuarios', err);
+        this.logger.error('❌ Error al cargar usuarios', err);
         alert('Error al cargar la lista de usuarios.');
       },
     });
   }
 
-  /** Dar de alta a usuario */
+  /** Dar de alta a usuario por su ID */
   activar(usuarioId: number) {
-    console.info(`🔧 Activando usuario ID: ${usuarioId}`);
+    this.logger.info(`🔧 Activando usuario ID: ${usuarioId}`);
 
     this.usuarioService.activarUsuario(usuarioId).subscribe({
       next: (res) => {
         if (!res) return;
-        console.log(`✅ [UsuarioComponent] ${res.message}`);
+        this.logger.debug(`✅ [UsuarioComponent] ${res.message}`);
         alert(res.message);
         if (res.success) this.cargarUsuarios();
       },
       error: (err) => {
         const mensaje = err.error?.message || 'Error al activar usuario';
-        console.error(`❌ Error al activar usuario ${usuarioId}`, err);
+        this.logger.error(`❌ Error al activar usuario ${usuarioId}`, err);
         alert(mensaje);
       },
     });
   }
 
-  /** Dar de baja a usuario */
+  /** Dar de baja a usuario por su ID */
   inactivar(usuarioId: number) {
-    console.info(`🔧 Inactivando usuario ID: ${usuarioId}`);
+    this.logger.info(`🔧 Inactivando usuario ID: ${usuarioId}`);
 
     this.usuarioService.inactivarUsuario(usuarioId).subscribe({
       next: (res) => {
         if (!res) return;
-        console.log(`✅ [UsuarioComponent] ${res.message}`);
+        this.logger.debug(`✅ [UsuarioComponent] ${res.message}`);
         alert(res.message);
         if (res.success) this.cargarUsuarios();
       },
       error: (err) => {
         const mensaje = err.error?.message || 'Error al inactivar usuario';
-        console.error(`❌ Error al inactivar usuario ${usuarioId}`, err);
+        this.logger.error(`❌ Error al inactivar usuario ${usuarioId}`, err);
         alert(mensaje);
       },
     });
   }
 
-  /** Filtrar usuarios */
+  /** Filtrar usuarios según término de búsqueda */
   private filtrarUsuarios(termino: string) {
     this.loading = true;
 
-    console.info(`🔎 Filtrando usuarios por: ${termino}`);
+    this.logger.debug(`🔎 Filtrando usuarios por: ${termino}`);
     this.usuarioService.filtrarUsuarios(termino).subscribe({
       next: (data) => {
         this.usuarios = data;
         this.loading = false;
-        console.log(
+        this.logger.info(
           `✅ Se encontraron ${data.length} usuarios con "${termino}"`
         );
       },
       error: (err) => {
         this.loading = false;
-        console.error('❌ Error al filtrar usuarios', err);
+        this.logger.error('❌ Error al filtrar usuarios', err);
         alert('Error al filtrar usuarios');
       },
     });
@@ -178,15 +188,34 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
 
   /** Abrir formulario de edición de usuario */
   mostrarFormularioEdicionUsuario(usuario: Usuario) {
-    console.log('Abriendo formulario de edición de usuario...');
-    console.log(usuario);
+    this.logger.debug('Abriendo formulario de edición de usuario...');
+    this.logger.debug('Datos de usuario:', usuario);
     this.usuarioAEditar = { ...usuario };
     this.modalVisible = true;
   }
 
   /** Cerrar formulario de edición de usuario */
   cerrarFormularioEdicionUsuario() {
-    console.log('Cerrando formulario de edición de usuario...');
+    this.logger.debug('Cerrando formulario de edición de usuario...');
+    this.modalVisible = false;
+    this.usuarioAEditar = null;
+  }
+
+  /** Abrir formulario de restablecimiento de contraseña */
+  mostrarFormularioRestablecerContrasena(usuario: Usuario) {
+    this.logger.debug(
+      'Abriendo formulario de restablecimiento de contraseña...'
+    );
+    this.logger.debug('Datos de usuario:', usuario);
+    this.usuarioAEditar = { ...usuario };
+    this.modalVisible = true;
+  }
+
+  /** Cerrar formulario de restablecimiento de contraseña */
+  cerrarFormularioRestablecerContrasena() {
+    this.logger.debug(
+      'Cerrando formulario de restablecimiento de contraseña...'
+    );
     this.modalVisible = false;
     this.usuarioAEditar = null;
   }

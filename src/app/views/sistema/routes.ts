@@ -3,10 +3,9 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    data: {
-      title: 'Sistema',
-    },
+    data: { title: 'Sistema' },
     children: [
+      // Ruta de usuarios
       {
         path: 'usuarios',
         loadComponent: () =>
@@ -15,10 +14,11 @@ export const routes: Routes = [
           title: 'Usuarios',
         },
       },
+
+      // Ruta de perfil
       {
         path: 'perfil',
-        loadComponent: () =>
-          import('./profile/profile.component').then((m) => m.ProfileComponent),
+        loadChildren: () => import('./profile/routes').then((m) => m.routes),
         data: {
           title: 'Perfil',
         },

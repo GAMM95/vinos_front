@@ -116,6 +116,18 @@ export const navItems: INavData[] = [
     name: 'Perfil',
     url: '/sistema/perfil',
     iconComponent: { name: 'cil-user' },
+    children: [
+      {
+        name: 'Editar perfil',
+        url: '/sistema/perfil/editar-perfil',
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Cambiar contraseña',
+        url: '/sistema/perfil/cambiar-contrasena',
+        icon: 'nav-icon-bullet',
+      },
+    ],
   },
 
   // Seccion de temas

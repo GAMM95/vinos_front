@@ -16,6 +16,7 @@ import { FormModule, ButtonModule } from '@coreui/angular';
 import { CommonModule } from '@angular/common';
 import { Usuario } from '../../../../models/usuario';
 import { UsuarioService } from '../../../../services/sistema/usuario/usuario.service';
+import { LoggerService } from '../../../../core/services/logger.service';
 
 @Component({
   selector: 'app-usuario-form',
@@ -40,7 +41,10 @@ export class UsuarioFormComponent implements OnChanges {
   });
 
   // Constructor
-  constructor(private usuarioService: UsuarioService) {}
+  constructor(
+    private usuarioService: UsuarioService,
+    private logger: LoggerService
+  ) {}
 
   /** Detectar cambios en las propiedades de entrada */
   ngOnChanges(): void {
@@ -60,6 +64,8 @@ export class UsuarioFormComponent implements OnChanges {
 
   /** Actualizar usuario */
   actualizarUsuario(): void {
+    this.logger.debug('🔄 Actualizando usuario...');
+    this.logger.debug('Datos de usuario:', this.usuario);
     if (this.form.invalid || !this.usuario || !this.usuario.persona) return;
 
     const usuarioActualizado: Usuario = {
@@ -69,7 +75,7 @@ export class UsuarioFormComponent implements OnChanges {
       estado: this.usuario.estado,
       rutaFoto: this.usuario.rutaFoto,
       persona: {
-        idPersona: this.usuario.persona.idPersona, 
+        idPersona: this.usuario.persona.idPersona,
         nombres: this.form.value.nombres!,
         apellidoPaterno: this.form.value.apellidoPaterno!,
         apellidoMaterno: this.form.value.apellidoMaterno!,
@@ -96,7 +102,7 @@ export class UsuarioFormComponent implements OnChanges {
 
   /** Cancelar formulario */
   cancelarFormulario() {
-    console.log('Cancelando formulario de usuario...');
+    this.logger.debug('🚫 Cancelando formulario de edicion de usuario...');
     this.form.reset();
     this.close.emit();
   }

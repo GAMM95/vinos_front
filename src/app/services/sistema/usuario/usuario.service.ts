@@ -119,4 +119,53 @@ export class UsuarioService {
       })
     );
   }
+
+  /** Cambiar contraseña (usuario autenticado) */
+  cambiarPassword(actual: string, nueva: string) {
+    return this.http
+      .patch<ResponseVO>(`${environment.apiUrl}/auth/password`, {
+        actual,
+        nueva,
+      })
+      .pipe(
+        tap((res) => {
+          this.logger.info(`🔐 [UsuarioService] ${res.message}`);
+        }),
+        catchError((err) => {
+          this.logger.error('❌ [UsuarioService] cambiarPassword:', err);
+          return of({
+            success: false,
+            message: err.error?.message || 'Error al cambiar contraseña',
+            data: null,
+          } as ResponseVO);
+        })
+      );
+  }
+
+  /** Resetear contraseña (ADMIN) */
+  resetearPassword(idUsuario: number, nuevaPassword: string) {
+    return this.http
+      .patch<ResponseVO>(
+        `${environment.apiUrl}/auth/password/reset`,
+        {
+          nuevaPassword,
+        },
+        {
+          params: { id: idUsuario },
+        }
+      )
+      .pipe(
+        tap((res) => {
+          this.logger.info(`🔑 [UsuarioService] ${res.message}`);
+        }),
+        catchError((err) => {
+          this.logger.error('❌ [UsuarioService] resetearPassword:', err);
+          return of({
+            success: false,
+            message: err.error?.message || 'Error al resetear contraseña',
+            data: null,
+          } as ResponseVO);
+        })
+      );
+  }
 }
