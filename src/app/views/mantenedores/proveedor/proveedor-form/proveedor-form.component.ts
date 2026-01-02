@@ -19,7 +19,7 @@ import {
 import { ProveedorService } from '../../../../services/mantenedores/proveedor/proveedor.service';
 import { Proveedor } from '../../../../models/proveedor';
 import { OrigenVino } from '../../../../models/enum/origenVino';
-import { soloDigitos } from '../../../../shared/utils/validators-utils/validators-utils';
+import { soloDigitos } from '../../../../shared/utils/validators/solo-digitos.validator';
 
 @Component({
   selector: 'app-proveedor-form',

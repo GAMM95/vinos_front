@@ -29,6 +29,7 @@ import {
   TemplateIdDirective,
 } from '@coreui/angular';
 import { UsuarioFormComponent } from './usuario-form/usuario-form.component';
+import { RestablecerContrasenaFormComponent } from './restablecer-contrasena-form/restablecer-contrasena-form.component';
 import { UsuarioView } from '../../../models/views/usuarioView';
 import { LoggerService } from '../../../core/services/logger.service';
 
@@ -61,6 +62,7 @@ import { LoggerService } from '../../../core/services/logger.service';
     ModalTitleDirective,
     ModalModule,
     UsuarioFormComponent,
+    RestablecerContrasenaFormComponent,
     AccordionButtonDirective,
     AccordionComponent,
     AccordionItemComponent,
@@ -74,7 +76,8 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   errorMessage: string | null = null; // Mensaje de error
   searchControl: FormControl = new FormControl(''); // Control de búsqueda
   usuarioAEditar: Usuario | null = null; // Usuario actualmente editando
-  modalVisible = false; // Visibilidad del modal
+  modalEditarVisible = false; // Visibilidad del modal de edición
+  modalRestablecerContrasenaVisible = false; // Visibilidad del modal de restablecimiento de contraseña
 
   constructor(
     private usuarioService: UsuarioService,
@@ -191,13 +194,13 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
     this.logger.debug('Abriendo formulario de edición de usuario...');
     this.logger.debug('Datos de usuario:', usuario);
     this.usuarioAEditar = { ...usuario };
-    this.modalVisible = true;
+    this.modalEditarVisible = true;
   }
 
   /** Cerrar formulario de edición de usuario */
   cerrarFormularioEdicionUsuario() {
     this.logger.debug('Cerrando formulario de edición de usuario...');
-    this.modalVisible = false;
+    this.modalEditarVisible = false;
     this.usuarioAEditar = null;
   }
 
@@ -208,7 +211,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
     );
     this.logger.debug('Datos de usuario:', usuario);
     this.usuarioAEditar = { ...usuario };
-    this.modalVisible = true;
+    this.modalRestablecerContrasenaVisible = true;
   }
 
   /** Cerrar formulario de restablecimiento de contraseña */
@@ -216,7 +219,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
     this.logger.debug(
       'Cerrando formulario de restablecimiento de contraseña...'
     );
-    this.modalVisible = false;
+    this.modalRestablecerContrasenaVisible = false;
     this.usuarioAEditar = null;
   }
 }

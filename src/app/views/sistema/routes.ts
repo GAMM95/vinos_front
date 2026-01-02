@@ -17,10 +17,10 @@ export const routes: Routes = [
 
       // Ruta de perfil
       {
-        path: 'perfil',
+        path: 'ajustes',
         loadChildren: () => import('./profile/routes').then((m) => m.routes),
         data: {
-          title: 'Perfil',
+          title: 'Ajustes',
         },
       },
     ],

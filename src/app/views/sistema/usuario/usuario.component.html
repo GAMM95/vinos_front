@@ -1,5 +1,5 @@
 <!-- Modal de edicion de usuario -->
-<c-modal size="lg" [(visible)]="modalVisible" alignment="center" id="modalUsuario">
+<c-modal size="lg" [(visible)]="modalEditarVisible" alignment="center" id="modalUsuario">
   <!-- Titulo del modal -->
   <c-modal-header>
     <h5 cModalTitle>Actualizar datos de usuario</h5>
@@ -22,9 +22,31 @@
 <!-- Fin de modal de edición de usuario -->
 
 <!-- Modal de restablecimiento de contraseña -->
-
+<c-modal size="sm" [(visible)]="modalRestablecerContrasenaVisible" alignment="center" id="modalRestablecerContrasena">
+  <c-modal-header>
+    <h5 cModalTitle>Restablecer contraseña para <strong>{{ usuarioAEditar?.username }}</strong> </h5>
+  </c-modal-header>
+  <c-modal-body>
+    <app-restablecer-contrasena-form #formRestablecerContrasenaComponent [usuario]="usuarioAEditar"
+      (close)="cerrarFormularioRestablecerContrasena()" (refresh)="cargarUsuarios()">
+    </app-restablecer-contrasena-form>
+  </c-modal-body>
+  <c-modal-footer>
+    <button cButton color="secondary" (click)="cerrarFormularioRestablecerContrasena()">Cancelar</button>
+    <button cButton color="primary" (click)="formRestablecerContrasenaComponent.restablecerContrasena()" [disabled]="
+        !formRestablecerContrasenaComponent?.puedeEnviar ||
+        formRestablecerContrasenaComponent?.estaCargando
+      ">
+      {{
+      formRestablecerContrasenaComponent?.estaCargando
+      ? 'Procesando...'
+      : 'Restablecer'
+      }}
+    </button>
+  </c-modal-footer>
+</c-modal>
 <!-- Fin del modal de restablecimiento de contraseña -->
- 
+
 <!-- Panel informativo -->
 <app-data-state-panel [loading]="loading" [totalItems]="usuarios.length" [error]="errorMessage"
   infoText="Este módulo permite gestionar los usuarios del sistema. 
@@ -91,13 +113,11 @@ Puedes activar o desactivar cuentas según sea necesario y editar la informació
                   (click)="mostrarFormularioEdicionUsuario(usuario)">
                   <svg cIcon name="cilPen"></svg>
                 </button>
-
                 <!-- Boton de restablecer contraseña -->
-                <button class="btn btn-outline-info btn-sm" cTooltip="Restablecer contraseña"
-                  cTooltipPlacement="bottom">
+                <button class="btn btn-outline-info btn-sm" cTooltip="Restablecer contraseña" cTooltipPlacement="bottom"
+                  (click)="mostrarFormularioRestablecerContrasena(usuario)">
                   <svg cIcon name="cilLockLocked"></svg>
                 </button>
-
                 <!-- Botón de activar -->
                 <button *ngIf="usuario.estado !== 'Activo'" cButton color="warning" size="sm"
                   (click)="activar(usuario.idUsuario)">
@@ -198,22 +218,22 @@ Puedes activar o desactivar cuentas según sea necesario y editar la informació
                   <div class="accordion-body px-0 pt-2">
 
                     <div class="d-flex flex-column gap-2">
-
+                      <!-- Boton de editar -->
                       <button class="btn btn-outline-warning btn-sm" (click)="mostrarFormularioEdicionUsuario(usuario)">
                         <svg cIcon name="cilPen"></svg>
                         Editar
                       </button>
-
-                      <button class="btn btn-outline-info btn-sm">
+                      <!-- Boton de restablecer contraseña -->
+                      <button class="btn btn-outline-info btn-sm" (click)="mostrarFormularioRestablecerContrasena(usuario)">
                         <svg cIcon name="cilLockLocked"></svg>
                         Restablecer contraseña
-                      </button>
-
+                      </button>                    
+                      <!-- Botón de activar -->
                       <button *ngIf="usuario.estado !== 'Activo'" class="btn btn-outline-success btn-sm"
                         (click)="activar(usuario.idUsuario)">
                         Activar
                       </button>
-
+                      <!-- Botón de inactivar -->
                       <button *ngIf="usuario.estado === 'Activo'" class="btn btn-outline-secondary btn-sm"
                         (click)="inactivar(usuario.idUsuario)">
                         Inactivar

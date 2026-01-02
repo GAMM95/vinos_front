@@ -1,1 +1,25 @@
-<p>restablecer-contrasena-form works!</p>
+<form [formGroup]="form" (ngSubmit)="restablecerContrasena()" class="mt-3">
+  <div class="row justify-content-center">
+    <div>
+      <!-- Nueva contraseña -->
+      <div class="form-floating mb-3">
+        <input type="password" class="form-control" formControlName="password" placeholder="Nueva contraseña"
+          autocomplete="new-password" />
+        <label>Nueva contraseña *</label>
+      </div>
+
+      <!-- Confirmar contraseña -->
+      <div class="form-floating mb-1">
+        <input type="password" class="form-control" formControlName="passwordConfirm" placeholder="Confirmar contraseña"
+          autocomplete="new-password" />
+        <label>Confirmar contraseña *</label>
+      </div>
+
+      <!-- Error en tiempo real -->
+      <div class="text-danger small mt-1" *ngIf="passwordsMismatch">
+        Las contraseñas no coinciden
+      </div>
+
+    </div>
+  </div>
+</form>

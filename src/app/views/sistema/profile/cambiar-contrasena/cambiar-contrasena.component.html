@@ -1,6 +1,57 @@
-<!-- Panel informativo -->
 <app-data-state-panel [loading]="loading" [totalItems]="1" [error]="errorMessage"
-  infoText="Actualiza tu contraseña para mantener tu cuenta segura. Usa al menos 8 caracteres, combinando letras mayúsculas, minúsculas, números y símbolos."
-  emptyText="No hay información para mostrar." emptyImage="./assets/images/info.png">
+  infoText="Una contraseña segura ayuda a prevenir accesos no autorizados a tu cuenta." emptyText="No hay información"
+  emptyImage="./assets/images/info.png">
 </app-data-state-panel>
-<!-- Fin del panel informativo -->
+
+<form [formGroup]="form" (ngSubmit)="cambiarPassword()" class="mt-3">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-shield-lock me-2"></i>
+            Cambiar contraseña
+          </h5>
+        </div>
+
+        <div class="card-body">
+
+          <div class="form-floating mb-3">
+            <input type="password" class="form-control" formControlName="passwordActual" placeholder="Actual"
+              autocomplete="new-password" />
+            <label>Contraseña actual *</label>
+          </div>
+
+          <div class="form-floating mb-2">
+            <input type="password" class="form-control" formControlName="password" placeholder="Nueva"
+              autocomplete="new-password" />
+            <label>Nueva contraseña *</label>
+          </div>
+
+          <app-password-strength [password]="passwordValue" [touched]="passwordTouched">
+          </app-password-strength>
+
+          <div class="form-floating mb-2">
+            <input type="password" class="form-control" formControlName="passwordConfirm" placeholder="Confirmar"
+              autocomplete="new-password" />
+            <label>Confirmar contraseña *</label>
+          </div>
+
+          <div class="text-danger" *ngIf="form.errors?.['passwordsMismatch'] && form.get('passwordConfirm')?.touched">
+            Las contraseñas no coinciden
+          </div>
+
+        </div>
+
+        <div class="card-footer text-end">
+          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            Guardar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</form>

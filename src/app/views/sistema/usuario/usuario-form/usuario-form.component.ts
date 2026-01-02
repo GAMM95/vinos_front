@@ -4,7 +4,6 @@ import {
   OnChanges,
   EventEmitter,
   Output,
-  OnInit,
 } from '@angular/core';
 import {
   ReactiveFormsModule,

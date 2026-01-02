@@ -144,14 +144,24 @@ export class UsuarioService {
 
   /** Resetear contraseña (ADMIN) */
   resetearPassword(idUsuario: number, nuevaPassword: string) {
+    const token = localStorage.getItem('token'); // obtener token
+    if (!token) {
+      this.logger.error('❌ No hay token de autenticación disponible');
+      return of({
+        success: false,
+        message: 'No estás autenticado',
+        data: null,
+      } as ResponseVO);
+    }
+
     return this.http
       .patch<ResponseVO>(
-        `${environment.apiUrl}/auth/password/reset`,
+        `${environment.apiUrl}/auth/password/reset/${idUsuario}`, // path variable
+        { nuevaPassword },
         {
-          nuevaPassword,
-        },
-        {
-          params: { id: idUsuario },
+          headers: {
+            Authorization: `Bearer ${token}`, // enviar token en headers
+          },
         }
       )
       .pipe(
