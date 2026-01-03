@@ -1,8 +1,7 @@
 <!-- Panel de información -->
 <app-data-state-panel [loading]="cargando" [totalItems]="1" [error]="errorMessage"
   infoText="Este módulo te permite ver y actualizar los datos de tu perfil, modificar tu foto y consultar tu información de usuario."
-  emptyText="No hay información para mostrar." emptyImage="./assets/images/info.png">
-</app-data-state-panel>
+  emptyText="No hay información para mostrar." emptyImage="./assets/images/info.png"> </app-data-state-panel>
 <!-- Fin de panel informativo -->
 
 <!-- Modal para editar perfil -->
@@ -12,29 +11,24 @@
     <h5 cModalTitle>Editar perfil</h5>
   </c-modal-header>
   <!-- Cuerpo del modal -->
-  <c-modal-body>
-    <app-profile-form #formPerfilComponent [perfil]="usuario" (close)="cerrarFormularioEditarPerfil()">
-    </app-profile-form>
-  </c-modal-body>
+  <c-modal-body> <app-profile-form #formPerfilComponent [perfil]="usuario" (close)="cerrarFormularioEditarPerfil()">
+    </app-profile-form> </c-modal-body>
   <!-- Pie del modal -->
   <c-modal-footer>
-    <button (click)="formPerfilComponent.cancelarFormulario()" cButton color="secondary"> Cancelar </button>
-    <button cButton color="primary" (click)="formPerfilComponent.actualizarPerfil()"> Actualizar </button>
+    <button (click)="formPerfilComponent.cancelarFormulario()" cButton color="secondary"> Cancelar
+    </button> <button cButton color="primary" (click)="formPerfilComponent.actualizarPerfil()"> Actualizar </button>
   </c-modal-footer>
 </c-modal>
 <!-- Fin de modal para editar perfil -->
 
 <!-- BLOQUE PRINCIPAL -->
 <c-row class="g-4" *ngIf="usuario">
-
   <!-- PANEL IZQUIERDO MEJORADO -->
   <c-col xl="4" lg="5">
     <c-card class="h-100 shadow-sm border-0 rounded-4">
       <div class="text-center p-4 pb-5 position-relative">
-
         <!-- CONTENEDOR DE FOTO CON BOTÓN SUPERPUESTO -->
         <div style="position: relative; display: inline-block;">
-
           <!-- Foto de perfil -->
           <div
             class="mx-auto mb-3 rounded-circle shadow overflow-hidden d-flex justify-content-center align-items-center"
@@ -44,25 +38,37 @@
           </div>
 
           <!-- BOTÓN FLOTANTE SUPERPUESTO -->
-          <label class="btn btn-info outline shadow-lg d-flex justify-content-center align-items-center" style="
-            position: absolute;
-            bottom: 8px;
-            right: 8px;
-            width: 55px;
-            height: 55px;
-            border-radius: 50%;
-            cursor: pointer;">
+          <label class="btn btn-info outline shadow-lg d-flex justify-content-center align-items-center"
+            style=" position: absolute; bottom: 8px; right: 8px; width: 55px; height: 55px; border-radius: 50%; cursor: pointer;">
             <input type="file" accept="image/*" (change)="cambiarFoto($event)" hidden />
             <svg cIcon name="cilCamera" class="text-white" style="width: 26px; height: 26px;"></svg>
           </label>
         </div>
+
         <!-- Nombre -->
-        <h4 class="fw-bold mt-2 mb-0"> {{ usuario.persona.nombres }} {{ usuario.persona.apellidoPaterno }} {{
-          usuario.persona.apellidoMaterno }} </h4>
-        <h5 class="fw-semibold text-muted mt-2"> {{ usuario.username }} </h5>
-        <p class="text-muted mb-1">{{ usuario.rol }}</p>
-        <c-badge [color]="usuario.estado === 'ACTIVO' ? 'success' : 'danger'" class="px-4 py-2 rounded-pill"> {{
-          usuario.estado }} </c-badge>
+        <h4 class="fw-bold mb-1">
+          {{ usuario.persona.nombres }}
+          {{ usuario.persona.apellidoPaterno }}
+          {{ usuario.persona.apellidoMaterno }}
+        </h4>
+
+        <!-- Username -->
+        <p class="text-muted mb-2">
+          {{ usuario.username }}
+        </p>
+
+        <!-- Rol -->
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3">
+          {{ usuario.rol }}
+        </span>
+
+        <!-- Estado -->
+        <div>
+          <span class="badge px-4 py-2 rounded-pill"
+            [ngClass]="usuario.estado === 'ACTIVO' ? 'bg-success' : 'bg-danger'">
+            {{ usuario.estado }}
+          </span>
+        </div>
 
       </div>
     </c-card>
@@ -71,66 +77,61 @@
   <!-- PANEL DERECHO -->
   <c-col xl="8" lg="7">
     <c-card class="shadow-sm border-0 rounded-4">
-
       <c-card-header class="py-4 bg-body border-bottom rounded-top-4 d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold mb-0">Detalles del Perfil</h5>
+          <small class="text-muted">Información personal y de usuario</small>
+        </div>
 
-        <h4 class="fw-bold mb-0">Detalles del Perfil</h4>
-
+        <!-- Botón de editar -->
         <button cButton color="info" class="px-3" (click)="mostrarFormularioEditarPerfil()">
           <svg cIcon name="cilPencil" class="text-white" style="width: 22px; height: 22px;"></svg>
         </button>
-
       </c-card-header>
+      <!-- Fin del boton de editar -->
 
+      <!-- Cuerpo del card -->
       <c-card-body class="px-4 py-4">
         <c-row class="g-3">
-
           <!-- Usuario -->
           <c-col md="6">
             <div class="p-3 rounded bg-body-tertiary shadow-sm">
-              <small class="text-muted text-uppercase fw-bold">Usuario</small>
-              <p class="mb-0 fs-5">{{ usuario.username }}</p>
+              <small class="text-muted text-semibold fw-bold">Usuario</small>
+              <p class="mb-0 fs-6">{{ usuario.username }}</p>
             </div>
           </c-col>
-
           <!-- Rol -->
           <c-col md="6">
             <div class="p-3 rounded bg-body-tertiary shadow-sm">
-              <small class="text-muted text-uppercase fw-bold">Rol</small>
-              <p class="mb-0 fs-5">{{ usuario.rol }}</p>
+              <small class="text-muted text-semibold fw-bold">Rol</small>
+              <p class="mb-0 fs-6">{{ usuario.rol }}</p>
             </div>
           </c-col>
-
           <!-- Estado -->
           <c-col md="6">
             <div class="p-3 rounded bg-body-tertiary shadow-sm">
-              <small class="text-muted text-uppercase fw-bold">Estado</small>
-              <p class="mb-0 fs-5">{{ usuario.estado }}</p>
+              <small class="text-muted text-semibold fw-bold">Estado</small>
+              <p class="mb-0 fs-6">{{ usuario.estado }}</p>
             </div>
           </c-col>
-
           <!-- Celular -->
           <c-col md="6">
             <div class="p-3 rounded bg-body-tertiary shadow-sm">
-              <small class="text-muted text-uppercase fw-bold">Celular</small>
-              <p class="mb-0 fs-5">{{ usuario.persona.celular || 'No registrado' }}</p>
+              <small class="text-muted text-semibold fw-bold">Celular</small>
+              <p class="mb-0 fs-6">{{ usuario.persona.celular || 'No registrado' }}</p>
             </div>
           </c-col>
-
           <!-- Domicilio -->
           <c-col cols="12">
             <div class="p-3 rounded bg-body-tertiary shadow-sm">
-              <small class="text-muted text-uppercase fw-bold">Domicilio</small>
-              <p class="mb-0 fs-5">{{ usuario.persona.domicilio || 'No registrado' }}</p>
+              <small class="text-muted text-semibold fw-bold">Domicilio</small>
+              <p class="mb-0 fs-6">{{ usuario.persona.domicilio || 'No registrado' }}</p>
             </div>
           </c-col>
-
         </c-row>
       </c-card-body>
-
     </c-card>
   </c-col>
-
 </c-row>
 
 <!-- LOADING -->
