@@ -178,4 +178,19 @@ export class UsuarioService {
         })
       );
   }
+
+  /**  Verificar si el username esta disponible */
+  verificarUsername(username: string, idUsuario?: number) {
+    return this.http
+      .post<boolean>(`${this.baseUrl}/verificar-username`, {
+        username,
+        idUsuario,
+      })
+      .pipe(
+        catchError((err) => {
+          this.logger.error('❌ [UsuarioService] verificarUsername:', err);
+          return of(false); // falso = no disponible
+        })
+      );
+  }
 }

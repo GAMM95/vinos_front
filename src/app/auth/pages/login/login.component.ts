@@ -15,6 +15,12 @@ import {
   InputGroupTextDirective,
   RowComponent,
   ColorModeService,
+  // Carousel
+  CarouselComponent,
+  CarouselIndicatorsComponent,
+  CarouselInnerComponent,
+  CarouselItemComponent,
+  CarouselControlComponent,
 } from '@coreui/angular';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { LoginService } from '../../../auth/services/login/login.service';
@@ -23,6 +29,7 @@ import { LoggerService } from '../../../core/services/logger.service';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
+  // styleUrls: ['./login.component.scss'],
   standalone: true,
   imports: [
     CommonModule,
@@ -41,6 +48,12 @@ import { LoggerService } from '../../../core/services/logger.service';
     NgStyle,
     RouterModule,
     ReactiveFormsModule,
+    // Carousel
+    CarouselComponent,
+    CarouselIndicatorsComponent,
+    CarouselInnerComponent,
+    CarouselItemComponent,
+    CarouselControlComponent,
   ],
 })
 export class LoginComponent implements OnInit {

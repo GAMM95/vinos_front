@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { catchError, map, of, Observable } from 'rxjs';
+import { catchError, map, of, Observable, tap, BehaviorSubject } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
@@ -10,8 +10,12 @@ import { Usuario } from '../../../models/usuario';
   providedIn: 'root',
 })
 export class PerfilService {
-  private baseUrl = `${environment.apiUrl}/auth/me`;
-  private baseUrlFoto = `${environment.apiUrl}/api/usuarios/`;
+  private baseUrlPerfil = `${environment.apiUrl}/auth/me`;
+  private baseUrlUsuario = `${environment.apiUrl}/api/usuarios/`;
+
+  // BehaviorSubject para mantener el usuario actual
+  private usuarioSubject = new BehaviorSubject<Usuario | null>(null);
+  usuario$ = this.usuarioSubject.asObservable();
 
   constructor(private http: HttpClient, private logger: LoggerService) {}
 
@@ -22,25 +26,33 @@ export class PerfilService {
 
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
 
-    return this.http.get<ResponseVO<Usuario>>(this.baseUrl, { headers }).pipe(
-      map((res) => {
-        const u = res.data;
-        if (!u) return null;
+    return this.http
+      .get<ResponseVO<Usuario>>(this.baseUrlPerfil, { headers })
+      .pipe(
+        map((res) => {
+          const u = res.data;
+          if (!u) return null;
 
-        return {
-          ...u,
-          urlFoto: u.rutaFoto
-            ? u.rutaFoto.startsWith('http')
-              ? u.rutaFoto
-              : `${environment.apiUrl}/${u.rutaFoto}`
-            : 'assets/images/avatarSinFoto.png',
-        };
-      }),
-      catchError((err) => {
-        console.error('❌ ERROR EN obtenerPerfil:', err);
-        return of(null);
-      })
-    );
+          // Convertir rutaFoto en urlFoto
+          const usuarioFinal: Usuario = {
+            ...u,
+            urlFoto: u.rutaFoto
+              ? u.rutaFoto.startsWith('http')
+                ? u.rutaFoto
+                : `${environment.apiUrl}/${u.rutaFoto}`
+              : 'assets/images/avatarSinFoto.png',
+          };
+
+          // Actualizamos el BehaviorSubject
+          this.usuarioSubject.next(usuarioFinal);
+
+          return usuarioFinal;
+        }),
+        catchError((err) => {
+          console.error('❌ ERROR EN obtenerPerfil:', err);
+          return of(null);
+        })
+      );
   }
 
   /** Actualizar foto de usuario */
@@ -51,10 +63,48 @@ export class PerfilService {
     const token = localStorage.getItem('token') ?? '';
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
 
-    return this.http.post<any>(
-      `${this.baseUrlFoto}${idUsuario}/foto`,
-      formData,
-      { headers }
-    );
+    return this.http
+      .post<any>(`${this.baseUrlUsuario}${idUsuario}/foto`, formData, {
+        headers,
+      })
+      .pipe(
+        tap((res) => {
+          if (res.success && this.usuarioSubject.value) {
+            // Actualizamos usuario con la nueva foto
+            const usuarioActualizado = {
+              ...this.usuarioSubject.value,
+              rutaFoto: res.data,
+              urlFoto: res.data.startsWith('http')
+                ? res.data
+                : `${environment.apiUrl}/${res.data}`,
+            };
+            this.usuarioSubject.next(usuarioActualizado);
+            this.logger.info(
+              '✅ Foto de perfil actualizada y notificada a suscriptores'
+            );
+          }
+        })
+      );
+  }
+
+  /** Actualizar perfil */
+  actualizarPerfil(id: number, usuario: any) {
+    const token = localStorage.getItem('token') ?? '';
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+
+    return this.http
+      .put<ResponseVO>(`${this.baseUrlUsuario}${id}`, usuario, { headers })
+      .pipe(
+        tap((res) => this.logger.info(`✏️ [PerfilService] ${res.message}`)),
+        tap(() => this.obtenerPerfil().subscribe()), // refresca el BehaviorSubject
+        catchError((err) => {
+          this.logger.error('❌ Error actualizarPerfil:', err);
+          return of({
+            success: false,
+            message: err.error?.message || 'Error al actualizar perfil',
+            data: null,
+          } as ResponseVO);
+        })
+      );
   }
 }

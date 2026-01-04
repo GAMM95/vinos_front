@@ -1,22 +1,64 @@
-<form [formGroup] = "form">
-  <div>
-    <label for="nombres">Nombres</label>
-    <input type="text" id="nombres" formControlName="nombres" placeholder="Nombres">
+<form [formGroup]="form" class="row g-3">
+
+  <!-- USERNAME -->
+  <div class="col-12">
+    <label class="form-label fw-semibold">Usuario</label>
+
+    <div class="position-relative">
+      <input type="text" class="form-control pe-5" formControlName="username" placeholder="Ingrese usuario" />
+
+      <!-- Estados -->
+      <span *ngIf="usernameStatus === 'available'"
+        class="position-absolute top-50 end-0 translate-middle-y me-3 text-success">
+        <i class="bi bi-check-circle-fill"></i>
+        <svg cIcon name="cilThumbUp" class="text-success"></svg>
+      </span>
+
+      <span *ngIf="usernameStatus === 'taken'"
+        class="position-absolute top-50 end-0 translate-middle-y me-3 text-danger">
+        <i class="bi bi-x-circle-fill"></i>
+        <svg cIcon name="cilThumbDown" class="text-danger"></svg>
+      </span>
+
+      <span *ngIf="usernameStatus === 'checking'"
+        class="position-absolute top-50 end-0 translate-middle-y me-3 text-primary">
+        <span class="spinner-border spinner-border-sm"></span>
+      </span>
+    </div>
+
+    <small *ngIf="usernameStatus === 'taken'" class="text-danger">
+      El usuario ya está en uso
+    </small>
   </div>
-  <div>
-    <label for="apellidoPaterno">Apellido Paterno</label>
-    <input type="text" id="apellidoPaterno" formControlName="apellidoPaterno" placeholder="Apellido Paterno">
+
+  <!-- NOMBRES -->
+  <div class="col-md-6">
+    <label class="form-label fw-semibold">Nombres</label>
+    <input cFormControl type="text" formControlName="nombres" placeholder="Nombres" />
   </div>
-  <div>
-    <label for="apellidoMaterno">Apellido Materno</label>
-    <input type="text" id="apellidoMaterno" formControlName="apellidoMaterno" placeholder="Apellido Materno">
+
+  <!-- APELLIDO PATERNO -->
+  <div class="col-md-6">
+    <label class="form-label fw-semibold">Apellido Paterno</label>
+    <input cFormControl type="text" formControlName="apellidoPaterno" placeholder="Apellido paterno" />
   </div>
-  <div>
-    <label for="celular">Celular</label>
-    <input type="text" id="celular" formControlName="celular" placeholder="Celular">
+
+  <!-- APELLIDO MATERNO -->
+  <div class="col-md-6">
+    <label class="form-label fw-semibold">Apellido Materno</label>
+    <input cFormControl type="text" formControlName="apellidoMaterno" placeholder="Apellido materno" />
   </div>
-  <div>
-    <label for="domicilio">Domicilio</label>
-    <input type="text" id="domicilio" formControlName="domicilio" placeholder="Domicilio">
+
+  <!-- CELULAR -->
+  <div class="col-md-6">
+    <label class="form-label fw-semibold">Celular</label>
+    <input cFormControl type="tel" formControlName="celular" placeholder="Ej: 987654321" />
   </div>
+
+  <!-- DOMICILIO -->
+  <div class="col-12">
+    <label class="form-label fw-semibold">Domicilio</label>
+    <input cFormControl type="text" formControlName="domicilio" placeholder="Dirección actual" />
+  </div>
+
 </form>

@@ -53,11 +53,11 @@ export class UsuarioFormComponent implements OnChanges {
 
     this.form.patchValue({
       username: this.usuario.username,
-      nombres: this.usuario.persona?.nombres,
-      apellidoPaterno: this.usuario.persona?.apellidoPaterno,
-      apellidoMaterno: this.usuario.persona?.apellidoMaterno,
-      celular: this.usuario.persona?.celular,
-      domicilio: this.usuario.persona?.domicilio,
+      nombres: this.usuario.persona.nombres ?? '',
+      apellidoPaterno: this.usuario.persona.apellidoPaterno ?? '',
+      apellidoMaterno: this.usuario.persona.apellidoMaterno ?? '',
+      celular: this.usuario.persona.celular ?? '',
+      domicilio: this.usuario.persona.domicilio ?? '',
     });
   }
 
@@ -95,7 +95,10 @@ export class UsuarioFormComponent implements OnChanges {
           this.refresh.emit();
           this.close.emit();
         },
-        error: () => alert('Error al actualizar usuario'),
+        error: () => {
+          alert('Error al actualizar usuario');
+          this.logger.error('❌ Error al actualizar usuario');
+        },
       });
   }
 

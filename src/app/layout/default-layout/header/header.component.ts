@@ -6,6 +6,7 @@ import {
   Output,
   inject,
   input,
+  OnInit,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LoggerService } from '../../../core/services/logger.service';
@@ -55,32 +56,14 @@ import { Usuario } from '../../../models/usuario';
     DropdownDividerDirective,
   ],
 })
-export class DefaultHeaderComponent extends HeaderComponent {
+export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
   private perfilService = inject(PerfilService);
   private logger = inject(LoggerService);
 
   @Output() logoutRequested = new EventEmitter<void>();
 
-  usuario: Usuario | null = null;
-
-  constructor() {
-    super();
-    this.perfilService.obtenerPerfil().subscribe({
-      next: (data) => {
-        this.logger.debug('✅ Perfil obtenido:', data);
-        this.usuario = data;
-      },
-      error: (err) => {
-        this.logger.error('❌ Error al obtener perfil en header:', err);
-      },
-    });
-  }
-
-  /** Solicitar cierre de sesión */
-  solicitarLogout() {
-    this.logger.info('🔑 Solicitando cierre de sesión...');
-    this.logoutRequested.emit();
-  }
+  usuario: Usuario | null = null; // Usuario mostrado en el header
+  cargando = true; // Indica si se está cargando el perfil
 
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
@@ -166,4 +149,48 @@ export class DefaultHeaderComponent extends HeaderComponent {
     { id: 3, title: 'Add new layouts', value: 75, color: 'info' },
     { id: 4, title: 'Angular Version', value: 100, color: 'success' },
   ];
+
+  /** Inicializar componente */
+  ngOnInit(): void {
+    this.logger.debug(
+      '🔄 Inicializando DefaultHeaderComponent, suscribiendo a usuario$'
+    );
+
+    // Suscribirse al BehaviorSubject del servicio para actualizar usuario y foto automáticamente
+    this.perfilService.usuario$.subscribe((u) => {
+      this.logger.debug('📝 Usuario recibido en header:', u);
+      this.usuario = u;
+      this.cargando = false;
+    });
+
+    // Si aún no hay usuario cargado en el BehaviorSubject, solicitar perfil al backend
+    if (!this.perfilService['usuarioSubject'].getValue()) {
+      // usar getValue() del BehaviorSubject
+      this.logger.debug(
+        '⚠️ No hay usuario en header, solicitando perfil al backend...'
+      );
+      this.perfilService.obtenerPerfil().subscribe({
+        next: (u) => {
+          this.logger.info(
+            '✅ Perfil inicial cargado en header desde backend:',
+            u
+          );
+          // El BehaviorSubject ya notificará automáticamente a la suscripción
+        },
+        error: (err) => {
+          this.logger.error(
+            '❌ Error al obtener perfil inicial en header:',
+            err
+          );
+          this.cargando = false;
+        },
+      });
+    }
+  }
+  
+  /** Solicitar cierre de sesión */
+  solicitarLogout() {
+    this.logger.info('🔑 Solicitando cierre de sesión...');
+    this.logoutRequested.emit();
+  }
 }

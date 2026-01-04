@@ -1,97 +1,187 @@
-<div class="min-vh-100 position-relative d-flex flex-row align-items-center justify-content-center" style="
+<div class="min-vh-100 position-relative d-flex align-items-center justify-content-center" style="
     background: url('./assets/images/fondo-vinedo.jpg') center/cover no-repeat;
     background-attachment: fixed;
   ">
-
-  <!-- Capa translúcida que cubre toda la imagen -->
+  <!-- Overlay -->
   <div class="position-absolute top-0 start-0 w-100 h-100 bg-light bg-opacity-75"></div>
 
-  <!-- Contenido visible sobre la capa translúcida -->
   <div class="position-relative w-100">
-    <c-container breakpoint="md" class="h-100 d-flex align-items-center justify-content-center">
-      <c-row class="justify-content-center w-100">
+    <c-container breakpoint="md">
+      <c-row class="justify-content-center">
         <c-col lg="10" xl="8">
-          <c-card-group>
-            <!-- Panel de login -->
-            <c-card class="p-4 mt-3">
-              <c-card-body>
-                <form cForm (ngSubmit)="login()" [formGroup]="form">
-                  <div class="text-center">
-                    <!-- <img src="assets/images/logo_viñaCascas.png" alt="Viña Cascas" width="120" class="mb-2" /> -->
-                    <img [src]="logo()" alt="Viña Cascas" width="150" class="img-fluid mb-4" />
-                    <h1>Iniciar Sesión</h1>
-                    <p class="text-body-secondary">Accede a tu panel de vendedor</p>
+
+          <!-- ================= DESKTOP ================= -->
+          <div class="d-none d-md-block">
+            <c-card-group>
+
+              <!-- LOGIN -->
+              <c-card class="p-4 mt-3">
+                <c-card-body>
+                  <form cForm (ngSubmit)="login()" [formGroup]="form">
+
+                    <div class="text-center">
+                      <img [src]="logo()" alt="Viña Cascas" width="150" class="img-fluid mb-4" />
+                      <h1>Iniciar Sesión</h1>
+                      <p class="text-body-secondary">Accede a tu panel de vendedor</p>
+                    </div>
+
+                    <c-input-group class="mb-3">
+                      <span cInputGroupText>
+                        <svg cIcon name="cilUser"></svg>
+                      </span>
+                      <input cFormControl formControlName="username" placeholder="Usuario" />
+                    </c-input-group>
+
+                    <c-input-group class="mb-3">
+                      <span cInputGroupText>
+                        <svg cIcon name="cilLockLocked"></svg>
+                      </span>
+                      <input cFormControl type="password" formControlName="password" placeholder="Contraseña" />
+                    </c-input-group>
+
+                    <div class="d-flex justify-content-center mt-3">
+                      <button cButton color="primary" class="px-4 d-flex align-items-center gap-2" type="submit"
+                        [disabled]="loading">
+                        <span *ngIf="loading" class="spinner-border spinner-border-sm"></span>
+                        <span>
+                          {{ loading ? 'Iniciando sesión...' : 'Ingresar' }}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div class="text-center mt-2">
+                      <button cButton color="link" class="px-0 text-body-secondary">
+                        ¿Olvidaste tu contraseña?
+                      </button>
+                    </div>
+
+                  </form>
+                </c-card-body>
+              </c-card>
+
+              <!-- REGISTRO -->
+              <c-card [ngStyle]="{ 'minWidth.%': 44 }" class="text-white bg-primary py-5 mt-3">
+                <c-card-body class="text-center">
+                  <div>
+                    <h2>Regístrate</h2>
+                    <p>
+                      Hola socio de <strong>Viña Cascas 🍷</strong><br />
+                      ¡Bienvenido a nuestra comunidad de vendedores!<br /><br />
+                      Si es tu primera vez aquí, por favor
+                      <strong>regístrate</strong> para acceder a todos los beneficios
+                      que tenemos para ti:
+                    </p>
+
+                    <ul class="text-start mx-auto d-inline-block" style="max-width: 400px">
+                      <li>🛍️ Gestiona tus pedidos y ventas fácilmente.</li>
+                      <li>📦 Controla tu almacén y tu inventario en tiempo real.</li>
+                      <li>💰 Supervisa tus ventas y consulta tus ganancias acumuladas.</li>
+                    </ul>
+
+                    <button cButton color="light" class="mt-3 text-primary fw-semibold" routerLink="/register">
+                      ¡Registrar usuario!
+                    </button>
                   </div>
+                </c-card-body>
+              </c-card>
 
-                  <!-- Input usuario -->
-                  <c-input-group class="mb-3">
-                    <span cInputGroupText>
-                      <svg cIcon name="cilUser"></svg>
-                    </span>
-                    <input formControlName="username" cFormControl placeholder="Usuario" />
-                  </c-input-group>
+            </c-card-group>
+          </div>
 
-                  <!-- Input contraseña -->
-                  <c-input-group class="mb-3">
-                    <span cInputGroupText>
-                      <svg cIcon name="cilLockLocked"></svg>
-                    </span>
-                    <input formControlName="password" cFormControl placeholder="Contraseña" type="password" />
-                  </c-input-group>
+          <!-- ================= MOBILE (CAROUSEL) ================= -->
+          <div class="d-block d-md-none">
 
-                  <!-- Botón de ingresar -->
-                  <c-col class="d-flex justify-content-center mb-2 mt-3">
-                    <button cButton class="px-4 d-flex align-items-center gap-2" color="primary" type="submit"
-                      [disabled]="loading">
+            <c-carousel [interval]="0" [touch]="true">
+              <c-carousel-indicators></c-carousel-indicators>
 
-                      <span *ngIf="loading" class="d-flex align-items-center">
-                        <span class="spinner-border spinner-border-sm"></span>
-                      </span>
+              <c-carousel-inner>
 
-                      <span>
-                        {{ loading ? 'Iniciando sesión...' : 'Ingresar' }}
-                      </span>
+                <!-- SLIDE LOGIN -->
+                <c-carousel-item>
+                  <c-card class="p-4 mt-3 w-100" style="min-height: 560px;">
+                    <c-card-body class="d-flex flex-column justify-content-center">
 
-                    </button>
-                  </c-col>
+                      <form cForm (ngSubmit)="login()" [formGroup]="form">
 
-                  <!-- Botón de olvidaste contraseña -->
-                  <c-col class="d-flex justify-content-center">
-                    <button cButton class="px-0 text-body-secondary" color="link">
-                      ¿Olvidaste tu contraseña?
-                    </button>
-                  </c-col>
+                        <div class="text-center mb-3">
+                          <img [src]="logo()" alt="Viña Cascas" width="150" class="img-fluid mb-4" />
+                          <h1>Iniciar Sesión</h1>
+                          <p class="text-body-secondary">
+                            Accede a tu panel de vendedor
+                          </p>
+                        </div>
 
-                </form>
-              </c-card-body>
-            </c-card>
+                        <c-input-group class="mb-3">
+                          <span cInputGroupText>
+                            <svg cIcon name="cilUser"></svg>
+                          </span>
+                          <input cFormControl formControlName="username" placeholder="Usuario" />
+                        </c-input-group>
 
-            <!-- Panel de registro -->
-            <c-card [ngStyle]="{'minWidth.%': 44}" class="text-white bg-primary py-5 mt-3">
-              <c-card-body class="text-center">
-                <div>
-                  <h2>Regístrate</h2>
-                  <p>
-                    Hola socio de <strong>Viña Cascas 🍷</strong><br />
-                    ¡Bienvenido a nuestra comunidad de vendedores!<br /><br />
-                    Si es tu primera vez aquí, por favor
-                    <strong>regístrate</strong> para acceder a todos los beneficios
-                    que tenemos para ti:
-                  </p>
+                        <c-input-group class="mb-3">
+                          <span cInputGroupText>
+                            <svg cIcon name="cilLockLocked"></svg>
+                          </span>
+                          <input cFormControl type="password" formControlName="password" placeholder="Contraseña" />
+                        </c-input-group>
 
-                  <ul class="text-start mx-auto d-inline-block" style="max-width: 400px;">
-                    <li>🛍️ Gestiona tus pedidos y ventas fácilmente.</li>
-                    <li>📦 Controla tu almacén y tu inventario en tiempo real.</li>
-                    <li>💰 Supervisa tus ventas y consulta tus ganancias acumuladas.</li>
-                  </ul>
+                        <div class="d-flex justify-content-center mt-3">
+                          <button cButton color="primary" class="px-4" type="submit" [disabled]="loading">
+                            {{ loading ? 'Iniciando sesión...' : 'Ingresar' }}
+                          </button>
+                        </div>
 
-                  <button cButton color="light" class="mt-3 text-primary fw-semibold" routerLink="/register">
-                    ¡Registrar usuario!
-                  </button>
-                </div>
-              </c-card-body>
-            </c-card>
-          </c-card-group>
+                        <div class="text-center mt-2">
+                          <button cButton color="link" class="px-0 text-body-secondary">
+                            ¿Olvidaste tu contraseña?
+                          </button>
+                        </div>
+
+                      </form>
+
+                    </c-card-body>
+                  </c-card>
+                </c-carousel-item>
+
+                <!-- SLIDE REGISTRO -->
+                <c-carousel-item>
+                  <c-card class="text-white bg-primary py-5 mt-3 w-100" style="min-height: 560px;">
+                    <c-card-body class="d-flex flex-column justify-content-center text-center">
+
+                      <div>
+                        <h2>Regístrate</h2>
+                        <p>
+                          Hola socio de <strong>Viña Cascas 🍷</strong><br />
+                          ¡Bienvenido a nuestra comunidad de vendedores!<br /><br />
+                          Si es tu primera vez aquí, por favor
+                          <strong>regístrate</strong> para acceder a todos los beneficios
+                          que tenemos para ti:
+                        </p>
+
+                        <ul class="text-start mx-auto d-inline-block" style="max-width: 400px">
+                          <li>🛍️ Gestiona tus pedidos y ventas fácilmente.</li>
+                          <li>📦 Controla tu almacén y tu inventario en tiempo real.</li>
+                          <li>💰 Supervisa tus ventas y consulta tus ganancias acumuladas.</li>
+                        </ul>
+
+                        <button cButton color="light" class="mt-3 text-primary fw-semibold" routerLink="/register">
+                          ¡Registrar usuario!
+                        </button>
+                      </div>
+
+                    </c-card-body>
+                  </c-card>
+                </c-carousel-item>
+
+              </c-carousel-inner>
+
+              <c-carousel-control direction="prev"></c-carousel-control>
+              <c-carousel-control direction="next"></c-carousel-control>
+            </c-carousel>
+
+          </div>
+
+
         </c-col>
       </c-row>
     </c-container>
