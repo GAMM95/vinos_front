@@ -1,3 +1,4 @@
+import { Rol } from './enum/rol';
 import { Persona } from './persona';
 
 export interface Usuario {
@@ -6,10 +7,10 @@ export interface Usuario {
   username: string;
   password?: string | null;
   passwordNueva?: string | null;
-  rol: string;
+  rol: Rol;
   estado: string;
   rutaFoto?: string | null;
   nombreCompleto?: string;
-    /** Propiedad calculada para mostrar foto en el front */
+  /** Propiedad calculada para mostrar foto en el front */
   urlFoto?: string;
 }

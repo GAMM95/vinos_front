@@ -9,6 +9,8 @@ import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { IdleService } from '../../../core/services/idle.service';
 import { jwtDecode } from 'jwt-decode';
+import { Rol } from '../../../models/enum/rol';
+import { PerfilService } from '../../../services/sistema/perfil/perfil.service';
 interface JwtPayload {
   exp: number; // fecha de expiración en segundos desde epoch
 }
@@ -20,14 +22,17 @@ export class LoginService {
   private baseUrl = `${environment.apiUrl}/auth`;
   private tokenKey = 'token';
   private userKey = 'usuario';
-  private loggedIn$ = new BehaviorSubject<boolean>(this.validarToken());
+  private loggedIn$ = new BehaviorSubject<boolean>(false);
 
   constructor(
     private http: HttpClient,
     private router: Router,
     private logger: LoggerService,
-    private idl: IdleService
-  ) {}
+    private idl: IdleService,
+    private perfilService: PerfilService
+  ) {
+    this.loggedIn$.next(this.validarToken());
+  }
 
   // Login
   login(data: Login) {
@@ -36,14 +41,19 @@ export class LoginService {
     return this.http.post<ResponseVO>(`${this.baseUrl}/login`, data).pipe(
       tap((res) => {
         // Mostrar siempre el mensaje del backend
-        console.log('Mensaje backend:', res.message);
         this.logger.info('📨 Mensaje backend: ', res.message);
       }),
       map((res) => {
         if (res.success && res.data?.accessToken) {
+          // Persistencia minima
           localStorage.setItem(this.tokenKey, res.data.accessToken);
           localStorage.setItem(this.userKey, JSON.stringify(res.data.usuario));
+
+          // Estado en memoria
+          this.perfilService.setUsuario(res.data.usuario);
           this.loggedIn$.next(true);
+
+          // Iniciar control de inactividad
           this.idl.start(() => {
             this.logout();
           });
@@ -62,7 +72,7 @@ export class LoginService {
         if (err.error && err.error.message) {
           return of({
             success: false,
-            message: err.error.message, // <-- Mensaje del backend (e.g. "Usuario no existe.")
+            message: err.error.message,
           });
         }
 
@@ -81,23 +91,29 @@ export class LoginService {
     this.idl.stop(); // Detiene el control de inactividad
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
+
+    // Limpiar memoria
+    this.perfilService.limpiarUsuario();
     this.loggedIn$.next(false);
+
     this.router.navigate(['/login']);
   }
 
   // Obtener token
   obtenerToken(): string | null {
-    const token = localStorage.getItem(this.tokenKey);
-    this.logger.debug('🔑 [LoginService] Token obtenido:', token);
-    return token;
+    return localStorage.getItem(this.tokenKey);
   }
 
-  // Obtener usuario
-  obtenerUsuario(): Usuario | null {
-    const user = localStorage.getItem(this.userKey);
-    const usuario = user ? (JSON.parse(user) as Usuario) : null;
-    this.logger.debug('👤 [LoginService] Usuario actual:', usuario);
-    return usuario;
+  private validarToken(): boolean {
+    const token = this.obtenerToken();
+    if (!token) return false;
+
+    try {
+      const payload = jwtDecode<JwtPayload>(token);
+      return payload.exp * 1000 > Date.now();
+    } catch {
+      return false;
+    }
   }
 
   // Estado de sesión
@@ -108,29 +124,28 @@ export class LoginService {
     return estado;
   }
 
-  // Valida el token JWT
-  private validarToken(): boolean {
-    const token = this.obtenerToken();
-    if (!token) return false;
-
-    try {
-      const payload = jwtDecode<JwtPayload>(token);
-      const expirado = payload.exp * 1000 < Date.now();
-      if (expirado) {
-        this.logger.info('⏰ [LoginService] Token expirado, se hace logout');
-        this.logout();
-        return false;
-      }
-      return true;
-    } catch (error) {
-      this.logger.error('❌ [LoginService] Token inválido', error);
-      this.logout();
-      return false;
-    }
+  // Obtener usuario
+  obtenerUsuario(): Usuario | null {
+    const user = localStorage.getItem(this.userKey);
+    const usuario = user ? (JSON.parse(user) as Usuario) : null;
+    this.logger.debug('👤 [LoginService] Usuario actual:', usuario);
+    return usuario;
   }
 
   // Observable para otros componentes
   getLoggedIn$() {
     return this.loggedIn$.asObservable();
+  }
+
+  // Obtener rol del usuario
+  obtenerRol(): Rol | null {
+    const user = localStorage.getItem(this.userKey);
+    const usuario = user ? (JSON.parse(user) as Usuario) : null;
+    return usuario?.rol ?? null;
+  }
+
+  // Validar si es administrador
+  esAdministrador(): boolean {
+    return this.obtenerRol() === Rol.Administrador;
   }
 }

@@ -1,7 +1,8 @@
-import { INavData } from '@coreui/angular';
+import { Rol } from '../../models/enum/rol';
+import { NavItem } from './nav-Item';
 
-export const navItems: INavData[] = [
-  // Item Dashboard
+export const navItems: NavItem[] = [
+    // Item Dashboard
   {
     name: 'Inicio',
     url: '/dashboard',
@@ -104,13 +105,14 @@ export const navItems: INavData[] = [
   // Seccion de Sistema
   {
     title: true,
-    name: 'Sistema',
+    name: 'Sistema',   
   },
   // Items de sistema
   {
     name: 'Usuarios',
     url: '/sistema/usuarios',
     iconComponent: { name: 'cil-user-follow' },
+    roles: [Rol.Administrador],
   },
   {
     name: 'Ajustes',

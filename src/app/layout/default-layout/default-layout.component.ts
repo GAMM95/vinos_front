@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { NgScrollbar } from 'ngx-scrollbar';
 import { LoginService } from '../../auth/services/login/login.service';
@@ -18,13 +18,10 @@ import {
 
 import { DefaultFooterComponent, DefaultHeaderComponent } from './';
 import { navItems } from './_nav';
-
-function isOverflown(element: HTMLElement) {
-  return (
-    element.scrollHeight > element.clientHeight ||
-    element.scrollWidth > element.clientWidth
-  );
-}
+import { Rol } from '../../models/enum/rol';
+import { NavItem } from './nav-Item';
+import { PerfilService } from '../../services/sistema/perfil/perfil.service';
+import { Usuario } from '../../models/usuario';
 
 @Component({
   selector: 'app-dashboard',
@@ -49,33 +46,58 @@ function isOverflown(element: HTMLElement) {
     ConfirmDialogComponent,
   ],
 })
-export class DefaultLayoutComponent {
+export class DefaultLayoutComponent implements OnInit {
+  private perfilService = inject(PerfilService);
   private loginService = inject(LoginService);
 
-  // Estados para el dialog de logout
+  // Sidebar filtrado por rol
+  public navItems: NavItem[] = [];
+
   mostrarConfirmLogout = false;
   loadingLogout = false;
 
+  ngOnInit(): void {
+    // 🔹 Suscribirse al usuario real en memoria
+    this.perfilService.usuario$.subscribe((usuario: Usuario | null) => {
+      const rol = usuario?.rol ?? null;
+
+      // 🔄 Recalcular menú cada vez que cambie el usuario/rol
+      this.navItems = this.filtrarNav(navItems, rol);
+    });
+
+    // 🔹 Si aún no hay usuario en memoria pero hay token, forzar carga
+    if (!this.perfilService.getUsuario() && this.loginService.estaLogeado()) {
+      this.perfilService.obtenerPerfil().subscribe();
+    }
+  }
+
+  // LÓGICA DE MENÚ POR ROL (NO SE TOCA)
+  private filtrarNav(items: NavItem[], rol: Rol | null): NavItem[] {
+    return items
+      .filter((item) => !item.roles || item.roles.includes(rol as Rol))
+      .map((item) => ({
+        ...item,
+        children: item.children
+          ? this.filtrarNav(item.children, rol)
+          : undefined,
+      }));
+  }
+
+  // LOGOUT (SIN CAMBIOS)
   mostrarConfirmacionLogout(): void {
-    console.log('🧨 Solicitud de cierre de sesión');
     this.resetConfirmLogout();
     setTimeout(() => {
       this.mostrarConfirmLogout = true;
     });
   }
 
-  /** Resetear confirmación de cierre de sesión */
   resetConfirmLogout(): void {
-    console.log('🔁 Reset confirm dialog');
     this.mostrarConfirmLogout = false;
     this.loadingLogout = false;
   }
 
-  /** Confirmar cierre de sesión */
   confirmarLogout(): void {
     this.loadingLogout = true;
     this.loginService.logout();
   }
-  
-  public navItems = [...navItems];
 }

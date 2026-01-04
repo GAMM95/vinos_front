@@ -7,8 +7,10 @@ import {
   inject,
   input,
   OnInit,
+  OnDestroy,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { LoggerService } from '../../../core/services/logger.service';
 import {
   BreadcrumbRouterComponent,
@@ -56,14 +58,19 @@ import { Usuario } from '../../../models/usuario';
     DropdownDividerDirective,
   ],
 })
-export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
+export class DefaultHeaderComponent
+  extends HeaderComponent
+  implements OnInit, OnDestroy
+{
   private perfilService = inject(PerfilService);
   private logger = inject(LoggerService);
 
+  private sub?: Subscription;
+
   @Output() logoutRequested = new EventEmitter<void>();
 
-  usuario: Usuario | null = null; // Usuario mostrado en el header
-  cargando = true; // Indica si se está cargando el perfil
+  usuario: Usuario | null = null;
+  cargando = true;
 
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
@@ -84,113 +91,36 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
   sidebarId = input('sidebar1');
 
-  public newMessages = [
-    {
-      id: 0,
-      from: 'Jessica Williams',
-      avatar: '7.jpg',
-      status: 'success',
-      title: 'Urgent: System Maintenance Tonight',
-      time: 'Just now',
-      link: 'apps/email/inbox/message',
-      message:
-        "Attention team, we'll be conducting critical system maintenance tonight from 10 PM to 2 AM...",
-    },
-    {
-      id: 1,
-      from: 'Richard Johnson',
-      avatar: '6.jpg',
-      status: 'warning',
-      title: 'Project Update: Milestone Achieved',
-      time: '5 minutes ago',
-      link: 'apps/email/inbox/message',
-      message:
-        "Kudos on hitting sales targets last quarter! Let's keep the momentum...",
-    },
-  ];
-
-  public newNotifications = [
-    {
-      id: 0,
-      title: 'New user registered',
-      icon: 'cilUserFollow',
-      color: 'success',
-    },
-    { id: 1, title: 'User deleted', icon: 'cilUserUnfollow', color: 'danger' },
-    {
-      id: 2,
-      title: 'Sales report is ready',
-      icon: 'cilChartPie',
-      color: 'info',
-    },
-  ];
-
-  public newStatus = [
-    {
-      id: 0,
-      title: 'CPU Usage',
-      value: 25,
-      color: 'info',
-      details: '348 Processes. 1/4 Cores.',
-    },
-    {
-      id: 1,
-      title: 'Memory Usage',
-      value: 70,
-      color: 'warning',
-      details: '11444GB/16384MB',
-    },
-  ];
-
-  public newTasks = [
-    { id: 0, title: 'Upgrade NPM', value: 0, color: 'info' },
-    { id: 1, title: 'ReactJS Version', value: 25, color: 'danger' },
-    { id: 2, title: 'VueJS Version', value: 50, color: 'warning' },
-    { id: 3, title: 'Add new layouts', value: 75, color: 'info' },
-    { id: 4, title: 'Angular Version', value: 100, color: 'success' },
-  ];
-
-  /** Inicializar componente */
+  // Inicializar componente
   ngOnInit(): void {
-    this.logger.debug(
-      '🔄 Inicializando DefaultHeaderComponent, suscribiendo a usuario$'
-    );
+    this.logger.debug('🔄 Inicializando DefaultHeaderComponent');
 
-    // Suscribirse al BehaviorSubject del servicio para actualizar usuario y foto automáticamente
+    // 1️⃣ Escuchar SIEMPRE el usuario en memoria
     this.perfilService.usuario$.subscribe((u) => {
       this.logger.debug('📝 Usuario recibido en header:', u);
       this.usuario = u;
       this.cargando = false;
     });
 
-    // Si aún no hay usuario cargado en el BehaviorSubject, solicitar perfil al backend
-    if (!this.perfilService['usuarioSubject'].getValue()) {
-      // usar getValue() del BehaviorSubject
-      this.logger.debug(
-        '⚠️ No hay usuario en header, solicitando perfil al backend...'
-      );
-      this.perfilService.obtenerPerfil().subscribe({
-        next: (u) => {
-          this.logger.info(
-            '✅ Perfil inicial cargado en header desde backend:',
-            u
-          );
-          // El BehaviorSubject ya notificará automáticamente a la suscripción
-        },
-        error: (err) => {
-          this.logger.error(
-            '❌ Error al obtener perfil inicial en header:',
-            err
-          );
-          this.cargando = false;
-        },
-      });
-    }
+    // 2️⃣ SIEMPRE intentar cargar perfil al iniciar (refresh-safe)
+    this.logger.debug('🔄 Solicitando perfil al iniciar header');
+
+    this.perfilService.obtenerPerfil().subscribe({
+      next: (u) => {
+        this.logger.info('✅ Perfil cargado en header:', u);
+      },
+      error: (err) => {
+        this.logger.error('❌ Error al cargar perfil en header:', err);
+        this.cargando = false;
+      },
+    });
   }
-  
-  /** Solicitar cierre de sesión */
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+  }
+
   solicitarLogout() {
-    this.logger.info('🔑 Solicitando cierre de sesión...');
     this.logoutRequested.emit();
   }
 }

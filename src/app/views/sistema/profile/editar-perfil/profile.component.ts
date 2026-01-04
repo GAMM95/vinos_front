@@ -77,35 +77,29 @@ export class ProfileComponent implements OnInit {
 
   /** Carga inicial del perfil */
   ngOnInit(): void {
-    this.logger.debug(
-      '🔄 Inicializando ProfileComponent, suscribiendo a usuario$'
-    );
+    this.logger.debug('🔄 Inicializando ProfileComponent');
 
-    // Suscribirse al BehaviorSubject del servicio para actualizar usuario y foto automáticamente
+    // 1️⃣ Escuchar cambios de usuario
     this.perfilService.usuario$.subscribe((u) => {
-      this.logger.debug('📝 Emisión desde usuario$ recibida:', u);
+      this.logger.debug('📝 Usuario recibido en profile:', u);
       this.usuario = u;
-      this.actualizarFotoPerfil(); // refresca la foto del card
+      this.actualizarFotoPerfil();
       this.cargando = false;
     });
 
-    // Si aún no hay usuario cargado en el BehaviorSubject, obtener desde el backend
-    if (!this.perfilService['usuarioSubject'].value) {
-      this.logger.debug(
-        '⚠️ No hay usuario cargado, solicitando perfil al backend...'
-      );
-      this.perfilService.obtenerPerfil().subscribe({
-        next: (u) => {
-          this.logger.info('✅ Perfil inicial cargado desde backend:', u);
-          // El BehaviorSubject ya se actualizará dentro del service
-        },
-        error: (err) => {
-          this.logger.error('❌ Error al obtener perfil inicial:', err);
-          this.cargando = false;
-          alert('Error al cargar perfil.');
-        },
-      });
-    }
+    // 2️⃣ SIEMPRE cargar perfil al iniciar
+    this.logger.debug('🔄 Solicitando perfil al iniciar profile');
+
+    this.perfilService.obtenerPerfil().subscribe({
+      next: (u) => {
+        this.logger.info('✅ Perfil cargado en profile:', u);
+      },
+      error: (err) => {
+        this.logger.error('❌ Error al cargar perfil:', err);
+        this.cargando = false;
+        this.errorMessage = 'Error al cargar perfil.';
+      },
+    });
   }
 
   /** Actualiza la foto que se muestra en el perfil (preview o backend) */

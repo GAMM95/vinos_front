@@ -19,6 +19,18 @@ export class PerfilService {
 
   constructor(private http: HttpClient, private logger: LoggerService) {}
 
+  getUsuario(): Usuario | null {
+    return this.usuarioSubject.value;
+  }
+
+  setUsuario(usuario: Usuario | null): void {
+    this.usuarioSubject.next(usuario);
+  }
+
+  limpiarUsuario(): void {
+    this.usuarioSubject.next(null);
+  }
+  
   /** Obtener perfil del usuario actual */
   obtenerPerfil(): Observable<Usuario | null> {
     const token = localStorage.getItem('token');
