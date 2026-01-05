@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { Usuario } from '../../../models/usuario';
+import { UsuarioView } from '../../../models/views/usuarioView';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +17,7 @@ export class UsuarioService {
 
   /** Listar todos los usuarios */
   listarUsuarios() {
-    return this.http.get<ResponseVO<Usuario[]>>(this.baseUrl).pipe(
+    return this.http.get<ResponseVO<UsuarioView[]>>(this.baseUrl).pipe(
       map((res) => {
         const data = res.data || [];
 
@@ -38,7 +39,7 @@ export class UsuarioService {
   /** Filtrar usuarios */
   filtrarUsuarios(termino: string) {
     return this.http
-      .get<ResponseVO<Usuario[]>>(`${this.baseUrl}/filtrar`, {
+      .get<ResponseVO<UsuarioView[]>>(`${this.baseUrl}/filtrar`, {
         params: { termino },
       })
       .pipe(
@@ -192,5 +193,27 @@ export class UsuarioService {
           return of(false); // falso = no disponible
         })
       );
+  }
+
+  /** Obtener datos del usuario por su ID */
+  obtenerUsuarioPorId(id: number) {
+    return this.http.get<ResponseVO<Usuario>>(`${this.baseUrl}/${id}`).pipe(
+      map((res) => {
+        const u = res.data;
+        if (!u) return null;
+
+        return {
+          ...u,
+          urlFoto:
+            u.rutaFoto && u.rutaFoto.trim() !== ''
+              ? `${environment.apiUrl}${u.rutaFoto}`
+              : 'assets/images/avatarSinFoto.png',
+        } as Usuario;
+      }),
+      catchError((err) => {
+        this.logger.error('❌ [UsuarioService] obtenerUsuarioPorId:', err);
+        return of(null);
+      })
+    );
   }
 }

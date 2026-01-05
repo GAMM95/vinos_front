@@ -2,17 +2,22 @@ import {
   Component,
   Input,
   OnChanges,
-  EventEmitter,
   Output,
+  EventEmitter,
 } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormGroup,
   FormControl,
   Validators,
+  AsyncValidatorFn,
+  AbstractControl,
 } from '@angular/forms';
-import { FormModule, ButtonModule } from '@coreui/angular';
 import { CommonModule } from '@angular/common';
+import { IconDirective } from '@coreui/icons-angular';
+import { FormModule, ButtonModule } from '@coreui/angular';
+import { catchError, debounceTime, first, map, of, switchMap } from 'rxjs';
+
 import { Usuario } from '../../../../models/usuario';
 import { UsuarioService } from '../../../../services/sistema/usuario/usuario.service';
 import { LoggerService } from '../../../../core/services/logger.service';
@@ -20,18 +25,32 @@ import { LoggerService } from '../../../../core/services/logger.service';
 @Component({
   selector: 'app-usuario-form',
   standalone: true,
-  imports: [ReactiveFormsModule, FormModule, ButtonModule, CommonModule],
+  imports: [
+    ReactiveFormsModule,
+    FormModule,
+    ButtonModule,
+    CommonModule,
+    IconDirective,
+  ],
   templateUrl: './usuario-form.component.html',
   styleUrl: './usuario-form.component.scss',
 })
 export class UsuarioFormComponent implements OnChanges {
   @Input() usuario: Usuario | null = null;
+
   @Output() close = new EventEmitter<void>();
   @Output() refresh = new EventEmitter<void>();
 
-  // Formulario reactivo
+  usernameStatus: 'checking' | 'available' | 'taken' | null = null;
+
   form: FormGroup = new FormGroup({
-    username: new FormControl('', Validators.required),
+    rol: new FormControl({ value: '', disabled: true }),
+    estado: new FormControl({ value: '', disabled: true }),
+    username: new FormControl('', {
+      validators: [Validators.required],
+      asyncValidators: [this.usernameValidator()],
+      updateOn: 'change',
+    }),
     nombres: new FormControl('', Validators.required),
     apellidoPaterno: new FormControl('', Validators.required),
     apellidoMaterno: new FormControl('', Validators.required),
@@ -39,33 +58,65 @@ export class UsuarioFormComponent implements OnChanges {
     domicilio: new FormControl(''),
   });
 
-  // Constructor
   constructor(
     private usuarioService: UsuarioService,
     private logger: LoggerService
   ) {}
 
-  /** Detectar cambios en las propiedades de entrada */
+  /* Inicio del componente */
   ngOnChanges(): void {
-    if (!this.usuario) return;
+    if (!this.usuario?.persona) return;
 
-    this.form.reset();
+    this.patchForm(this.usuario);
 
-    this.form.patchValue({
-      username: this.usuario.username,
-      nombres: this.usuario.persona.nombres ?? '',
-      apellidoPaterno: this.usuario.persona.apellidoPaterno ?? '',
-      apellidoMaterno: this.usuario.persona.apellidoMaterno ?? '',
-      celular: this.usuario.persona.celular ?? '',
-      domicilio: this.usuario.persona.domicilio ?? '',
-    });
+    this.logger.debug(
+      '📝 Formulario cargado con datos del usuario',
+      this.form.value
+    );
   }
 
-  /** Actualizar usuario */
+  /* Validación del username */
+  private usernameValidator(): AsyncValidatorFn {
+    return (control: AbstractControl) => {
+      if (!control.value) {
+        this.usernameStatus = null;
+        return of(null);
+      }
+
+      if (this.usuario && control.value === this.usuario.username) {
+        this.usernameStatus = 'available';
+        return of(null);
+      }
+
+      this.usernameStatus = 'checking';
+
+      return of(control.value).pipe(
+        debounceTime(500),
+        switchMap((username) =>
+          this.usuarioService
+            .verificarUsername(username, this.usuario?.idUsuario)
+            .pipe(
+              map((disponible) => {
+                this.usernameStatus = disponible ? 'available' : 'taken';
+                return disponible ? null : { usernameTaken: true };
+              }),
+              catchError(() => {
+                this.usernameStatus = 'taken';
+                return of({ usernameTaken: true });
+              }),
+              first()
+            )
+        )
+      );
+    };
+  }
+
+  /* Actualizar usuario */
   actualizarUsuario(): void {
-    this.logger.debug('🔄 Actualizando usuario...');
-    this.logger.debug('Datos de usuario:', this.usuario);
-    if (this.form.invalid || !this.usuario || !this.usuario.persona) return;
+    if (this.form.invalid || !this.usuario?.persona) {
+      this.logger.warn('⚠️ Formulario inválido');
+      return;
+    }
 
     const usuarioActualizado: Usuario = {
       idUsuario: this.usuario.idUsuario,
@@ -83,6 +134,11 @@ export class UsuarioFormComponent implements OnChanges {
       },
     };
 
+    this.logger.debug(
+      '🔄 Enviando actualización de usuario',
+      usuarioActualizado
+    );
+
     this.usuarioService
       .actualizarUsuario(usuarioActualizado.idUsuario, usuarioActualizado)
       .subscribe({
@@ -91,21 +147,68 @@ export class UsuarioFormComponent implements OnChanges {
             alert(res.message);
             return;
           }
+
           alert(res.message);
           this.refresh.emit();
           this.close.emit();
         },
-        error: () => {
+        error: (err) => {
           alert('Error al actualizar usuario');
-          this.logger.error('❌ Error al actualizar usuario');
+          this.logger.error('❌ Error al actualizar usuario', err);
+
+          if (this.usuario) {
+            this.resetUsernameControl(this.usuario.username);
+            this.patchForm(this.usuario);
+          }
+
+          this.close.emit();
         },
       });
   }
 
-  /** Cancelar formulario */
-  cancelarFormulario() {
-    this.logger.debug('🚫 Cancelando formulario de edicion de usuario...');
-    this.form.reset();
+  /** Cancelar formulario de edición de usuario */
+  cancelarFormulario(): void {
+    this.logger.debug('🚫 Cancelando formulario de edición de usuario...');
+
+    if (this.usuario?.persona) {
+      this.resetUsernameControl(this.usuario.username);
+      this.patchForm(this.usuario);
+    } else {
+      this.form.reset();
+      this.usernameStatus = null;
+    }
+
     this.close.emit();
+  }
+
+  /** Resetear el control de username */
+  private patchForm(usuario: Usuario): void {
+    this.form.patchValue({
+      rol: usuario.rol,
+      estado: usuario.estado,
+      username: usuario.username,
+      nombres: usuario.persona.nombres,
+      apellidoPaterno: usuario.persona.apellidoPaterno,
+      apellidoMaterno: usuario.persona.apellidoMaterno,
+      celular: usuario.persona.celular,
+      domicilio: usuario.persona.domicilio,
+    });
+  }
+
+  /** Restablecer el control de username */
+  private resetUsernameControl(username: string): void {
+    const control = this.form.get('username');
+    if (!control) return;
+
+    this.usernameStatus = null;
+
+    control.reset(username, {
+      emitEvent: false,
+      onlySelf: true,
+    });
+
+    control.markAsPristine();
+    control.markAsUntouched();
+    control.updateValueAndValidity({ onlySelf: true });
   }
 }

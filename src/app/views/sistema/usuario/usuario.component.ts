@@ -72,6 +72,7 @@ import { LoggerService } from '../../../core/services/logger.service';
 export class UsuarioComponent implements OnInit, AfterViewInit {
   usuarios: Usuario[] = []; // Lista de usuarios
   usuariosView: UsuarioView[] = []; // Lista de usuarios con vista
+
   loading = true; // Control del loading
   errorMessage: string | null = null; // Mensaje de error
   searchControl: FormControl = new FormControl(''); // Control de búsqueda
@@ -114,12 +115,12 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
     this.logger.debug('🔄 Cargando usuarios...');
     this.usuarioService.listarUsuarios().subscribe({
       next: (data) => {
-        this.usuarios = data;
+        this.usuariosView = data;
         this.loading = false;
         this.logger.info(`✅ Se cargaron ${data.length} usuarios`);
       },
       error: (err) => {
-        this.usuarios = [];
+        this.usuariosView = [];
         this.loading = false;
         this.errorMessage =
           'No fue posible cargar la información de las usuarios vendedores registrados en este momento. ' +
@@ -175,7 +176,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
     this.logger.debug(`🔎 Filtrando usuarios por: ${termino}`);
     this.usuarioService.filtrarUsuarios(termino).subscribe({
       next: (data) => {
-        this.usuarios = data;
+        this.usuariosView = data;
         this.loading = false;
         this.logger.info(
           `✅ Se encontraron ${data.length} usuarios con "${termino}"`
@@ -190,11 +191,26 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   }
 
   /** Abrir formulario de edición de usuario */
-  mostrarFormularioEdicionUsuario(usuario: Usuario) {
+  mostrarFormularioEdicionUsuario(usuario: UsuarioView) {
     this.logger.debug('Abriendo formulario de edición de usuario...');
-    this.logger.debug('Datos de usuario:', usuario);
-    this.usuarioAEditar = { ...usuario };
-    this.modalEditarVisible = true;
+    this.logger.debug('Datos de usuario (lista):', usuario);
+
+    this.usuarioService
+      .obtenerUsuarioPorId(usuario.idUsuario!)
+      .subscribe((usuarioCompleto) => {
+        if (!usuarioCompleto) {
+          alert('No se pudo cargar la información del usuario');
+          return;
+        }
+
+        this.logger.debug(
+          'Usuario completo cargado para edición:',
+          usuarioCompleto
+        );
+
+        this.usuarioAEditar = usuarioCompleto;
+        this.modalEditarVisible = true;
+      });
   }
 
   /** Cerrar formulario de edición de usuario */
@@ -205,13 +221,23 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   }
 
   /** Abrir formulario de restablecimiento de contraseña */
-  mostrarFormularioRestablecerContrasena(usuario: Usuario) {
+  mostrarFormularioRestablecerContrasena(usuario: UsuarioView) {
     this.logger.debug(
       'Abriendo formulario de restablecimiento de contraseña...'
     );
-    this.logger.debug('Datos de usuario:', usuario);
-    this.usuarioAEditar = { ...usuario };
-    this.modalRestablecerContrasenaVisible = true;
+    this.logger.debug('Datos de usuario (vista):', usuario);
+
+    this.usuarioService
+      .obtenerUsuarioPorId(usuario.idUsuario)
+      .subscribe((usuarioCompleto) => {
+        if (!usuarioCompleto) {
+          alert('No se pudo cargar la información del usuario');
+          return;
+        }
+
+        this.usuarioAEditar = usuarioCompleto;
+        this.modalRestablecerContrasenaVisible = true;
+      });
   }
 
   /** Cerrar formulario de restablecimiento de contraseña */

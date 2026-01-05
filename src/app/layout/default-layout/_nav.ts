@@ -2,7 +2,7 @@ import { Rol } from '../../models/enum/rol';
 import { NavItem } from './nav-Item';
 
 export const navItems: NavItem[] = [
-    // Item Dashboard
+  // Item Dashboard
   {
     name: 'Inicio',
     url: '/dashboard',
@@ -73,39 +73,45 @@ export const navItems: NavItem[] = [
   {
     title: true,
     name: 'Mantenedores',
+    roles: [Rol.Administrador],
   },
   // Items de mantenedores
   {
     name: 'Categorías',
     url: '/mantenedores/categorias',
+    roles: [Rol.Administrador],
     iconComponent: { name: 'cil-badge' },
   },
   {
     name: 'Proveedores',
     url: '/mantenedores/proveedores',
+    roles: [Rol.Administrador],
     iconComponent: { name: 'cil-people' },
   },
   {
     name: 'Presentacion de vinos',
     url: '/mantenedores/presentacion-de-vinos',
+    roles: [Rol.Administrador],
     iconComponent: { name: 'cil-gradient' },
   },
   {
     name: 'Vinos',
     url: '/mantenedores/vinos',
+    roles: [Rol.Administrador],
     icon: 'nav-icon-wine',
     // iconComponent: { name: 'cil-basket' },
   },
   {
     name: 'Sucursales',
     url: '/mantenedores/sucursales',
+    roles: [Rol.Administrador],
     iconComponent: { name: 'cil-basket' },
   },
 
   // Seccion de Sistema
   {
     title: true,
-    name: 'Sistema',   
+    name: 'Sistema',
   },
   // Items de sistema
   {

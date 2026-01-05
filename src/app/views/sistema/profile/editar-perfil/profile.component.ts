@@ -19,6 +19,7 @@ import {
   CarouselItemComponent,
   CarouselControlComponent,
   TooltipDirective,
+  FormModule,
 } from '@coreui/angular';
 import { Usuario } from '../../../../models/usuario';
 import { PerfilService } from '../../../../services/sistema/perfil/perfil.service';
@@ -55,6 +56,7 @@ import { ProfileFormComponent } from './profile-form/profile-form.component';
     CarouselControlComponent,
 
     ProfileFormComponent,
+    FormModule,
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],

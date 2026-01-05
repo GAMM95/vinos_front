@@ -50,7 +50,7 @@ export class ProfileFormComponent implements OnChanges {
     username: new FormControl('', {
       validators: [Validators.required],
       asyncValidators: [this.usernameValidator()],
-      updateOn: 'change', // o 'change' si quieres validación en cada tecla
+      updateOn: 'change', // validación en cada tecla
     }),
     nombres: new FormControl('', Validators.required),
     apellidoPaterno: new FormControl('', Validators.required),
