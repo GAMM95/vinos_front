@@ -13,6 +13,7 @@ import { UsuarioService } from '../../../../services/sistema/usuario/usuario.ser
 import { LoggerService } from '../../../../core/services/logger.service';
 import { passwordFuerte } from '../../../../shared/utils/validators/password-fuerte.validator';
 import { PasswordStrengthComponent } from '../../../../shared/components/password-strength/password-strength.component';
+import { EyeToggleComponent } from '../../../../shared/components/eye-toggle/eye-toggle.component';
 
 @Component({
   selector: 'app-cambiar-contrasena',
@@ -22,13 +23,14 @@ import { PasswordStrengthComponent } from '../../../../shared/components/passwor
     ReactiveFormsModule,
     DataStatePanelComponent,
     PasswordStrengthComponent,
+    EyeToggleComponent,
   ],
   templateUrl: './cambiar-contrasena.component.html',
-  styleUrl: './cambiar-contrasena.component.scss',
+  styleUrls: ['./cambiar-contrasena.component.scss'],
 })
 export class CambiarContrasenaComponent {
-  loading = false; //  Controla el estado de carga del formulario
-  errorMessage: string | null = null; //  Mensaje de error a mostrar en el panel
+  loading = false; // Controla el estado de carga del formulario
+  errorMessage: string | null = null; // Mensaje de error a mostrar en el panel
 
   /** Formulario reactivo para cambio de contraseña */
   form = new FormGroup(
@@ -45,20 +47,20 @@ export class CambiarContrasenaComponent {
     private logger: LoggerService
   ) {}
 
-  // Vefiricar que las contraseñas coincidan
+  /** Valida que las contraseñas coincidan */
   private passwordsMatch(control: AbstractControl): ValidationErrors | null {
     const p1 = control.get('password')?.value;
     const p2 = control.get('passwordConfirm')?.value;
     return p1 === p2 ? null : { passwordsMismatch: true };
   }
 
-  // Indica si el usuario ya interactuó con el campo password
+  /** Indica si el usuario ya interactuó con el campo password */
   get passwordTouched(): boolean {
     const control = this.form.get('password');
     return !!control && (control.dirty || control.touched);
   }
 
-  // Valor actual de la contraseña
+  /** Valor actual de la contraseña */
   get passwordValue(): string {
     return this.form.get('password')?.value || '';
   }
@@ -81,8 +83,8 @@ export class CambiarContrasenaComponent {
 
     this.usuarioService.cambiarPassword(passwordActual!, password!).subscribe({
       next: (res) => {
-        this.logger.debug('📥 Respuesta del backend:', res);
         this.loading = false;
+        this.logger.debug('📥 Respuesta del backend:', res);
 
         if (!res.success) {
           this.logger.warn('❌ Cambio rechazado:', res.message);

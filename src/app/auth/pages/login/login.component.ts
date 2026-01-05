@@ -20,11 +20,11 @@ import {
   CarouselIndicatorsComponent,
   CarouselInnerComponent,
   CarouselItemComponent,
-  CarouselControlComponent,
 } from '@coreui/angular';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { LoginService } from '../../../auth/services/login/login.service';
 import { LoggerService } from '../../../core/services/logger.service';
+import { EyeToggleComponent } from '../../../shared/components/eye-toggle/eye-toggle.component';
 
 @Component({
   selector: 'app-login',
@@ -52,7 +52,8 @@ import { LoggerService } from '../../../core/services/logger.service';
     CarouselIndicatorsComponent,
     CarouselInnerComponent,
     CarouselItemComponent,
-    CarouselControlComponent,
+
+    EyeToggleComponent,
   ],
 })
 export class LoginComponent implements OnInit {
@@ -62,7 +63,6 @@ export class LoginComponent implements OnInit {
   form;
   loading = false;
   error = false;
-  hidePassword = true;
 
   constructor(
     private fb: FormBuilder,
@@ -77,6 +77,7 @@ export class LoginComponent implements OnInit {
     });
   }
 
+  /** Inicializa el componente */
   ngOnInit() {
     this.route.queryParams.subscribe((params) => {
       if (params['expired'] === '1') {
@@ -88,12 +89,14 @@ export class LoginComponent implements OnInit {
     });
   }
 
+  /** Logo del componente */
   readonly logo = computed(() =>
     this.colorMode() === 'dark'
       ? 'assets/images/logo_viñaCascasDark.png'
       : 'assets/images/logo_viñaCascas.png'
   );
 
+  /** Envía la solicitud de login */
   login() {
     this.error = false;
 

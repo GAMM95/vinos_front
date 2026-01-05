@@ -1,5 +1,5 @@
-<div class="min-vh-100 position-relative d-flex flex-row align-items-center justify-content-center" style="background: url('./assets/images/fondo-vinedo.jpg') center/cover no-repeat;
-         background-attachment: fixed;">
+<div class="min-vh-100 position-relative d-flex flex-row align-items-center justify-content-center"
+  style="background: url('./assets/images/fondo-vinedo.jpg') center/cover no-repeat; background-attachment: fixed;">
 
   <!-- Capa translúcida -->
   <div class="position-absolute top-0 start-0 w-100 h-100 bg-light bg-opacity-75"></div>
@@ -30,63 +30,101 @@
                   <input cFormControl formControlName="nombres" placeholder="Nombres" />
                 </c-input-group>
 
-                <!-- Apellido Paterno -->
-                <c-input-group class="mb-3">
-                  <span cInputGroupText>
-                    <svg cIcon name="cilAddressBook"></svg>
-                  </span>
-                  <input cFormControl formControlName="apellidoPaterno" placeholder="Apellido Paterno" />
-                </c-input-group>
+                <!-- Apellidos -->
+                <c-row class="g-3 mb-3">
+                  <c-col xs="12" md="6">
+                    <c-input-group class="mb-0">
+                      <span cInputGroupText>
+                        <svg cIcon name="cilAddressBook"></svg>
+                      </span>
+                      <input cFormControl formControlName="apellidoPaterno" placeholder="Apellido Paterno" />
+                    </c-input-group>
+                  </c-col>
 
-                <!-- Apellido Materno -->
-                <c-input-group class="mb-3">
-                  <span cInputGroupText>
-                    <svg cIcon name="cilAddressBook"></svg>
-                  </span>
-                  <input cFormControl formControlName="apellidoMaterno" placeholder="Apellido Materno" />
-                </c-input-group>
+                  <c-col xs="12" md="6">
+                    <c-input-group class="mb-0">
+                      <span cInputGroupText>
+                        <svg cIcon name="cilAddressBook"></svg>
+                      </span>
+                      <input cFormControl formControlName="apellidoMaterno" placeholder="Apellido Materno" />
+                    </c-input-group>
+                  </c-col>
+                </c-row>
+
+                <!-- Usuario y contraseña -->
 
                 <!-- Usuario -->
-                <c-input-group class="mb-3">
-                  <span cInputGroupText>
-                    <svg cIcon name="cilUser"></svg>
-                  </span>
-                  <input cFormControl formControlName="username" placeholder="Usuario" />
-                </c-input-group>
+                <div class="position-relative">
+                  <c-input-group class="mb-3">
+                    <span cInputGroupText>
+                      <svg cIcon name="cilUser"></svg>
+                    </span>
+                    <input cFormControl formControlName="username" placeholder="Usuario" />
+
+                    <span cInputGroupText style="width: 45px;">
+                      <!-- Icono para campo vacío -->
+                      <span *ngIf="!form.get('username')?.value && usernameStatus !== 'checking'"
+                        class="position-absolute top-50 end-0 translate-middle-y me-3 text-secondary">
+                        <svg cIcon name="cilQuestion" class="text-secondary"></svg>
+                      </span>
+
+                      <!-- Estados -->
+                      <span *ngIf="usernameStatus === 'available'"
+                        class="position-absolute top-50 end-0 translate-middle-y me-3 text-success">
+                        <svg cIcon name="cilThumbUp" class="text-success"></svg>
+                      </span>
+
+                      <span *ngIf="usernameStatus === 'taken'"
+                        class="position-absolute top-50 end-0 translate-middle-y me-3 text-danger">
+                        <svg cIcon name="cilThumbDown" class="text-danger"></svg>
+                      </span>
+
+                      <span *ngIf="usernameStatus === 'checking'"
+                        class="position-absolute top-50 end-0 translate-middle-y me-3 text-primary">
+                        <span class="spinner-border spinner-border-sm"></span>
+                      </span>
+                    </span>
+                  </c-input-group>
+                </div>
 
                 <!-- Contraseña -->
                 <c-input-group class="mb-4">
                   <span cInputGroupText>
                     <svg cIcon name="cilLockLocked"></svg>
                   </span>
-                  <input cFormControl type="password" formControlName="password" placeholder="Contraseña" />
+                  <input #passwordInput cFormControl type="password" formControlName="password"
+                    placeholder="Contraseña" />
+                  <span cInputGroupText style="width: 35px;">
+                    <app-eye-toggle [inputRef]="passwordInput"></app-eye-toggle>
+                  </span>
                 </c-input-group>
 
                 <!-- Botón -->
-                <div class="d-grid text-center">
-                  <button cButton color="primary" type="submit" [disabled]="loading">
+                <div class="d-flex justify-content-center mt-3">
+                  <button cButton color="primary" type="submit" [disabled]="loading || usernameStatus === 'taken'">
                     {{ loading ? 'Registrando...' : 'Crear Cuenta' }}
                   </button>
-                  <a routerLink="/login" class="text-decoration-none text-body-secondary mt-3 d-inline-block">
+                </div>
+
+                <!-- Regresar al login -->
+                <div class="text-center mt-3">
+                  <a routerLink="/login" class="text-decoration-none text-body-secondary">
                     ¿Ya tienes una cuenta?
                   </a>
                 </div>
 
+
                 <!-- Mensajes -->
-                @if (success) {
-                <div class="alert alert-success text-center mt-3">
+                <div *ngIf="success" class="alert alert-success text-center mt-3">
                   Registro exitoso 🎉 <br>
                   Solicite al administrador activar tu cuenta.
                 </div>
-                }
-                @if (error) {
-                <div class="alert alert-success text-center mt-3">
+
+                <div *ngIf="error" class="alert alert-danger text-center mt-3">
                   Error al registrar. Inténtalo de nuevo.
                 </div>
-                }
 
               </form>
-              <!-- Fin del formulario -->
             </c-card-body>
           </c-card>
         </c-col>

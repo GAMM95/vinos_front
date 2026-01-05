@@ -1,0 +1,7 @@
+.eye-btn .eye-icon {
+  filter: invert(0); // modo claro
+}
+
+.eye-btn.dark-mode .eye-icon {
+  filter: invert(1); // modo oscuro
+}

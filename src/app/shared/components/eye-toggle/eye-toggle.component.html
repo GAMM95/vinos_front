@@ -1,0 +1,5 @@
+<button type="button" class="eye-btn position-absolute top-50 end-0 translate-middle-y me-2 border-0 bg-transparent p-0"
+  [ngClass]="{ 'dark-mode': colorModeService.colorMode() === 'dark' }" (click)="toggleVisibility()" tabindex="-1">
+  <img [src]="!visible ? 'assets/icons/eye-closed.svg' : 'assets/icons/eye-open.svg'" alt="Mostrar/Ocultar" width="20"
+    height="20" class="eye-icon" />
+</button>
