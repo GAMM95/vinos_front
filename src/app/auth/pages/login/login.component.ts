@@ -15,6 +15,13 @@ import {
   InputGroupTextDirective,
   RowComponent,
   ColorModeService,
+  // Modal
+  ModalBodyComponent,
+  ModalComponent,
+  ModalFooterComponent,
+  ModalHeaderComponent,
+  ModalTitleDirective,
+  ModalModule,
   // Carousel
   CarouselComponent,
   CarouselIndicatorsComponent,
@@ -25,7 +32,7 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { LoginService } from '../../../auth/services/login/login.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { EyeToggleComponent } from '../../../shared/components/eye-toggle/eye-toggle.component';
-
+import { RecuperarPasswordComponent } from './recuperar-password/recuperar-password.component';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -47,6 +54,13 @@ import { EyeToggleComponent } from '../../../shared/components/eye-toggle/eye-to
     NgStyle,
     RouterModule,
     ReactiveFormsModule,
+    // Modal
+    ModalBodyComponent,
+    ModalComponent,
+    ModalFooterComponent,
+    ModalHeaderComponent,
+    ModalTitleDirective,
+    ModalModule,
     // Carousel
     CarouselComponent,
     CarouselIndicatorsComponent,
@@ -54,11 +68,15 @@ import { EyeToggleComponent } from '../../../shared/components/eye-toggle/eye-to
     CarouselItemComponent,
 
     EyeToggleComponent,
+    RecuperarPasswordComponent,
   ],
 })
 export class LoginComponent implements OnInit {
   readonly colorModeService = inject(ColorModeService);
   readonly colorMode = this.colorModeService.colorMode;
+
+  // Formulario reactivo
+  modalRecuperarContrasenaVisible = false;
 
   form;
   loading = false;
@@ -162,5 +180,17 @@ export class LoginComponent implements OnInit {
         this.logger.error('❌ Error en el servicio de login', err);
       },
     });
+  }
+
+  /** Abrir modal de recuperación de contraseña */
+  mostrarRecuperarContrasena() {
+    this.logger.debug('Abriendo modal de recuperación de contraseña...');
+    this.modalRecuperarContrasenaVisible = true;
+  }
+
+  /** Cerrar modal de recuperación de contraseña */
+  cerrarFormularioRecuperarContrasena() {
+    this.logger.debug('Cerrando modal de recuperación de contraseña...');
+    this.modalRecuperarContrasenaVisible = false;
   }
 }

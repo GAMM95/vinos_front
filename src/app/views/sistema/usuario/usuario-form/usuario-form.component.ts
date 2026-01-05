@@ -55,6 +55,7 @@ export class UsuarioFormComponent implements OnChanges {
     apellidoPaterno: new FormControl('', Validators.required),
     apellidoMaterno: new FormControl('', Validators.required),
     celular: new FormControl(''),
+    email: new FormControl('', Validators.required),
     domicilio: new FormControl(''),
   });
 
@@ -130,6 +131,7 @@ export class UsuarioFormComponent implements OnChanges {
         apellidoPaterno: this.form.value.apellidoPaterno!,
         apellidoMaterno: this.form.value.apellidoMaterno!,
         celular: this.form.value.celular,
+        email: this.form.value.email,
         domicilio: this.form.value.domicilio,
       },
     };
@@ -191,6 +193,7 @@ export class UsuarioFormComponent implements OnChanges {
       apellidoPaterno: usuario.persona.apellidoPaterno,
       apellidoMaterno: usuario.persona.apellidoMaterno,
       celular: usuario.persona.celular,
+      email: usuario.persona.email,
       domicilio: usuario.persona.domicilio,
     });
   }

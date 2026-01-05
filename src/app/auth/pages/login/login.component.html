@@ -1,3 +1,29 @@
+<!-- Modal de recuperación de contraseña -->
+<c-modal [(visible)]="modalRecuperarContrasenaVisible" alignment="center" id="modalRecuperarContrasena">
+
+  <c-modal-header>
+    <h5 cModalTitle>Recuperar contraseña</h5>
+  </c-modal-header>
+
+  <c-modal-body>
+    <!-- Cascarón del formulario -->
+    <app-recuperar-password #formRecuperarPasswordComponent
+      (close)="cerrarFormularioRecuperarContrasena()"></app-recuperar-password>
+  </c-modal-body>
+
+  <c-modal-footer>
+    <button (click)="formRecuperarPasswordComponent.cancelarFormulario()" cButton color="secondary">
+      Cancelar
+    </button>
+    <button cButton color="primary" (click)="formRecuperarPasswordComponent.recuperarContrasena()">
+      <span *ngIf="formRecuperarPasswordComponent.loading" class="spinner-border spinner-border-sm me-2"></span>
+      Enviar email
+    </button>
+  </c-modal-footer>
+</c-modal>
+<!-- Fin de modal de recuperación de contraseña -->
+
+<!-- Fondo de pantalla -->
 <div class="min-vh-100 position-relative d-flex align-items-center justify-content-center"
   style=" background: url('./assets/images/fondo-vinedo.jpg') center/cover no-repeat; background-attachment: fixed; ">
 
@@ -53,11 +79,11 @@
 
                     <!-- ¿Olvidaste tu contraseña? -->
                     <div class="text-center mt-2">
-                      <button cButton color="link" class="px-0 text-body-secondary text-decoration-none">
+                      <button cButton color="link" class="px-0 text-body-secondary text-decoration-none"
+                        (click)="mostrarRecuperarContrasena()">
                         ¿Olvidaste tu contraseña?
                       </button>
                     </div>
-
 
                   </form>
                 </c-card-body>
@@ -134,11 +160,12 @@
 
                         <!-- ¿Olvidaste tu contraseña? -->
                         <div class="text-center mt-2">
-                          <button cButton color="link" class="px-0 text-body-secondary text-decoration-none">
+                          <button cButton color="link" class="px-0 text-body-secondary text-decoration-none"
+                            (click)="mostrarRecuperarContrasena()">
                             ¿Olvidaste tu contraseña?
                           </button>
                         </div>
-                        
+
                       </form>
                     </c-card-body> </c-card>
                 </c-carousel-item>

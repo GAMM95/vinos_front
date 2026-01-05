@@ -56,6 +56,7 @@ export class ProfileFormComponent implements OnChanges {
     apellidoPaterno: new FormControl('', Validators.required),
     apellidoMaterno: new FormControl('', Validators.required),
     celular: new FormControl(''),
+    email: new FormControl('', Validators.required),
     domicilio: new FormControl(''),
   });
 
@@ -79,6 +80,7 @@ export class ProfileFormComponent implements OnChanges {
         apellidoPaterno: this.perfil.persona.apellidoPaterno,
         apellidoMaterno: this.perfil.persona.apellidoMaterno,
         celular: this.perfil.persona.celular,
+        email: this.perfil.persona.email,
         domicilio: this.perfil.persona.domicilio,
       });
 
@@ -214,6 +216,7 @@ export class ProfileFormComponent implements OnChanges {
       apellidoPaterno: perfil.persona.apellidoPaterno,
       apellidoMaterno: perfil.persona.apellidoMaterno,
       celular: perfil.persona.celular,
+      email: perfil.persona.email,
       domicilio: perfil.persona.domicilio,
     });
   }

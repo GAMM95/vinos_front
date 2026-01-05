@@ -70,6 +70,7 @@ export class RegisterComponent {
       nombres: ['', Validators.required],
       apellidoPaterno: ['', Validators.required],
       apellidoMaterno: ['', Validators.required],
+      email: ['', Validators.required],
       username: [
         '',
         {
@@ -123,12 +124,14 @@ export class RegisterComponent {
     const apellidoPaterno = this.form.get('apellidoPaterno')?.value?.trim();
     const apellidoMaterno = this.form.get('apellidoMaterno')?.value?.trim();
     const username = this.form.get('username')?.value?.trim();
+    const email = this.form.get('email')?.value?.trim();
     const password = this.form.get('password')?.value?.trim();
 
     if (
       !nombres &&
       !apellidoPaterno &&
       !apellidoMaterno &&
+      !email &&
       !username &&
       !password
     ) {
@@ -145,6 +148,10 @@ export class RegisterComponent {
     }
     if (!apellidoMaterno) {
       window.alert('El campo "Apellido Materno" es obligatorio.');
+      return;
+    }
+    if (!email) {
+      window.alert('El campo "Email" es obligatorio.');
       return;
     }
     if (!username) {
@@ -167,6 +174,7 @@ export class RegisterComponent {
       nombres,
       apellidoPaterno,
       apellidoMaterno,
+      email,
       username,
       password,
     };
@@ -193,7 +201,7 @@ export class RegisterComponent {
           setTimeout(() => {
             this.logger.info('➡️ Redirigiendo al login...');
             this.router.navigate(['/']);
-          }, 1500);
+          }, 2500);
         } else {
           this.logger.warn(`⚠️ ${res.message}`);
           this.error = true;

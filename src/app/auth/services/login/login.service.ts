@@ -148,4 +148,65 @@ export class LoginService {
   esAdministrador(): boolean {
     return this.obtenerRol() === Rol.Administrador;
   }
+
+  // login.service.ts
+  // -----------------
+
+  // Solicitar recuperación de contraseña (envía email)
+  solicitarRecuperacion(email: string) {
+    this.logger.debug(
+      '📩 [LoginService] Solicitando recuperación de contraseña...',
+      { email }
+    );
+    return this.http
+      .post<ResponseVO>(`${this.baseUrl}/password/recuperar`, { email })
+      .pipe(
+        tap((res) =>
+          this.logger.info('📨 Mensaje backend recuperación:', res.message)
+        ),
+        map((res) => ({
+          success: res.success,
+          message: res.message,
+        })),
+        catchError((err) => {
+          this.logger.error('❌ Error en solicitarRecuperacion', err);
+          return of({
+            success: false,
+            message: err.error?.message || 'Error de conexión con el servidor',
+          });
+        })
+      );
+  }
+
+  // Restablecer contraseña usando token
+  restaurarPassword(token: string, nuevaPassword: string) {
+    this.logger.debug(
+      '🔑 [LoginService] Restableciendo contraseña con token...',
+      { token }
+    );
+    return this.http
+      .post<ResponseVO>(`${this.baseUrl}/password/reset/token`, {
+        token,
+        nuevaPassword,
+      })
+      .pipe(
+        tap((res) =>
+          this.logger.info(
+            '📨 Mensaje backend restaurar password:',
+            res.message
+          )
+        ),
+        map((res) => ({
+          success: res.success,
+          message: res.message,
+        })),
+        catchError((err) => {
+          this.logger.error('❌ Error en restaurarPassword', err);
+          return of({
+            success: false,
+            message: err.error?.message || 'Error de conexión con el servidor',
+          });
+        })
+      );
+  }
 }

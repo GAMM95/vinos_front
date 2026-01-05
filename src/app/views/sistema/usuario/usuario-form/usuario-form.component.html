@@ -10,9 +10,9 @@
           class="rounded-circle shadow-sm border" width="150" height="150" style="object-fit: cover" />
       </div>
 
-      <small class="text-muted d-none d-md-block mb-4">
+      <!-- <small class="text-muted d-none d-md-block mb-4">
         Foto de perfil (no editable)
-      </small>
+      </small> -->
 
       <!-- Rol -->
       <span class="badge bg-primary-subtle text-primary px-4 py-2 rounded-pill mb-3">
@@ -25,50 +25,42 @@
         {{ usuario?.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}
       </span>
 
+      <!-- Username -->
+      <div class="col-12 mt-3">
+        <div class="form-floating position-relative">
+          <input type="text" class="form-control" id="floatingUsername" formControlName="username"
+            placeholder="Usuario" />
+          <label for="floatingUsername">Usuario *</label>
+
+          <!-- Estados -->
+          <span *ngIf="usernameStatus === 'available'"
+            class="position-absolute top-50 end-0 translate-middle-y me-3 text-success">
+            <svg cIcon name="cilThumbUp" class="text-success"></svg>
+          </span>
+
+          <span *ngIf="usernameStatus === 'taken'"
+            class="position-absolute top-50 end-0 translate-middle-y me-3 text-danger">
+            <svg cIcon name="cilThumbDown" class="text-danger"></svg>
+          </span>
+
+          <span *ngIf="usernameStatus === 'checking'"
+            class="position-absolute top-50 end-0 translate-middle-y me-3 text-primary">
+            <span class="spinner-border spinner-border-sm"></span>
+          </span>
+        </div>
+        <small *ngIf="usernameStatus === 'taken'" class="text-danger">
+          El usuario ya está en uso
+        </small>
+      </div>
+
     </div>
 
     <!-- COLUMNA DERECHA: DATOS PERSONALES -->
     <div class="col-12 col-md-8">
 
       <h6 class="text-muted mb-3">Datos personales</h6>
-
+      <hr>
       <div class="row g-3">
-        <!-- Username -->
-        <div class="col-12 col-md-6">
-          <div class="form-floating position-relative">
-            <input type="text" class="form-control" id="floatingUsername" formControlName="username"
-              placeholder="Usuario" />
-            <label for="floatingUsername">Usuario *</label>
-
-            <!-- Estados -->
-            <span *ngIf="usernameStatus === 'available'"
-              class="position-absolute top-50 end-0 translate-middle-y me-3 text-success">
-              <svg cIcon name="cilThumbUp" class="text-success"></svg>
-            </span>
-
-            <span *ngIf="usernameStatus === 'taken'"
-              class="position-absolute top-50 end-0 translate-middle-y me-3 text-danger">
-              <svg cIcon name="cilThumbDown" class="text-danger"></svg>
-            </span>
-
-            <span *ngIf="usernameStatus === 'checking'"
-              class="position-absolute top-50 end-0 translate-middle-y me-3 text-primary">
-              <span class="spinner-border spinner-border-sm"></span>
-            </span>
-          </div>
-          <small *ngIf="usernameStatus === 'taken'" class="text-danger">
-            El usuario ya está en uso
-          </small>
-        </div>
-
-        <!-- Celular -->
-        <div class="col-12 col-md-6">
-          <div class="form-floating">
-            <input type="text" class="form-control" formControlName="celular" placeholder="Celular" />
-            <label>Celular</label>
-          </div>
-        </div>
-
         <!-- Nombres -->
         <div class="col-12">
           <div class="form-floating">
@@ -93,6 +85,22 @@
             <input type="text" class="form-control" id="floatingApellidoMaterno" formControlName="apellidoMaterno"
               placeholder="Apellido materno" />
             <label for="floatingApellidoMaterno">Apellido materno *</label>
+          </div>
+        </div>
+
+        <!-- Celular -->
+        <div class="col-12 col-md-4">
+          <div class="form-floating">
+            <input type="text" class="form-control" formControlName="celular" placeholder="Celular" />
+            <label>Celular</label>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="col-12 col-md-8">
+          <div class="form-floating">
+            <input type="text" class="form-control" id="floatingEmail" formControlName="email" placeholder="Email" />
+            <label for="floatingEmail">Email *</label>
           </div>
         </div>
 

@@ -8,6 +8,7 @@ export interface UsuarioView {
   apellidoMaterno: string;
   nombreCompleto: string;
   celular?: string | null;
+  email: string;
   domicilio?: string | null;
   rutaFoto?: string | null;
   rol: string;

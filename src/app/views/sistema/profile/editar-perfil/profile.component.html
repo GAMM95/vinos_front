@@ -111,7 +111,7 @@
         <c-row class="g-3 mb-3">
           <!-- Usuario -->
           <c-col cols="12" md="4">
-            <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
               <small class="fw-bold">Usuario</small>
               <p class="mb-0">{{ usuario.username }}</p>
             </div>
@@ -119,7 +119,7 @@
 
           <!-- Rol -->
           <c-col cols="12" md="4">
-            <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
               <small class="fw-bold">Rol</small>
               <p class="mb-0">{{ usuario.rol }}</p>
             </div>
@@ -127,7 +127,7 @@
 
           <!-- Estado -->
           <c-col cols="12" md="4">
-            <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
               <small class="fw-bold">Estado</small>
               <p class="mb-0">
                 <span class="fw-semibold" [class.text-success]="usuario.estado === 'ACTIVO'"
@@ -144,7 +144,7 @@
         <c-row class="g-3 mb-3">
           <!-- Nombres -->
           <c-col cols="12" md="4">
-            <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
               <small class="fw-bold">Nombres</small>
               <p class="mb-0">{{ usuario.persona.nombres }}</p>
             </div>
@@ -152,7 +152,7 @@
 
           <!-- Apellido Paterno -->
           <c-col cols="12" md="4">
-            <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
               <small class="fw-bold">Apellido Paterno</small>
               <p class="mb-0">{{ usuario.persona.apellidoPaterno }}</p>
             </div>
@@ -160,7 +160,7 @@
 
           <!-- Apellido Materno -->
           <c-col cols="12" md="4">
-            <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
               <small class="fw-bold">Apellido Materno</small>
               <p class="mb-0">{{ usuario.persona.apellidoMaterno }}</p>
             </div>
@@ -170,11 +170,11 @@
         <!-- Fin de fila 2 -->
 
         <!-- Fila 3 -->
-        <c-row class="g-3">
+        <c-row class="g-3 mb-3">
 
           <!-- Celular -->
           <c-col cols="12" md="4">
-            <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
               <small class="fw-bold">Celular</small>
               <p class="mb-0">
                 {{ usuario.persona.celular || 'No registrado' }}
@@ -182,17 +182,26 @@
             </div>
           </c-col>
 
-          <!-- Domicilio -->
+          <!-- Email -->
           <c-col cols="12" md="8">
-            <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
-              <small class="fw-bold">Domicilio</small>
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+              <small class="fw-bold">Email</small>
               <p class="mb-0">
-                {{ usuario.persona.domicilio || 'No registrado' }}
+                {{ usuario.persona.email || 'No registrado' }}
               </p>
             </div>
           </c-col>
         </c-row>
         <!-- Fin de fila 3 -->
+
+        <!-- Fila 4 -->
+        <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+          <small class="fw-bold">Domicilio</small>
+          <p class="mb-0">
+            {{ usuario.persona.domicilio || 'No registrado' }}
+          </p>
+        </div>
+        <!-- Fin de fila 4 -->
 
       </c-card-body>
     </c-card>

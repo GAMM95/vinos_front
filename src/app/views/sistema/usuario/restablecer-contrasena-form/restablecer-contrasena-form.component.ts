@@ -119,6 +119,7 @@ export class RestablecerContrasenaFormComponent implements OnInit, OnChanges {
 
   /** Cancelar formulario */
   cancelarFormulario(): void {
+    this.logger.debug('Cancelando formulario de restablecimiento de contraseña...');
     this.resetForm();
     this.close.emit();
   }

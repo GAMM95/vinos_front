@@ -4,5 +4,6 @@ export interface Persona {
   apellidoPaterno: string;
   apellidoMaterno: string;
   celular?: string | null;
+  email: string;
   domicilio?: string | null;
 }
