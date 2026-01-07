@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Vino, EstadoVino } from '../../../models/vino';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { IconDirective } from '@coreui/icons-angular';
@@ -7,6 +7,8 @@ import { VinoService } from '../../../services/mantenedores/vino/vino.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 import {
   TableDirective,
   TooltipDirective,
@@ -30,7 +32,6 @@ import { VinoView } from '../../../models/views/vinoView';
   standalone: true,
   imports: [
     CommonModule,
-    NgOptimizedImage,
     TableDirective,
     TooltipDirective,
     BadgeComponent,
@@ -54,6 +55,8 @@ import { VinoView } from '../../../models/views/vinoView';
     ButtonDirective,
     VinoFormComponent,
     ConfirmDialogComponent,
+    LoadingSpinnerComponent,
+    EmptyResultsComponent,
   ],
   templateUrl: './vino.component.html',
   styleUrl: './vino.component.scss',

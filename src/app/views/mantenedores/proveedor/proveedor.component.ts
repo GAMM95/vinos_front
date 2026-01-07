@@ -2,7 +2,8 @@ import { Component, ViewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ProveedorService } from '../../../services/mantenedores/proveedor/proveedor.service';
-
+import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 import {
   AccordionComponent,
   AccordionItemComponent,
@@ -21,7 +22,7 @@ import {
 } from '@coreui/angular';
 
 import { IconDirective } from '@coreui/icons-angular';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { ProveedorFormComponent } from './proveedor-form/proveedor-form.component';
 import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
@@ -33,7 +34,6 @@ import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
   styleUrls: ['./proveedor.component.scss'],
   imports: [
     CommonModule,
-    NgOptimizedImage,
     ReactiveFormsModule,
     FormsModule,
     IconDirective,
@@ -57,6 +57,8 @@ import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
 
     DataStatePanelComponent,
     ProveedorFormComponent,
+    LoadingSpinnerComponent,
+    EmptyResultsComponent,
   ],
 })
 export class ProveedorComponent {

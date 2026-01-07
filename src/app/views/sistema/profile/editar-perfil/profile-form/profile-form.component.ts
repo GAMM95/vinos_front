@@ -48,7 +48,7 @@ export class ProfileFormComponent implements OnChanges {
   // Formulario reactivo
   form: FormGroup = new FormGroup({
     username: new FormControl('', {
-      validators: [Validators.required],
+      // validators: [Validators.required],
       asyncValidators: [this.usernameValidator()],
       updateOn: 'change', // validación en cada tecla
     }),
@@ -56,7 +56,7 @@ export class ProfileFormComponent implements OnChanges {
     apellidoPaterno: new FormControl('', Validators.required),
     apellidoMaterno: new FormControl('', Validators.required),
     celular: new FormControl(''),
-    email: new FormControl('', Validators.required),
+    email: new FormControl('', Validators.email),
     domicilio: new FormControl(''),
   });
 
@@ -80,7 +80,7 @@ export class ProfileFormComponent implements OnChanges {
         apellidoPaterno: this.perfil.persona.apellidoPaterno,
         apellidoMaterno: this.perfil.persona.apellidoMaterno,
         celular: this.perfil.persona.celular,
-        email: this.perfil.persona.email,
+        email: this.perfil.persona.email ?? '',
         domicilio: this.perfil.persona.domicilio,
       });
 
@@ -98,7 +98,7 @@ export class ProfileFormComponent implements OnChanges {
   /** Async validator para username */
   usernameValidator(): AsyncValidatorFn {
     return (control: AbstractControl) => {
-      if (!control.value) {
+      if (!control.value?.trim()) {
         this.usernameStatus = null;
         return of(null);
       }
@@ -145,8 +145,12 @@ export class ProfileFormComponent implements OnChanges {
     }
 
     const payload = {
-      username: this.form.value.username,
-      persona: { ...this.perfil.persona, ...this.form.value },
+      username: this.form.value.username?.trim() || this.perfil.username,
+      persona: {
+        ...this.perfil.persona,
+        ...this.form.value,
+        email: this.form.value.email || null,
+      },
     };
 
     this.logger.debug('🔄 Enviando actualización de perfil:', payload);
@@ -201,11 +205,8 @@ export class ProfileFormComponent implements OnChanges {
     if (this.perfil) {
       this.resetUsernameControl(this.perfil.username);
       this.patchForm(this.perfil);
-    } else {
-      this.form.reset();
-      this.usernameStatus = null;
     }
-    this.close.emit(); // cerrar modal
+    this.close.emit();
   }
 
   /** Aplicar valores del usuario al formulario */

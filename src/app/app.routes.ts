@@ -11,6 +11,12 @@ export const routes: Routes = [
   },
   ...authRoutes,
   {
+    path: 'recuperar-password',
+    loadComponent: () =>
+      import('./auth/pages/restore-password/restore-pass.component')
+        .then(m => m.RestorePassComponent),
+  },
+  {
     path: '',
     loadComponent: () =>
       import('./layout').then((m) => m.DefaultLayoutComponent),

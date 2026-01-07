@@ -30,7 +30,8 @@
 <!-- Fin confirmación de eliminar vino -->
 
 <!-- Panel informativo -->
-<app-data-state-panel [loading]="loading" [totalItems]="vinos.length" [error]="errorMessage" infoText="Este módulo permite la administración de los vinos registrados en el sistema. 
+<app-data-state-panel *ngIf="!searchControl.value" [loading]="loading" [totalItems]="vinos.length"
+  [error]="errorMessage" infoText="Este módulo permite la administración de los vinos registrados en el sistema. 
 Puedes crear nuevos vinos, modificar su información y consultar su estado actual. 
 Algunos estados se actualizan automáticamente según los movimientos del sistema."
   emptyText="No existen vinos registrados actualmente. Puedes comenzar creando uno nuevo."
@@ -52,9 +53,9 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
     </div>
 
     <!-- Botón -->
-    <button class="btn btn-info text-white fw-bold px-3 py-2" style="max-width: 220px;"
+    <button class="btn btn-primary text-white fw-bold px-3 py-2" style="max-width: 220px;"
       (click)="mostrarFormularioVino()" [cModalToggle]="'modalVino'">
-      + Nuevo vino
+      + Nuevo registro
     </button>
 
   </div>
@@ -72,6 +73,8 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
     <!-- Tabla de vinos para desktop -->
     <div class="d-none d-md-block">
       <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+
+        <!-- Cabecera de la tabla -->
         <thead class="text-muted text-uppercase small">
           <tr>
             <th class="text-center">Nombre</th>
@@ -81,55 +84,61 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
             <th class="text-center">Acciones</th>
           </tr>
         </thead>
+        <!-- Fin de la cabecera de la tabla -->
 
-        <tbody *ngIf="!loading && vinos.length > 0">
-          <tr *ngFor="let v of vinos">
-            <td class="text-center">{{ v.nombre }}</td>
-            <td class="text-center">{{ v.nombreCategoria }}</td>
-            <td class="text-center"> {{ v.descripcionVino || 'Sin descripción' }}</td>
-            <td class="text-center">
-              <c-badge [color]="getColorEstado(v.estadoVino)">
-                {{ v.estadoVino | lowercase | titlecase }}
-              </c-badge>
-            </td>
-            <td class="text-center">
-              <div class="d-flex justify-content-center align-items-center gap-2">
-                <!-- Editar -->
-                <button class="btn btn-outline-warning btn-sm " cTooltip="Editar vino" cTooltipPlacement="top"
-                  (click)="mostrarFormularioVino(v)">
-                  <svg cIcon name="cilPen"></svg>
-                </button>
+        <!-- Cuerpo de la tabla -->
+        <tbody>
+          <ng-container *ngIf="!loading && vinos.length > 0">
+            <tr *ngFor="let v of vinos">
+              <td class="text-center">{{ v.nombre }}</td>
+              <td class="text-center">{{ v.nombreCategoria }}</td>
+              <td class="text-center"> {{ v.descripcionVino || 'Sin descripción' }}</td>
+              <td class="text-center">
+                <c-badge [color]="getColorEstado(v.estadoVino)">
+                  {{ v.estadoVino | lowercase | titlecase }}
+                </c-badge>
+              </td>
+              <td class="text-center">
+                <div class="d-flex justify-content-center align-items-center gap-2">
+                  <!-- Editar -->
+                  <button class="btn btn-outline-warning btn-sm " cTooltip="Editar vino" cTooltipPlacement="top"
+                    (click)="mostrarFormularioVino(v)">
+                    <svg cIcon name="cilPen"></svg>
+                  </button>
 
-                <!-- Eliminar -->
-                <button class="btn btn-outline-danger btn-sm " cTooltip="Eliminar vino" cTooltipPlacement="top"
-                  (click)="mostrarConfirmacionEliminar(v)">
-                  <svg cIcon name="cilTrash"></svg>
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
+                  <!-- Eliminar -->
+                  <button class="btn btn-outline-danger btn-sm " cTooltip="Eliminar vino" cTooltipPlacement="top"
+                    (click)="mostrarConfirmacionEliminar(v)">
+                    <svg cIcon name="cilTrash"></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
 
-        <!-- Cargando -->
-        <tbody *ngIf="loading">
-          <tr>
-            <td colspan="5" class="text-center py-5">
-              <div class="spinner-border text-info" style="width: 3rem; height: 3rem"></div>
-              <p class="mt-3 text-info mb-0">Cargando vinos...</p>
-            </td>
-          </tr>
-        </tbody>
-
-        <!-- Sin resultados -->
-        <tbody *ngIf="!loading && vinos.length === 0">
-          <tr>
-            <td colspan="5" class="text-center py-5 text-muted">
-              <img ngSrc="./assets/images/empty.png" width="75" height="75" class="img-fluid mb-3 opacity-75"
-                alt="Empty icon" />
-              <div class="fs-5">No se encontraron vinos disponibles.</div>
+          <!-- Carga con spinner -->
+          <tr *ngIf="loading">
+            <td colspan="5">
+              <app-loading-spinner [visible]="true" text="Cargando vinos...">
+              </app-loading-spinner>
             </td>
           </tr>
+          <!-- Fin de la carga con spinner -->
+
+          <!-- Sin resultados -->
+          <tr *ngIf="!loading && vinos.length === 0">
+            <td colspan="5">
+              <app-empty-results
+                [visible]="!loading && vinos.length === 0 || (!loading && searchControl.value && vinos.length === 0)"
+                text="No se encontraron vinos disponibles." [searchTerm]="searchControl.value">
+              </app-empty-results>
+            </td>
+          </tr>
+          <!-- Fin de sin resultados -->
+
         </tbody>
+        <!-- Fin de cuerpo de la tabla -->
+
       </table>
     </div>
 
@@ -175,21 +184,17 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
         </c-card>
       </div>
 
-      <!-- Cargando -->
-      <div *ngIf="loading" class="text-center py-5">
-        <div class="spinner-border text-info" style="width: 3rem; height: 3rem"></div>
-        <p class="mt-3 text-info mb-0">Cargando vinos...</p>
-      </div>
+      <!-- Cargando con spinner -->
+      <app-loading-spinner [visible]="loading" text="Cargando vinos..."></app-loading-spinner>
+      <!-- Fin del spinner -->
 
       <!-- Sin resultados -->
-      <div *ngIf="!loading && vinos.length === 0" class="text-center text-muted fs-5 py-5">
-        <div>
-          <img class="img-fluid" ngSrc="./assets/images/empty.png" width="75" height="75" alt="Info icon" />
-        </div>
-        No se encontraron vinos disponibles.
-      </div>
+      <app-empty-results
+        [visible]="!loading && vinos.length === 0 || (!loading && searchControl.value && vinos.length === 0)"
+        text="No se encontraron vinos disponibles." [searchTerm]="searchControl.value">
+      </app-empty-results>
+      <!-- Fin de sin resultados -->
 
     </div>
-
   </c-card-body>
 </c-card>

@@ -1,0 +1,90 @@
+<div class="min-vh-100 position-relative d-flex flex-row align-items-center justify-content-center"
+  style="background: url('./assets/images/fondo-vinedo.jpg') center/cover no-repeat; background-attachment: fixed;">
+  <!-- Capa translúcida -->
+  <div class="position-absolute top-0 start-0 w-100 h-100 bg-light bg-opacity-75"></div>
+
+  <!-- Contenido -->
+  <div class="position-relative w-100">
+    <c-container>
+      <c-row class="justify-content-center">
+        <c-col lg="6" md="8" xl="4">
+          <c-card class="shadow">
+            <c-card-body class="p-4">
+
+              <!-- Título -->
+              <div class="text-center mb-4">
+                <h2>Restablecer contraseña</h2>
+                <p class="text-body-secondary">
+                  Ingresa tu nueva contraseña para recuperar el acceso a tu cuenta.
+                </p>
+              </div>
+
+              <!-- Formulario -->
+              <form [formGroup]="form" (ngSubmit)="restablecerPassword()">
+
+                <!-- Nueva contraseña -->
+                <div class="position-relative mb-2">
+                  <c-input-group class="mb-3">
+                    <span cInputGroupText>
+                      <svg cIcon name="cilLockLocked"></svg>
+                    </span>
+                    <input #actualPasswordInput cFormControl type="password" formControlName="nuevaPassword"
+                      placeholder="Nueva contraseña" />
+                    <span cInputGroupText style="width: 35px;">
+                      <app-eye-toggle [inputRef]="actualPasswordInput"></app-eye-toggle>
+                    </span>
+                  </c-input-group>
+
+                  <div class="mt-1">
+                    <app-password-strength [password]="passwordValue" [touched]="true"></app-password-strength>
+                  </div>
+                </div>
+
+                <!-- Confirmar contraseña -->
+                <c-input-group class="mb-3">
+                  <span cInputGroupText>
+                    <svg cIcon name="cilLockLocked"></svg>
+                  </span>
+                  <input #confirmarPasswordInput cFormControl type="password" formControlName="confirmarPassword"
+                    placeholder="Confirmar contraseña" />
+                  <span cInputGroupText style="width: 35px;">
+                    <app-eye-toggle [inputRef]="confirmarPasswordInput"></app-eye-toggle>
+                  </span>
+                </c-input-group>
+
+                <!-- Botón -->
+                <div class="d-flex justify-content-center mt-3">
+                  <button cButton color="primary" type="submit" class="w-100" [disabled]="loading || form.invalid">
+                    {{ loading ? 'Procesando...' : 'Restablecer contraseña' }}
+                  </button>
+                </div>
+
+                <!-- Error: contraseñas no coinciden -->
+                <div class="text-danger text-center mt-2" *ngIf="passwordsMismatch">
+                  Las contraseñas no coinciden
+                </div>
+
+                <!-- Mensajes backend -->
+                <div *ngIf="mensaje" class="alert alert-success text-center mt-3">
+                  {{ mensaje }}
+                </div>
+
+                <div *ngIf="error" class="alert alert-danger text-center mt-3">
+                  {{ error }}
+                </div>
+
+                <!-- Volver -->
+                <div class="text-center mt-3">
+                  <a routerLink="/login" class="text-decoration-none text-body-secondary">
+                    Volver al inicio de sesión
+                  </a>
+                </div>
+
+              </form>
+            </c-card-body>
+          </c-card>
+        </c-col>
+      </c-row>
+    </c-container>
+  </div>
+</div>

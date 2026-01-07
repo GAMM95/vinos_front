@@ -32,6 +32,8 @@ import {
 import { IconDirective } from '@coreui/icons-angular';
 import { PerfilService } from '../../../services/sistema/perfil/perfil.service';
 import { Usuario } from '../../../models/usuario';
+import { Rol } from '../../../models/enum/rol';
+import { NavItem } from '../nav-Item';
 
 @Component({
   selector: 'app-default-header',
@@ -72,6 +74,14 @@ export class DefaultHeaderComponent
   usuario: Usuario | null = null;
   cargando = true;
 
+  // Array con los items de la navegación
+  headerItems: NavItem[] = [
+    { name: 'Inicio', url: '/dashboard' }, // todos los roles
+    { name: 'Usuarios', url: '/sistema/usuarios', roles: [Rol.Administrador] }, // solo administradores
+    { name: 'Ajustes', url: '/sistema/ajustes/cambiar-contrasena' }, // todos los roles
+  ];
+
+  readonly Rol = Rol; // Exponer el enum Rol al template
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
 
@@ -122,5 +132,15 @@ export class DefaultHeaderComponent
 
   solicitarLogout() {
     this.logoutRequested.emit();
+  }
+
+  /** Devuelve si el usuario tiene el rol especificado */
+  hasRole(roles?: Rol[]): boolean {
+    if (!roles || roles.length === 0) return true;
+    return this.usuario ? roles.includes(this.usuario.rol as Rol) : false;
+  }
+
+  get visibleHeaderItems(): NavItem[] {
+    return this.headerItems.filter((item) => this.hasRole(item.roles));
   }
 }

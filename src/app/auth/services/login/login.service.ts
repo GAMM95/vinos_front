@@ -178,35 +178,4 @@ export class LoginService {
       );
   }
 
-  // Restablecer contraseña usando token
-  restaurarPassword(token: string, nuevaPassword: string) {
-    this.logger.debug(
-      '🔑 [LoginService] Restableciendo contraseña con token...',
-      { token }
-    );
-    return this.http
-      .post<ResponseVO>(`${this.baseUrl}/password/reset/token`, {
-        token,
-        nuevaPassword,
-      })
-      .pipe(
-        tap((res) =>
-          this.logger.info(
-            '📨 Mensaje backend restaurar password:',
-            res.message
-          )
-        ),
-        map((res) => ({
-          success: res.success,
-          message: res.message,
-        })),
-        catchError((err) => {
-          this.logger.error('❌ Error en restaurarPassword', err);
-          return of({
-            success: false,
-            message: err.error?.message || 'Error de conexión con el servidor',
-          });
-        })
-      );
-  }
 }

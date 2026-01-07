@@ -9,22 +9,19 @@
 
     <!-- Navegación principal -->
     <c-header-nav class="d-none d-md-flex">
-      <c-nav-item>
-        <a cNavLink routerLink="/dashboard" routerLinkActive="active">Inicio</a>
-      </c-nav-item>
-      <c-nav-item>
-        <a cNavLink routerLink="/sistema/usuarios" routerLinkActive="active">Usuarios</a>
-      </c-nav-item>
-      <c-nav-item>
-        <a cNavLink routerLink="/settings" routerLinkActive="active">Settings</a>
+      <c-nav-item *ngFor="let item of visibleHeaderItems">
+        <a cNavLink [routerLink]="item.url" routerLinkActive="active">{{ item.name }}</a>
       </c-nav-item>
     </c-header-nav>
 
     <!-- Notificaciones -->
     <c-header-nav class="d-none d-md-flex ms-auto">
-      <a cNavLink>
-        <svg cIcon class="my-1" name="cilBell" size="lg"></svg>
-      </a>
+      <c-nav-item>
+        <a cNavLink>
+          <svg cIcon class="my-1" name="cilBell" size="lg"></svg>
+        </a>
+      </c-nav-item>
+
       <a cNavLink>
         <svg cIcon class="my-1" name="cilList" size="lg"></svg>
       </a>

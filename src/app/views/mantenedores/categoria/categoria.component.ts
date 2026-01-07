@@ -2,7 +2,7 @@ import { Component, ViewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CategoriaService } from '../../../services/mantenedores/categoria/categoria.service';
-
+import { IconDirective } from '@coreui/icons-angular';
 import {
   CardComponent,
   CardHeaderComponent,
@@ -16,10 +16,13 @@ import {
   ButtonDirective,
   TooltipDirective,
 } from '@coreui/angular';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { CategoriaFormComponent } from './categoria-form/categoria-form.component';
 import { Categoria, EstadoCategoria } from '../../../models/categoria';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
+import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
+
 @Component({
   selector: 'app-categoria',
   standalone: true,
@@ -27,7 +30,7 @@ import { DataStatePanelComponent } from '../../../shared/components/data-state-p
   styleUrls: ['./categoria.component.scss'],
   imports: [
     CommonModule,
-    NgOptimizedImage,
+    IconDirective,
     CardComponent,
     CardHeaderComponent,
     CardBodyComponent,
@@ -43,6 +46,8 @@ import { DataStatePanelComponent } from '../../../shared/components/data-state-p
     TooltipDirective,
     CategoriaFormComponent,
     DataStatePanelComponent,
+    LoadingSpinnerComponent,
+    EmptyResultsComponent,
   ],
 })
 export class CategoriaComponent {

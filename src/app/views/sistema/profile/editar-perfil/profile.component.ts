@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import {
   RowComponent,
@@ -26,13 +26,14 @@ import { PerfilService } from '../../../../services/sistema/perfil/perfil.servic
 import { DataStatePanelComponent } from '../../../../shared/components/data-state-panel/data-state-panel.component';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { ProfileFormComponent } from './profile-form/profile-form.component';
+import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import { EmptyResultsComponent } from '../../../../shared/components/empty-results/empty-results.component';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
   imports: [
     CommonModule,
-    NgOptimizedImage,
     RowComponent,
     ColComponent,
     CardComponent,
@@ -57,6 +58,8 @@ import { ProfileFormComponent } from './profile-form/profile-form.component';
 
     ProfileFormComponent,
     FormModule,
+    LoadingSpinnerComponent,
+    EmptyResultsComponent,
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
@@ -203,9 +206,15 @@ export class ProfileComponent implements OnInit {
   }
 
   /** Cerrar formulario de edicion de perfil */
-  cerrarFormularioEditarPerfil(refresh: boolean = false) {
+  // cerrarFormularioEditarPerfil(refresh: boolean = false) {
+  //   this.logger.debug('Cerrando formulario de edición de perfil...');
+  //   this.modalVisible = false;
+  // }
+
+  cerrarFormularioEditarPerfil() {
     this.logger.debug('Cerrando formulario de edición de perfil...');
     this.modalVisible = false;
+    this.perfilAEditar = null;
   }
 
   /** Refresca el perfil después de actualizarlo */

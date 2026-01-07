@@ -1,6 +1,6 @@
 import { Component, ViewChild } from '@angular/core';
 import { IconDirective } from '@coreui/icons-angular';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Presentacion, EstadoPresentacion } from '../../../models/presentacion';
@@ -24,6 +24,9 @@ import {
 } from '@coreui/angular';
 import { PresentacionFormComponent } from './presentacion-form/presentacion-form.component';
 import { PresentacionView } from '../../../models/views/presentacionView';
+import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
+
 
 @Component({
   selector: 'app-presentacion',
@@ -31,7 +34,6 @@ import { PresentacionView } from '../../../models/views/presentacionView';
   imports: [
     IconDirective,
     CommonModule,
-    NgOptimizedImage,
     ReactiveFormsModule,
     FormsModule,
 
@@ -54,6 +56,8 @@ import { PresentacionView } from '../../../models/views/presentacionView';
     TableModule,
     BadgeModule,
     ModalModule,
+    LoadingSpinnerComponent,
+    EmptyResultsComponent,
   ],
   templateUrl: './presentacion.component.html',
   styleUrls: ['./presentacion.component.scss'],

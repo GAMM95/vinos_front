@@ -1,21 +1,23 @@
 <!-- Panel de información -->
 <app-data-state-panel [loading]="cargando" [totalItems]="usuario ? 1 : 0" [error]="errorMessage"
-  infoText="Gestiona tu perfil de usuario" emptyText="No hay información de perfil disponible"
-  emptyImage="./assets/images/info.png">
+  infoText="Actualiza tus datos de usuario y mantén tu perfil siempre completo."
+  emptyText="No hay información de perfil disponible." emptyImage="./assets/images/warn.png">
 </app-data-state-panel>
 <!-- Fin de panel informativo -->
 
-<!-- LOADING -->
-<div *ngIf="cargando" class="text-center py-5">
+<!-- Cargando -->
+<!-- <div *ngIf="cargando" class="text-center py-5">
   <div class="spinner-border text-info" style="width:3rem;height:3rem"></div>
   <p class="mt-3 text-info mb-0">Cargando perfil...</p>
-</div>
+</div> -->
+<app-loading-spinner [visible]="cargando" text="Cargando perfil..."></app-loading-spinner>
+<!-- Fin de cargando -->
 
-<!-- SIN DATOS -->
-<div *ngIf="!cargando && !errorMessage && !usuario" class="text-center py-5 text-muted">
-  <img ngSrc="./assets/images/empty.png" width="75" height="75" class="img-fluid mb-3 opacity-75" />
-  <div class="fs-5">No hay información de perfil disponible.</div>
-</div>
+<!-- Sin resultados -->
+<app-empty-results [visible]="!cargando && !usuario && !errorMessage" text="Ups… No encontramos información de perfil."
+  emptyImage="./assets/images/empty.png">
+</app-empty-results>
+<!-- Fin de sin resultados -->
 
 <!-- Modal de editar perfil -->
 <c-modal [(visible)]="modalVisible" alignment="center" id="modalPerfil">
@@ -98,7 +100,7 @@
         </div>
 
         <!-- Boton editar -->
-        <button cButton cTooltip="Editar perfil" cTooltipPlacement="top" color="info"
+        <button cButton cTooltip="Editar perfil" cTooltipPlacement="top" color="primary"
           class="d-inline-flex align-items-center gap-2" (click)="mostrarFormularioEditarPerfil()">
           <svg cIcon name="cilPencil" class="text-white"></svg>
         </button>

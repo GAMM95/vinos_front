@@ -1,6 +1,6 @@
 import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { IconDirective } from '@coreui/icons-angular';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { UsuarioService } from '../../../services/sistema/usuario/usuario.service';
 import { Usuario } from '../../../models/usuario';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
@@ -32,7 +32,8 @@ import { UsuarioFormComponent } from './usuario-form/usuario-form.component';
 import { RestablecerContrasenaFormComponent } from './restablecer-contrasena-form/restablecer-contrasena-form.component';
 import { UsuarioView } from '../../../models/views/usuarioView';
 import { LoggerService } from '../../../core/services/logger.service';
-
+import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 @Component({
   selector: 'app-usuario',
   standalone: true,
@@ -44,7 +45,6 @@ import { LoggerService } from '../../../core/services/logger.service';
     CardComponent,
     CardHeaderComponent,
     CardBodyComponent,
-    NgOptimizedImage,
     BadgeComponent,
     ButtonDirective,
     TableDirective,
@@ -67,6 +67,8 @@ import { LoggerService } from '../../../core/services/logger.service';
     AccordionComponent,
     AccordionItemComponent,
     TemplateIdDirective,
+    LoadingSpinnerComponent,
+    EmptyResultsComponent,
   ],
 })
 export class UsuarioComponent implements OnInit, AfterViewInit {
