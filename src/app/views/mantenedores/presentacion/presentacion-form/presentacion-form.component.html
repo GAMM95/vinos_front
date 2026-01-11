@@ -5,29 +5,31 @@
     <div class="form-floating">
       <input type="text" class="form-control" id="floatingDescripcion" formControlName="descripcion"
         placeholder="Descripción" />
-      <label for="floatingDescripcion">Descripción *</label>
+        <label for="floatingDescripcion">Descripción *</label>
+      </div>
     </div>
-  </div>
 
-  <!-- Volumen y Unidad en la misma fila en md+ -->
-  <div class="col-6 col-md-3">
-    <div class="form-floating">
-      <input type="number" class="form-control" id="floatingVolumen" formControlName="volumen" step="0.01" min="0"
-        placeholder="Volumen" />
-      <label for="floatingVolumen">Volumen *</label>
-    </div>
-  </div>
+    <!-- Volumen y Unidad en la misma fila en md+ -->
+    <div class="col-6 col-md-3">
+      <div class="form-floating">
+        <input type="number" class="form-control" id="floatingVolumen" formControlName="volumen" step="0.01" min="0"
+          placeholder="Volumen" />
+          <label for="floatingVolumen">Volumen *</label>
+        </div>
+      </div>
 
-  <div class="col-6 col-md-3">
-    <div class="form-floating">
-      <select class="form-select" id="floatingUnidad" formControlName="idUnidadVolumen">
-        <option value="" disabled [selected]="!form.value.idUnidadVolumen">Seleccione...</option>
-        <option *ngFor="let u of unidadesVolumen" [value]="u.idUnidadVolumen">
-          {{ u.unidad }}
-        </option>
-      </select>
-      <label for="floatingUnidad">Unidad *</label>
-    </div>
-  </div>
+      <div class="col-6 col-md-3">
+        <div class="form-floating">
+          <select class="form-select" id="floatingUnidad" formControlName="idUnidadVolumen">
+            <option value="" disabled [selected]="!form.value.idUnidadVolumen">Seleccione...</option>
+            @for (u of unidadesVolumen; track u) {
+              <option [value]="u.idUnidadVolumen">
+                {{ u.unidad }}
+              </option>
+            }
+          </select>
+          <label for="floatingUnidad">Unidad *</label>
+        </div>
+      </div>
 
-</form>
+    </form>

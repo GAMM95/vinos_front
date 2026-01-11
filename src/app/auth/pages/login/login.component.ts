@@ -97,6 +97,13 @@ export class LoginComponent implements OnInit {
 
   /** Inicializa el componente */
   ngOnInit() {
+     // El login SIEMPRE arranca con el modal cerrado
+  this.modalRecuperarContrasenaVisible = false;
+
+    // Limpieza mínima del backdrop
+  document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+  document.body.classList.remove('modal-open');
+  
     this.route.queryParams.subscribe((params) => {
       if (params['expired'] === '1') {
         window.alert(
@@ -119,7 +126,7 @@ export class LoginComponent implements OnInit {
     this.error = false;
 
     const username = this.form.get('username')?.value?.trim();
-    const password = this.form.get('password')?.value?.trim();
+    const password = this.form.get('password')?.value;
 
     if (!username && !password) {
       window.alert('Por favor, ingrese su usuario y contraseña.');

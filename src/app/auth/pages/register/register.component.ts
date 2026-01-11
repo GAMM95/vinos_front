@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { IconDirective } from '@coreui/icons-angular';
 import {
   ButtonDirective,
@@ -34,7 +34,6 @@ import { UsuarioService } from '../../../services/sistema/usuario/usuario.servic
   templateUrl: './register.component.html',
   standalone: true,
   imports: [
-    CommonModule,
     ContainerComponent,
     RowComponent,
     ColComponent,
@@ -48,8 +47,8 @@ import { UsuarioService } from '../../../services/sistema/usuario/usuario.servic
     ButtonDirective,
     RouterModule,
     ReactiveFormsModule,
-    EyeToggleComponent,
-  ],
+    EyeToggleComponent
+],
 })
 export class RegisterComponent {
   form;

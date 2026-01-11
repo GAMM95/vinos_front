@@ -24,48 +24,52 @@
           <!-- CONTRASEÑA ACTUAL -->
           <div class="form-floating mb-3 position-relative">
             <input #actualPasswordInput type="password" class="form-control"
-                   formControlName="passwordActual" placeholder="Actual" autocomplete="new-password" />
-            <label>Contraseña actual *</label>
-            <app-eye-toggle [inputRef]="actualPasswordInput"></app-eye-toggle>
-          </div>
-
-          <!-- NUEVA CONTRASEÑA -->
-          <div class="position-relative mb-2">
-            <div class="form-floating">
-              <input #newPasswordInput type="password" class="form-control"
-                     formControlName="password" placeholder="Nueva" autocomplete="new-password" />
-              <label>Nueva contraseña *</label>
-              <app-eye-toggle [inputRef]="newPasswordInput"></app-eye-toggle>
+              formControlName="passwordActual" placeholder="Actual" autocomplete="new-password" />
+              <label>Contraseña actual *</label>
+              <app-eye-toggle [inputRef]="actualPasswordInput"></app-eye-toggle>
             </div>
 
-            <div class="mt-1">
-              <app-password-strength [password]="passwordValue" [touched]="true"></app-password-strength>
+            <!-- NUEVA CONTRASEÑA -->
+            <div class="position-relative mb-2">
+              <div class="form-floating">
+                <input #newPasswordInput type="password" class="form-control"
+                  formControlName="password" placeholder="Nueva" autocomplete="new-password" />
+                  <label>Nueva contraseña *</label>
+                  <app-eye-toggle [inputRef]="newPasswordInput"></app-eye-toggle>
+                </div>
+
+                <div class="mt-1">
+                  <app-password-strength [password]="passwordValue" [touched]="true"></app-password-strength>
+                </div>
+              </div>
+
+              <!-- CONFIRMAR CONTRASEÑA -->
+              <div class="form-floating mb-2 position-relative">
+                <input #confirmPasswordInput type="password" class="form-control"
+                  formControlName="passwordConfirm" placeholder="Confirmar" autocomplete="new-password" />
+                  <label>Confirmar contraseña *</label>
+
+                  @if (form.errors?.['passwordsMismatch'] && form.get('passwordConfirm')?.touched) {
+                    <div class="text-danger">
+                      Las contraseñas no coinciden
+                    </div>
+                  }
+
+                  <app-eye-toggle [inputRef]="confirmPasswordInput"></app-eye-toggle>
+                </div>
+
+              </div>
+
+              <div class="card-footer text-end">
+                <button class="btn btn-primary" type="submit" [disabled]="form.invalid || loading">
+                  @if (loading) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  Guardar
+                </button>
+              </div>
+
             </div>
           </div>
-
-          <!-- CONFIRMAR CONTRASEÑA -->
-          <div class="form-floating mb-2 position-relative">
-            <input #confirmPasswordInput type="password" class="form-control"
-                   formControlName="passwordConfirm" placeholder="Confirmar" autocomplete="new-password" />
-            <label>Confirmar contraseña *</label>
-
-            <div class="text-danger" *ngIf="form.errors?.['passwordsMismatch'] && form.get('passwordConfirm')?.touched">
-              Las contraseñas no coinciden
-            </div>
-
-            <app-eye-toggle [inputRef]="confirmPasswordInput"></app-eye-toggle>
-          </div>
-
         </div>
-
-        <div class="card-footer text-end">
-          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || loading">
-            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
-            Guardar
-          </button>
-        </div>
-
-      </div>
-    </div>
-  </div>
-</form>
+      </form>

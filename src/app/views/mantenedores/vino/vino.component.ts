@@ -26,6 +26,7 @@ import {
 } from '@coreui/angular';
 import { VinoFormComponent } from './vino-form/vino-form.component';
 import { VinoView } from '../../../models/views/vinoView';
+import { LoggerService } from '../../../core/services/logger.service';
 
 @Component({
   selector: 'app-vino',
@@ -78,7 +79,7 @@ export class VinoComponent {
 
   @ViewChild('modalVino') modalVino!: ModalComponent;
 
-  constructor(private vinoService: VinoService) {}
+  constructor(private vinoService: VinoService, private logger: LoggerService) {}
 
   /** Inicializar componente */
   ngOnInit(): void {
@@ -171,7 +172,7 @@ export class VinoComponent {
 
   /** Abrir formulario de vino */
   mostrarFormularioVino(v?: VinoView) {
-    console.log('Abriendo formulario de vino...');
+    this.logger.debug('Abriendo formulario de vino...');
     this.vinoSeleccionado = v
       ? {
           idVino: v.idVino,

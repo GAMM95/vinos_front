@@ -1,10 +1,10 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-empty-results',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './empty-results.component.html',
   styleUrl: './empty-results.component.scss',
 })

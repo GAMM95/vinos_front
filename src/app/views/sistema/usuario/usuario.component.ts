@@ -1,6 +1,6 @@
 import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { IconDirective } from '@coreui/icons-angular';
-import { CommonModule } from '@angular/common';
+
 import { UsuarioService } from '../../../services/sistema/usuario/usuario.service';
 import { Usuario } from '../../../models/usuario';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
@@ -41,7 +41,6 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
   styleUrls: ['./usuario.component.scss'],
   imports: [
     IconDirective,
-    CommonModule,
     CardComponent,
     CardHeaderComponent,
     CardBodyComponent,
@@ -68,8 +67,8 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
     AccordionItemComponent,
     TemplateIdDirective,
     LoadingSpinnerComponent,
-    EmptyResultsComponent,
-  ],
+    EmptyResultsComponent
+],
 })
 export class UsuarioComponent implements OnInit, AfterViewInit {
   usuarios: Usuario[] = []; // Lista de usuarios

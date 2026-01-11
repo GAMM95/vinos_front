@@ -5,48 +5,50 @@
       <div class="form-floating">
         <input type="text" class="form-control" id="floatingRazonSocial" formControlName="razonSocial"
           placeholder="Razón Social" />
-        <label for="floatingRazonSocial">Razón Social *</label>
+          <label for="floatingRazonSocial">Razón Social *</label>
+        </div>
+      </div>
+
+      <!-- Origen Vino -->
+      <div class="col-12 col-md-4">
+        <div class="form-floating">
+          <select class="form-select" id="floatingOrigen" formControlName="origen">
+            <option [ngValue]="null" disabled selected>Seleccione...</option>
+            @for (c of ORIGEN_VINO_OPTIONS; track c) {
+              <option [ngValue]="c.value">{{ c.label }}</option>
+            }
+          </select>
+          <label for="floatingOrigen">Origen *</label>
+        </div>
       </div>
     </div>
 
-    <!-- Origen Vino -->
-    <div class="col-12 col-md-4">
-      <div class="form-floating">
-        <select class="form-select" id="floatingOrigen" formControlName="origen">
-          <option [ngValue]="null" disabled selected>Seleccione...</option>
-          <option *ngFor="let c of ORIGEN_VINO_OPTIONS" [ngValue]="c.value">{{ c.label }}</option>
-        </select>
-        <label for="floatingOrigen">Origen *</label>
-      </div>
-    </div>
-  </div>
+    <!-- RUC y Teléfono -->
+    <div class="row mb-3">
+      <div class="col-12 col-md-6 mb-3 mb-md-0">
+        <!-- Ruc -->
+        <div class="form-floating">
+          <input type="text" class="form-control" id="floatingRUC" formControlName="ruc" maxlength="11"
+            placeholder="RUC" />
+            <label for="floatingRUC">RUC</label>
+          </div>
+        </div>
 
-  <!-- RUC y Teléfono -->
-  <div class="row mb-3">
-    <div class="col-12 col-md-6 mb-3 mb-md-0">
-      <!-- Ruc -->
-      <div class="form-floating">
-        <input type="text" class="form-control" id="floatingRUC" formControlName="ruc" maxlength="11"
-          placeholder="RUC" />
-        <label for="floatingRUC">RUC</label>
-      </div>
-    </div>
+        <!-- Telefono -->
+        <div class="col-12 col-md-6">
+          <div class="form-floating">
+            <input type="text" class="form-control" id="floatingContacto" formControlName="contacto" maxlength="9"
+              placeholder="Teléfono" />
+              <label for="floatingContacto">Teléfono</label>
+            </div>
+          </div>
+        </div>
 
-    <!-- Telefono -->
-    <div class="col-12 col-md-6">
-      <div class="form-floating">
-        <input type="text" class="form-control" id="floatingContacto" formControlName="contacto" maxlength="9"
-          placeholder="Teléfono" />
-        <label for="floatingContacto">Teléfono</label>
-      </div>
-    </div>
-  </div>
-
-  <!-- Dirección -->
-  <div class="form-floating mb-3">
-    <textarea class="form-control" id="floatingDireccion" rows="3" formControlName="ubicacion"
-      placeholder="Dirección + referencia">
-    </textarea>
-    <label for="floatingDireccion">Dirección</label>
-  </div>
-</form>
+        <!-- Dirección -->
+        <div class="form-floating mb-3">
+          <textarea class="form-control" id="floatingDireccion" rows="3" formControlName="ubicacion"
+            placeholder="Dirección + referencia">
+          </textarea>
+          <label for="floatingDireccion">Dirección</label>
+        </div>
+      </form>

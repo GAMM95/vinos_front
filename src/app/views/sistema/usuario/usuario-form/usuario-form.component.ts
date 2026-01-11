@@ -13,7 +13,7 @@ import {
   AsyncValidatorFn,
   AbstractControl,
 } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { IconDirective } from '@coreui/icons-angular';
 import { FormModule, ButtonModule } from '@coreui/angular';
 import { catchError, debounceTime, first, map, of, switchMap } from 'rxjs';
@@ -29,9 +29,8 @@ import { LoggerService } from '../../../../core/services/logger.service';
     ReactiveFormsModule,
     FormModule,
     ButtonModule,
-    CommonModule,
-    IconDirective,
-  ],
+    IconDirective
+],
   templateUrl: './usuario-form.component.html',
   styleUrl: './usuario-form.component.scss',
 })

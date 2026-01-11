@@ -14,7 +14,7 @@ import {
   AbstractControl,
 } from '@angular/forms';
 import { IconDirective } from '@coreui/icons-angular';
-import { CommonModule } from '@angular/common';
+
 import { FormModule, ButtonModule } from '@coreui/angular';
 import { PerfilService } from '../../../../../services/sistema/perfil/perfil.service';
 import { UsuarioService } from '../../../../../services/sistema/usuario/usuario.service';
@@ -29,9 +29,8 @@ import { catchError, debounceTime, first, map, of, switchMap } from 'rxjs';
     ReactiveFormsModule,
     FormModule,
     ButtonModule,
-    CommonModule,
-    IconDirective,
-  ],
+    IconDirective
+],
   templateUrl: './profile-form.component.html',
   styleUrl: './profile-form.component.scss',
 })

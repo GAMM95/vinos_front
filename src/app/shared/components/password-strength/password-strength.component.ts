@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { IconDirective } from '@coreui/icons-angular';
-import { CommonModule } from '@angular/common';
+
 import {
   passwordRules,
   passwordStrength,
@@ -9,7 +9,7 @@ import {
 @Component({
   selector: 'app-password-strength',
   standalone: true,
-  imports: [CommonModule, IconDirective],
+  imports: [IconDirective],
   templateUrl: './password-strength.component.html',
   styleUrl: './password-strength.component.scss',
 })

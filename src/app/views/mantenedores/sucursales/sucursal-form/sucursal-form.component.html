@@ -1,0 +1,60 @@
+<form [formGroup]="form" class="p-3">
+
+  <div class="row g-3">
+
+    <!-- Nombre de la sucursal -->
+    <div [ngClass]="modo === 'editar' ? 'col-md-8' : 'col-md-12'">
+      <div class="form-floating">
+        <input type="text" class="form-control" id="floatingNombreSucursal" formControlName="nombre"
+          placeholder="Nombre de la sucursal" />
+        <label for="floatingNombreSucursal">Nombre *</label>
+      </div>
+    </div>
+
+    <!-- Estado de la sucursal -->
+    <div class="col-md-4" *ngIf="modo === 'editar'">
+      <div class="form-floating">
+        <input type="text" class="form-control" id="floatingEstadoSucursal" formControlName="estado"  />
+        <label for="floatingEstadoSucursal">Estado</label>
+      </div>
+    </div>
+
+    <!-- Ubicación de la sucursal -->
+    <div class="col-12">
+      <div class="form-floating">
+        <input type="text" class="form-control" id="floatingUbicacionSucursal" formControlName="ubicacion"
+          placeholder="Ubicación de la sucursal" />
+        <label for="floatingUbicacionSucursal">Ubicación *</label>
+      </div>
+    </div>
+
+    <!-- Latitud -->
+    <div class="col-md-6">
+      <div class="form-floating">
+        <input type="number" step="any" class="form-control" id="floatingLatitud" formControlName="latitud"
+          placeholder="-33.4489" />
+        <label for="floatingLatitud">Latitud *</label>
+      </div>
+    </div>
+
+    <!-- Longitud -->
+    <div class="col-md-6">
+      <div class="form-floating">
+        <input type="number" step="any" class="form-control" id="floatingLongitud" formControlName="longitud"
+          placeholder="-70.6693" />
+        <label for="floatingLongitud">Longitud *</label>
+      </div>
+    </div>
+
+    <!-- Vista previa del mapa -->
+    <div class="col-12">
+      <label class="form-label">Vista previa en el mapa</label>
+      <div style="height: 300px; border-radius: 8px; border: 1px solid #ccc; overflow: hidden;">
+        <iframe *ngIf="mapaUrl" width="100%" height="100%" style="border:0;" [src]="mapaUrl" allowfullscreen
+          loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+
+  </div>
+</form>

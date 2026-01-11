@@ -16,7 +16,7 @@ import {
   ButtonDirective,
   TooltipDirective,
 } from '@coreui/angular';
-import { CommonModule } from '@angular/common';
+
 import { CategoriaFormComponent } from './categoria-form/categoria-form.component';
 import { Categoria, EstadoCategoria } from '../../../models/categoria';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
@@ -29,7 +29,6 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
   templateUrl: './categoria.component.html',
   styleUrls: ['./categoria.component.scss'],
   imports: [
-    CommonModule,
     IconDirective,
     CardComponent,
     CardHeaderComponent,
@@ -47,8 +46,8 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
     CategoriaFormComponent,
     DataStatePanelComponent,
     LoadingSpinnerComponent,
-    EmptyResultsComponent,
-  ],
+    EmptyResultsComponent
+],
 })
 export class CategoriaComponent {
   categorias: Categoria[] = [];

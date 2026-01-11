@@ -7,25 +7,33 @@
       <label for="username">Usuario</label>
 
       <!-- Estados -->
-      <span *ngIf="usernameStatus === 'available'"
-        class="position-absolute top-50 end-0 translate-middle-y me-3 text-success">
-        <svg cIcon name="cilThumbUp" class="text-success"></svg>
-      </span>
+      @if (usernameStatus === 'available') {
+        <span
+          class="position-absolute top-50 end-0 translate-middle-y me-3 text-success">
+          <svg cIcon name="cilThumbUp" class="text-success"></svg>
+        </span>
+      }
 
-      <span *ngIf="usernameStatus === 'taken'"
-        class="position-absolute top-50 end-0 translate-middle-y me-3 text-danger">
-        <svg cIcon name="cilThumbDown" class="text-danger"></svg>
-      </span>
+      @if (usernameStatus === 'taken') {
+        <span
+          class="position-absolute top-50 end-0 translate-middle-y me-3 text-danger">
+          <svg cIcon name="cilThumbDown" class="text-danger"></svg>
+        </span>
+      }
 
-      <span *ngIf="usernameStatus === 'checking'"
-        class="position-absolute top-50 end-0 translate-middle-y me-3 text-primary">
-        <span class="spinner-border spinner-border-sm"></span>
-      </span>
+      @if (usernameStatus === 'checking') {
+        <span
+          class="position-absolute top-50 end-0 translate-middle-y me-3 text-primary">
+          <span class="spinner-border spinner-border-sm"></span>
+        </span>
+      }
     </div>
 
-    <small *ngIf="usernameStatus === 'taken'" class="text-danger">
-      El usuario ya está en uso
-    </small>
+    @if (usernameStatus === 'taken') {
+      <small class="text-danger">
+        El usuario ya está en uso
+      </small>
+    }
   </div>
 
   <!-- NOMBRES -->
@@ -33,52 +41,52 @@
     <div class="form-floating">
       <input cFormControl type="text" class="form-control" id="nombres" formControlName="nombres"
         placeholder="Nombres" />
-      <label for="nombres">Nombres</label>
+        <label for="nombres">Nombres</label>
+      </div>
     </div>
-  </div>
 
-  <!-- APELLIDO PATERNO -->
-  <div class="col-md-6">
-    <div class="form-floating">
-      <input cFormControl type="text" class="form-control" id="apellidoPaterno" formControlName="apellidoPaterno"
-        placeholder="Apellido paterno" />
-      <label for="apellidoPaterno">Apellido Paterno</label>
-    </div>
-  </div>
+    <!-- APELLIDO PATERNO -->
+    <div class="col-md-6">
+      <div class="form-floating">
+        <input cFormControl type="text" class="form-control" id="apellidoPaterno" formControlName="apellidoPaterno"
+          placeholder="Apellido paterno" />
+          <label for="apellidoPaterno">Apellido Paterno</label>
+        </div>
+      </div>
 
-  <!-- APELLIDO MATERNO -->
-  <div class="col-md-6">
-    <div class="form-floating">
-      <input cFormControl type="text" class="form-control" id="apellidoMaterno" formControlName="apellidoMaterno"
-        placeholder="Apellido materno" />
-      <label for="apellidoMaterno">Apellido Materno</label>
-    </div>
-  </div>
+      <!-- APELLIDO MATERNO -->
+      <div class="col-md-6">
+        <div class="form-floating">
+          <input cFormControl type="text" class="form-control" id="apellidoMaterno" formControlName="apellidoMaterno"
+            placeholder="Apellido materno" />
+            <label for="apellidoMaterno">Apellido Materno</label>
+          </div>
+        </div>
 
-  <!-- CELULAR -->
-  <div class="col-md-6">
-    <div class="form-floating">
-      <input cFormControl type="tel" class="form-control" id="celular" formControlName="celular"
-        placeholder="Celular" />
-      <label for="celular">Celular</label>
-    </div>
-  </div>
+        <!-- CELULAR -->
+        <div class="col-md-6">
+          <div class="form-floating">
+            <input cFormControl type="tel" class="form-control" id="celular" formControlName="celular"
+              placeholder="Celular" />
+              <label for="celular">Celular</label>
+            </div>
+          </div>
 
-  <!-- EMAIL -->
-  <div class="col-12">
-    <div class="form-floating">
-      <input cFormControl type="text" class="form-control" id="email" formControlName="email" placeholder="Email" />
-      <label for="email">Email *</label>
-    </div>
-  </div>
+          <!-- EMAIL -->
+          <div class="col-12">
+            <div class="form-floating">
+              <input cFormControl type="text" class="form-control" id="email" formControlName="email" placeholder="Email" />
+              <label for="email">Email *</label>
+            </div>
+          </div>
 
-  <!-- DOMICILIO -->
-  <div class="col-12">
-    <div class="form-floating">
-      <input cFormControl type="text" class="form-control" id="domicilio" formControlName="domicilio"
-        placeholder="Dirección actual" />
-      <label for="domicilio">Domicilio</label>
-    </div>
-  </div>
+          <!-- DOMICILIO -->
+          <div class="col-12">
+            <div class="form-floating">
+              <input cFormControl type="text" class="form-control" id="domicilio" formControlName="domicilio"
+                placeholder="Dirección actual" />
+                <label for="domicilio">Domicilio</label>
+              </div>
+            </div>
 
-</form>
+          </form>

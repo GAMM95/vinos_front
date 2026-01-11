@@ -15,9 +15,11 @@
       <div class="form-floating">
         <select class="form-select" id="floatingCategoria" formControlName="idCategoria">
           <option value="" disabled [selected]="!form.value.idCategoria">Seleccione...</option>
-          <option *ngFor="let c of categorias" [value]="c.idCategoria">
+          @for (c of categorias; track c) {
+          <option [value]="c.idCategoria">
             {{ c.nombreCategoria }}
           </option>
+          }
         </select>
         <label for="floatingCategoria">Categoría *</label>
       </div>

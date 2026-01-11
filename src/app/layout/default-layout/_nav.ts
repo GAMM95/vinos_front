@@ -105,7 +105,7 @@ export const navItems: NavItem[] = [
     name: 'Sucursales',
     url: '/mantenedores/sucursales',
     roles: [Rol.Administrador],
-    iconComponent: { name: 'cil-basket' },
+    iconComponent: { name: 'cil-map' },
   },
 
   // Seccion de Sistema

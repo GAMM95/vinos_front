@@ -10,7 +10,7 @@
   <!-- cuerpo del modal -->
   <c-modal-body>
     <app-presentacion-form #formPresentacionComponent [presentacion]="presentacionSeleccionada"
-      (close)="cerrarFormularioPresentacion()" (refresh)="cargarPresentaciones()"></app-presentacion-form>
+    (close)="cerrarFormularioPresentacion()" (refresh)="cargarPresentaciones()"></app-presentacion-form>
   </c-modal-body>
 
   <!-- footer del modal -->
@@ -24,12 +24,14 @@
 <!-- Fin del modal de presentación -->
 
 <!-- Panel informativo -->
-<app-data-state-panel *ngIf="!searchControl.value" [loading]="loading" [totalItems]="presentaciones.length"
-  [error]="errorMessage"
-  infoText="Gestiona de manera rápida y sencilla las presentaciones de vinos. Desde esta sección podrás ver toda la información de cada presentación, editar sus datos y activar o desactivar su disponibilidad con un solo clic."
-  emptyText="No existen presentaciones de vinos registradas actualmente. Puedes comenzar creando uno nuevo."
-  emptyImage="./assets/images/warn.png">
-</app-data-state-panel>
+@if (!searchControl.value) {
+  <app-data-state-panel [loading]="loading" [totalItems]="presentaciones.length"
+    [error]="errorMessage"
+    infoText="Gestiona de manera rápida y sencilla las presentaciones de vinos. Desde esta sección podrás ver toda la información de cada presentación, editar sus datos y activar o desactivar su disponibilidad con un solo clic."
+    emptyText="No existen presentaciones de vinos registradas actualmente. Puedes comenzar creando uno nuevo."
+    emptyImage="./assets/images/warn.png">
+  </app-data-state-panel>
+}
 <!-- Fin de panel informativo -->
 
 <!-- BUSCADOR + BOTÓN -->
@@ -41,164 +43,169 @@
       <div class="form-floating">
         <input type="text" class="form-control" id="buscarPresentacion" placeholder="Buscar presentación"
           [formControl]="searchControl" />
-        <label for="buscarPresentacion">Buscar presentación de vinos 🔎</label>
+          <label for="buscarPresentacion">Buscar presentación de vinos 🔎</label>
+        </div>
       </div>
+
+      <!-- Botón agregar -->
+      <button class="btn btn-primary text-white fw-bold px-3 py-2" style="max-width: 220px;"
+        (click)="mostrarFormularioPresentacion()" [cModalToggle]="'modalPresentacion'">
+        + Nuevo registro
+      </button>
+
     </div>
-
-    <!-- Botón agregar -->
-    <button class="btn btn-primary text-white fw-bold px-3 py-2" style="max-width: 220px;"
-      (click)="mostrarFormularioPresentacion()" [cModalToggle]="'modalPresentacion'">
-      + Nuevo registro
-    </button>
-
   </div>
-</div>
 
-<c-card class="mb-4 shadow-sm border-0 rounded-4">
-  <!-- Titulo de cabecera del card -->
-  <c-card-header>
-    <small>Lista de <strong>presentaciones de vinos</strong></small>
-  </c-card-header>
+  <c-card class="mb-4 shadow-sm border-0 rounded-4">
+    <!-- Titulo de cabecera del card -->
+    <c-card-header>
+      <small>Lista de <strong>presentaciones de vinos</strong></small>
+    </c-card-header>
 
-  <!-- Cuerpo del card -->
-  <c-card-body>
-    <!-- Tabla de presentaciones de vinos para desktop -->
-    <div class="d-none d-md-block">
-      <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
-        <!-- Cabecera de la tabla -->
-        <thead class="text-muted text-uppercase small">
-          <tr>
-            <th class="bg-body-tertiary text-center d-none">ID</th>
-            <th class="bg-body-tertiary text-center">Descripción</th>
-            <th class="bg-body-tertiary text-center">Volumen</th>
-            <th class="bg-body-tertiary text-center">Estado</th>
-            <th class="bg-body-tertiary text-center">Acciones</th>
-          </tr>
-        </thead>
-        <!-- Fin de la cabecera de la tabla -->
-
-        <!-- Cuerpo de la tabla -->
-        <tbody>
-          <!-- Contenido de la tabla -->
-          <ng-container *ngIf="!loading && presentaciones.length > 0">
-            <tr *ngFor="let p of presentaciones">
-              <td class="text-center d-none">{{ p.idPresentacion }}</td>
-              <td class="text-center">{{ p.descripcion }}</td>
-              <td class="text-center">{{ p.volumen }} {{ p.unidad }}</td>
-              <td class="text-center">
-                <c-badge [color]="p.estado === 'DISPONIBLE' ? 'success' : 'danger'">
-                  {{ p.estado | lowercase | titlecase }}
-                </c-badge>
-              </td>
-              <td class="text-center">
-                <!-- Acciones -->
-                <div class="d-flex justify-content-center align-items-center gap-2">
-
-                  <!-- SWITCH -->
-                  <div class="form-check form-switch">
-                    <input type="checkbox" class="form-check-input cursor-pointer" role="switch"
-                      [checked]="p.estado === 'DISPONIBLE'" (change)="onToggleEstado(p)"
-                      [disabled]="loadingSwitch === p.idPresentacion"
-                      [cTooltip]="p.estado === 'DISPONIBLE' ? 'Dar de baja' : 'Dar de alta'" cTooltipPlacement="top" />
-
-                    <span *ngIf="loadingSwitch === p.idPresentacion" class="ms-2">
-                      <span class="spinner-border spinner-border-sm"></span>
-                    </span>
-                  </div>
-
-                  <!-- EDITAR -->
-                  <button class="btn btn-outline-warning btn-sm" cTooltip="Editar presentación" cTooltipPlacement="top"
-                    (click)="mostrarFormularioPresentacion(p)" [cModalToggle]="'modalPresentacion'">
-                    <svg cIcon name="cilPen"></svg>
-                  </button>
-
-                </div>
-              </td>
+    <!-- Cuerpo del card -->
+    <c-card-body>
+      <!-- Tabla de presentaciones de vinos para desktop -->
+      <div class="d-none d-md-block">
+        <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+          <!-- Cabecera de la tabla -->
+          <thead class="text-muted text-uppercase small">
+            <tr>
+              <th class="bg-body-tertiary text-center d-none">ID</th>
+              <th class="bg-body-tertiary text-center">Descripción</th>
+              <th class="bg-body-tertiary text-center">Volumen</th>
+              <th class="bg-body-tertiary text-center">Estado</th>
+              <th class="bg-body-tertiary text-center">Acciones</th>
             </tr>
-          </ng-container>
-          <!-- Fin de contenido de la tabla -->
+          </thead>
+          <!-- Fin de la cabecera de la tabla -->
 
-          <!-- Carga con spinner -->
-          <tr *ngIf="loading">
-            <td colspan="5">
-              <app-loading-spinner [visible]="true" text="Cargando presentaciones de vinos...">
-              </app-loading-spinner>
-            </td>
-          </tr>
-          <!-- Fin de la carga con spinner -->
+          <!-- Cuerpo de la tabla -->
+          <tbody>
+            <!-- Contenido de la tabla -->
+            @if (!loading && presentaciones.length > 0) {
+              @for (p of presentaciones; track p) {
+                <tr>
+                  <td class="text-center d-none">{{ p.idPresentacion }}</td>
+                  <td class="text-center">{{ p.descripcion }}</td>
+                  <td class="text-center">{{ p.volumen }} {{ p.unidad }}</td>
+                  <td class="text-center">
+                    <c-badge [color]="p.estado === 'DISPONIBLE' ? 'success' : 'danger'">
+                      {{ p.estado | lowercase | titlecase }}
+                    </c-badge>
+                  </td>
+                  <td class="text-center">
+                    <!-- Acciones -->
+                    <div class="d-flex justify-content-center align-items-center gap-2">
+                      <!-- SWITCH -->
+                      <div class="form-check form-switch">
+                        <input type="checkbox" class="form-check-input cursor-pointer" role="switch"
+                          [checked]="p.estado === 'DISPONIBLE'" (change)="onToggleEstado(p)"
+                          [disabled]="loadingSwitch === p.idPresentacion"
+                          [cTooltip]="p.estado === 'DISPONIBLE' ? 'Dar de baja' : 'Dar de alta'" cTooltipPlacement="top" />
+                          @if (loadingSwitch === p.idPresentacion) {
+                            <span class="ms-2">
+                              <span class="spinner-border spinner-border-sm"></span>
+                            </span>
+                          }
+                        </div>
+                        <!-- EDITAR -->
+                        <button class="btn btn-outline-warning btn-sm" cTooltip="Editar presentación" cTooltipPlacement="top"
+                          (click)="mostrarFormularioPresentacion(p)" [cModalToggle]="'modalPresentacion'">
+                          <svg cIcon name="cilPen"></svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+              <!-- Fin de contenido de la tabla -->
 
-          <!-- Sin resultados -->
-          <tr *ngIf="!loading && presentaciones.length === 0">
-            <td colspan="5">
-              <app-empty-results
-                [visible]="!loading && presentaciones.length === 0 || (!loading && searchControl.value && presentaciones.length === 0)"
-                text="No se encontraron presentaciones de vinos disponibles." [searchTerm]="searchControl.value">
-              </app-empty-results>
-            </td>
-          </tr>
-          <!-- Fin de sin resultados -->
+              <!-- Carga con spinner -->
+              @if (loading) {
+                <tr>
+                  <td colspan="5">
+                    <app-loading-spinner [visible]="true" text="Cargando presentaciones de vinos...">
+                    </app-loading-spinner>
+                  </td>
+                </tr>
+              }
+              <!-- Fin de la carga con spinner -->
 
-        </tbody>
-      </table>
-    </div>
-    <!-- Fin de la tabla de presentaciones de vinos para desktop -->
+              <!-- Sin resultados -->
+              @if (!loading && presentaciones.length === 0) {
+                <tr>
+                  <td colspan="5">
+                    <app-empty-results
+                      [visible]="!loading && presentaciones.length === 0 || (!loading && searchControl.value && presentaciones.length === 0)"
+                      text="No se encontraron presentaciones de vinos disponibles." [searchTerm]="searchControl.value">
+                    </app-empty-results>
+                  </td>
+                </tr>
+              }
+              <!-- Fin de sin resultados -->
 
-    <!-- Card de presentaciones de vinos para mobile -->
-    <div class="d-block d-md-none">
-      <div *ngIf="!loading && presentaciones.length > 0" class="d-flex flex-column gap-3">
-        <c-card *ngFor="let p of presentaciones" class="shadow-sm border-0 rounded-4 p-3 mb-2">
+            </tbody>
+          </table>
+        </div>
+        <!-- Fin de la tabla de presentaciones de vinos para desktop -->
 
-          <c-card-body>
-            <!-- Cabecera: nombre + toggle -->
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <h6 class="fw-bold mb-0">{{ p.descripcion }}</h6>
-
-              <!-- Switch al lado del nombre -->
-              <div class="form-check form-switch ms-2">
-                <input type="checkbox" class="form-check-input cursor-pointer" role="switch"
-                  [checked]="p.estado === 'DISPONIBLE'" (change)="onToggleEstado(p)"
-                  [disabled]="loadingSwitch === p.idPresentacion"
-                  [cTooltip]="p.estado === 'DISPONIBLE' ? 'Dar de baja' : 'Dar de alta'" cTooltipPlacement="top" />
-                <!-- Spinner mientras se actualiza -->
-                <span *ngIf="loadingSwitch === p.idPresentacion" class="ms-2">
-                  <span class="spinner-border spinner-border-sm"></span>
-                </span>
+        <!-- Card de presentaciones de vinos para mobile -->
+        <div class="d-block d-md-none">
+          @if (!loading && presentaciones.length > 0) {
+            <div class="d-flex flex-column gap-3">
+              @for (p of presentaciones; track p) {
+                <c-card class="shadow-sm border-0 rounded-4 p-3 mb-2">
+                  <c-card-body>
+                    <!-- Cabecera: nombre + toggle -->
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <h6 class="fw-bold mb-0">{{ p.descripcion }}</h6>
+                      <!-- Switch al lado del nombre -->
+                      <div class="form-check form-switch ms-2">
+                        <input type="checkbox" class="form-check-input cursor-pointer" role="switch"
+                          [checked]="p.estado === 'DISPONIBLE'" (change)="onToggleEstado(p)"
+                          [disabled]="loadingSwitch === p.idPresentacion"
+                          [cTooltip]="p.estado === 'DISPONIBLE' ? 'Dar de baja' : 'Dar de alta'" cTooltipPlacement="top" />
+                          <!-- Spinner mientras se actualiza -->
+                          @if (loadingSwitch === p.idPresentacion) {
+                            <span class="ms-2">
+                              <span class="spinner-border spinner-border-sm"></span>
+                            </span>
+                          }
+                        </div>
+                      </div>
+                      <!-- Información secundaria: volumen y estado -->
+                      <div class="text-muted small mb-2">
+                        <strong>Volumen:</strong> {{ p.volumen }} {{ p.unidad }} <br>
+                        <strong>Estado:</strong>
+                        <span class="fw-semibold" [class.text-success]="p.estado === 'DISPONIBLE'"
+                          [class.text-danger]="p.estado === 'DESCONTINUADO'">
+                          {{ p.estado === 'DISPONIBLE' ? 'Disponible' : 'No Disponible' }}
+                        </span>
+                      </div>
+                      <!-- Botón editar alineado a la derecha -->
+                      <div class="d-flex justify-content-end mt-2">
+                        <button class="btn btn-outline-warning btn-sm" (click)="mostrarFormularioPresentacion(p)"
+                          [cModalToggle]="'modalPresentacion'"> <svg cIcon name="cilPen"></svg> Editar
+                        </button>
+                      </div>
+                    </c-card-body>
+                  </c-card>
+                }
               </div>
-            </div>
+            }
 
-            <!-- Información secundaria: volumen y estado -->
-            <div class="text-muted small mb-2">
-              <strong>Volumen:</strong> {{ p.volumen }} {{ p.unidad }} <br>
-              <strong>Estado:</strong>
-              <span class="fw-semibold" [class.text-success]="p.estado === 'DISPONIBLE'"
-                [class.text-danger]="p.estado === 'DESCONTINUADO'">
-                {{ p.estado === 'DISPONIBLE' ? 'Disponible' : 'No Disponible' }}
-              </span>
-            </div>
+            <!-- Loading -->
+            <app-loading-spinner [visible]="loading" text="Cargando presentaciones de vinos..."></app-loading-spinner>
+            <!-- Fin del spinner -->
 
-            <!-- Botón editar alineado a la derecha -->
-            <div class="d-flex justify-content-end mt-2">
-              <button class="btn btn-outline-warning btn-sm" (click)="mostrarFormularioPresentacion(p)"
-                [cModalToggle]="'modalPresentacion'"> <svg cIcon name="cilPen"></svg> Editar
-              </button>
-            </div>
+            <!-- Sin resultados -->
+            <app-empty-results
+              [visible]="!loading && presentaciones.length === 0 || (!loading && searchControl.value && presentaciones.length === 0)"
+              text="No se encontraron presentaciones de vinos disponibles." [searchTerm]="searchControl.value">
+            </app-empty-results>
+            <!-- Fin de sin resultados -->
 
-          </c-card-body>
-        </c-card>
-      </div>
-
-      <!-- Loading -->
-      <app-loading-spinner [visible]="loading" text="Cargando presentaciones de vinos..."></app-loading-spinner>
-      <!-- Fin del spinner -->
-
-      <!-- Sin resultados -->
-      <app-empty-results
-        [visible]="!loading && presentaciones.length === 0 || (!loading && searchControl.value && presentaciones.length === 0)"
-        text="No se encontraron presentaciones de vinos disponibles." [searchTerm]="searchControl.value">
-      </app-empty-results>
-      <!-- Fin de sin resultados -->
-
-    </div>
-    <!-- Fin de card -->
-  </c-card-body>
-</c-card>
+          </div>
+          <!-- Fin de card -->
+        </c-card-body>
+      </c-card>

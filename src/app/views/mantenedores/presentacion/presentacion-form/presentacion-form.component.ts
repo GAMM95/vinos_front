@@ -17,12 +17,12 @@ import { PresentacionService } from '../../../../services/mantenedores/presentac
 import { Presentacion } from '../../../../models/presentacion';
 import { ComboService } from '../../../../services/combos/combo.service';
 import { UnidadVolumenCbo } from '../../../../models/dropdowns/unidadVolumenCbo';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-presentacion-form',
   standalone: true,
-  imports: [ReactiveFormsModule, FormModule, ButtonModule, CommonModule],
+  imports: [ReactiveFormsModule, FormModule, ButtonModule],
   templateUrl: './presentacion-form.component.html',
   styleUrls: ['./presentacion-form.component.scss'],
 })

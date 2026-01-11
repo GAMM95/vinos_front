@@ -13,7 +13,7 @@ import {
   Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { UsuarioService } from '../../../../services/sistema/usuario/usuario.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { Usuario } from '../../../../models/usuario';
@@ -22,7 +22,7 @@ import { EyeToggleComponent } from '../../../../shared/components/eye-toggle/eye
 @Component({
   selector: 'app-restablecer-contrasena-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, EyeToggleComponent],
+  imports: [ReactiveFormsModule, EyeToggleComponent],
   templateUrl: './restablecer-contrasena-form.component.html',
   styleUrl: './restablecer-contrasena-form.component.scss',
 })

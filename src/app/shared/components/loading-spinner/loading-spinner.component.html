@@ -1,8 +1,11 @@
-<div *ngIf="visible" class="text-center py-5">
-  <div class="spinner-border text-info" [style.width]="size" [style.height]="size">
+@if (visible) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-info" [style.width]="size" [style.height]="size">
+    </div>
+    @if (text) {
+      <p class="mt-3 text-info">
+        {{ text }}
+      </p>
+    }
   </div>
-
-  <p *ngIf="text" class="mt-3 text-info">
-    {{ text }}
-  </p>
-</div>
+}

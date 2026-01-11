@@ -22,7 +22,7 @@ import {
 } from '@coreui/angular';
 
 import { IconDirective } from '@coreui/icons-angular';
-import { CommonModule } from '@angular/common';
+
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { ProveedorFormComponent } from './proveedor-form/proveedor-form.component';
 import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
@@ -33,33 +33,28 @@ import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
   templateUrl: './proveedor.component.html',
   styleUrls: ['./proveedor.component.scss'],
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     FormsModule,
     IconDirective,
-
     AccordionComponent,
     AccordionItemComponent,
     TemplateIdDirective,
     CardComponent,
     CardHeaderComponent,
     CardBodyComponent,
-
     ModalComponent,
     ModalBodyComponent,
     ModalFooterComponent,
     ModalHeaderComponent,
     ModalTitleDirective,
     ModalToggleDirective,
-
     ButtonDirective,
     TooltipDirective,
-
     DataStatePanelComponent,
     ProveedorFormComponent,
     LoadingSpinnerComponent,
-    EmptyResultsComponent,
-  ],
+    EmptyResultsComponent
+],
 })
 export class ProveedorComponent {
   proveedores: Proveedor[] = [];

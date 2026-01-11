@@ -13,7 +13,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { FormModule, ButtonModule } from '@coreui/angular';
-import { CommonModule } from '@angular/common';
+
 import { Vino } from '../../../../models/vino';
 import { VinoService } from '../../../../services/mantenedores/vino/vino.service';
 import { CategoriaCbo } from '../../../../models/dropdowns/categoriaCbo';
@@ -22,7 +22,7 @@ import { ComboService } from '../../../../services/combos/combo.service';
 @Component({
   selector: 'app-vino-form',
   standalone: true,
-  imports: [ReactiveFormsModule, FormModule, ButtonModule, CommonModule],
+  imports: [ReactiveFormsModule, FormModule, ButtonModule],
   templateUrl: './vino-form.component.html',
   styleUrl: './vino-form.component.scss',
 })

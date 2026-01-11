@@ -1,7 +1,158 @@
+<!-- Modal de registro de sucursales -->
+<c-modal #modalSucursal [(visible)]="modalVisible" alignment="center" id="modalSucursal">
+  <!-- Cabecera del modal -->
+  <c-modal-header>
+    <h5>
+      {{ modo === 'crear' ? 'Registrar nueva sucursal' : 'Editar sucursal' }}
+    </h5>
+  </c-modal-header>
+  <!-- Fin de cabecera del modal -->
+
+  <!-- Cuerpo del modal -->
+  <c-modal-body>
+    <app-sucursal-form #formSucursalComponent [sucursal]="sucursalSeleccionado" (close)="cerrarFormularioSucursal()"
+      (refresh)="cargarSucursales()">
+    </app-sucursal-form>
+  </c-modal-body>
+  <!-- Fin de cuerpo del modal -->
+
+  <!-- Pie de pagina del modal -->
+  <c-modal-footer>
+    <!-- Cancelar formulario -->
+    <button cButton color="secondary" (click)="formSucursalComponent.cancelarFormulario()">
+      Cancelar
+    </button>
+
+    <!-- Botón de estado: Cerrar / Abrir sucursal -->
+    <button *ngIf="formSucursalComponent?.textoBotonEstado" cButton
+      [color]="formSucursalComponent.sucursal?.estado === 'ABIERTO' ? 'danger' : 'success'"
+      (click)="formSucursalComponent.cambiarEstado()">
+      {{ formSucursalComponent.textoBotonEstado }}
+    </button>
+
+    <!-- Guardar/Actualizar sucursal -->
+    <button cButton color="primary" (click)="formSucursalComponent.guardarSucursal()">
+      {{ formSucursalComponent.modo === 'crear' ? 'Registrar' : 'Actualizar' }}
+    </button>
+  </c-modal-footer>
+
+  <!-- Fin de pie de pagina del modal -->
+</c-modal>
+<!-- Fin de modal -->
+
 <!-- Panel informativo -->
-<!-- <app-data-state-panel [loading]="loading" [totalItems]="vinos.length" [error]="errorMessage"
-  infoText="En esta sección puedes visualizar y gestionar los vinos del sistema. Solo se permite inactivar vinos disponibles. El estado AGOTADO se gestiona automáticamente desde ventas."
-  emptyText="No existen vinos registrados actualmente. Puedes comenzar creando uno nuevo."
+@if (!searchControl.value) {
+<app-data-state-panel [loading]="loading" [totalItems]="sucursales.length" [error]="errorMessage"
+  infoText="En esta sección puedes visualizar y gestionar las sucursales del sistema."
+  emptyText="No existen sucursales registradas actualmente. Puedes comenzar creando una nueva."
   emptyImage="./assets/images/warn.png">
-</app-data-state-panel> -->
+</app-data-state-panel>
+}
 <!-- Fin de panel informativo -->
+
+
+<!-- Barra superior -->
+<div class="mb-4">
+  <div class="d-lg-flex justify-content-between align-items-center">
+
+    <!-- Caja de busqueda -->
+    <div class="col-12 col-md-6 col-lg-4 mb-2 mb-lg-0">
+      <div class="form-floating">
+        <input type="text" class="form-control" id="buscarSucursal" placeholder="Buscar sucursal"
+          [formControl]="searchControl" />
+        <label for="buscarSucursal">Buscar sucursales por nombre 🔎</label>
+      </div>
+    </div>
+    <!-- Fin de caja de búsqueda -->
+
+    <!-- Botón nueva sucursal -->
+    <div class="col-12 col-md-auto">
+      <button class="btn btn-primary text-white fw-bold px-3 py-2 w-100 w-md-auto" (click)="mostrarFormularioSucursal()"
+        [cModalToggle]="'modalSucursal'">
+        + Nuevo registro
+      </button>
+    </div>
+    <!-- Fin del botón nueva sucursal -->
+
+  </div>
+</div>
+<!-- Fin de barra superior -->
+
+<!-- Loading spinner -->
+<app-loading-spinner [visible]="loading" text="Cargando sucursales...">
+</app-loading-spinner>
+<!-- Fin del spinner -->
+
+<!-- Sin resultados -->
+<app-empty-results
+  [visible]="!loading && sucursales.length === 0 || (!loading && searchControl.value && sucursales.length === 0)"
+  text="No se encontraron sucursales disponibles." [searchTerm]="searchControl.value">
+</app-empty-results>
+<!-- Fin de sin resultados -->
+
+<!-- Lista de cards para sucursales -->
+@if (!loading) {
+
+
+<div class="row">
+  @for(suc of sucursales; track suc) {
+  <div class="col-12 col-md-6 mb-4">
+    <div class="card shadow-sm">
+
+      <!-- HEADER CON IMAGEN -->
+      <div class="position-relative">
+
+        <!-- Imagen -->
+        <img [src]="'assets/images/' + suc.nombre.toLowerCase() + '.jpg'" class="card-img-top"
+          style="height: 240px; object-fit: cover;" (error)="$event.target.src = 'assets/images/sucursal-default.png'"
+          alt="Imagen sucursal">
+
+        <!-- Overlay desktop: inferior con gradiente -->
+        <div class="position-absolute bottom-0 start-0 w-100 p-3 text-white d-none d-md-block"
+          style="background: linear-gradient(to top, rgba(0,0,0,0.95), transparent);">
+          <h4 class="fw-bold mb-1">{{ suc.nombre }}</h4>
+          <p class="mb-0"><strong>Ubicación:</strong> {{ suc.ubicacion }}</p>
+          <p class="mb-0"><strong>Estado:</strong> {{ suc.estado}}</p>
+
+          <!-- Botón editar desktop -->
+          <button class="btn btn-sm btn-outline-light position-absolute end-0 bottom-0 m-3" cTooltip="Editar sucursal"
+            cTooltipPlacement="top" (click)="mostrarFormularioSucursal(suc); $event.stopPropagation()">
+            <svg cIcon name="cilPen"></svg>
+          </button>
+        </div>
+
+        <!-- Overlay mobile: centrado -->
+        <div class="d-flex flex-column justify-content-center align-items-center text-center text-white
+                      position-absolute top-0 start-0 w-100 h-100 d-md-none"
+          style="background: rgba(0,0,0,0.5); cursor: pointer;" (click)="mostrarFormularioSucursal(suc)">
+          <h4 class="fw-bold mb-1">{{ suc.nombre }}</h4>
+          <p class="mb-0">{{ suc.ubicacion }}</p>
+          <p class="mb-0">{{ suc.estado}}</p>
+        </div>
+
+      </div>
+      <!-- FIN HEADER -->
+
+      <!-- CUERPO: mapa solo desktop -->
+      <div class="card-body p-0 d-none d-md-block">
+        @if (suc.latitud && suc.longitud) {
+        <div class="ratio ratio-21x9">
+          <iframe [src]="suc.mapaUrl" style="border:0;" loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        }
+        @if (!suc.latitud || !suc.longitud) {
+        <div class="alert alert-warning mt-2">
+          Esta sucursal no tiene coordenadas registradas.
+        </div>
+        }
+      </div>
+      <!-- FIN CUERPO -->
+
+    </div>
+  </div>
+  }
+</div>
+
+
+}

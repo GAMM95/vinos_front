@@ -89,13 +89,15 @@ export class LoginService {
   logout() {
     this.logger.info('🚪 [LoginService] Cerrando sesión...');
     this.idl.stop(); // Detiene el control de inactividad
+    // Limpieza de memoria
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
 
-    // Limpiar memoria
+    // Limpiar de estado  memoria
     this.perfilService.limpiarUsuario();
     this.loggedIn$.next(false);
 
+    // Navegar a la página de login
     this.router.navigate(['/login']);
   }
 
@@ -177,5 +179,4 @@ export class LoginService {
         })
       );
   }
-
 }

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   Component,
   Input,
@@ -25,11 +25,10 @@ import { soloDigitos } from '../../../../shared/utils/validators/solo-digitos.va
   selector: 'app-proveedor-form',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     FormModule,
-    ButtonModule,
-  ],
+    ButtonModule
+],
   templateUrl: './proveedor-form.component.html',
   styleUrls: ['./proveedor-form.component.scss'],
 })

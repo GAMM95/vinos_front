@@ -7,7 +7,7 @@ import {
   AbstractControl,
   ValidationErrors,
 } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { DataStatePanelComponent } from '../../../../shared/components/data-state-panel/data-state-panel.component';
 import { UsuarioService } from '../../../../services/sistema/usuario/usuario.service';
 import { LoggerService } from '../../../../core/services/logger.service';
@@ -19,12 +19,11 @@ import { EyeToggleComponent } from '../../../../shared/components/eye-toggle/eye
   selector: 'app-cambiar-contrasena',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     DataStatePanelComponent,
     PasswordStrengthComponent,
-    EyeToggleComponent,
-  ],
+    EyeToggleComponent
+],
   templateUrl: './cambiar-contrasena.component.html',
   styleUrls: ['./cambiar-contrasena.component.scss'],
 })

@@ -71,26 +71,34 @@
 
                     <span cInputGroupText style="width: 45px;">
                       <!-- Icono para campo vacío -->
-                      <span *ngIf="!form.get('username')?.value && usernameStatus !== 'checking'"
-                        class="position-absolute top-50 end-0 translate-middle-y me-3 text-secondary">
-                        <svg cIcon name="cilQuestion" class="text-secondary"></svg>
-                      </span>
+                      @if (!form.get('username')?.value && usernameStatus !== 'checking') {
+                        <span
+                          class="position-absolute top-50 end-0 translate-middle-y me-3 text-secondary">
+                          <svg cIcon name="cilQuestion" class="text-secondary"></svg>
+                        </span>
+                      }
 
                       <!-- Estados -->
-                      <span *ngIf="usernameStatus === 'available'"
-                        class="position-absolute top-50 end-0 translate-middle-y me-3 text-success">
-                        <svg cIcon name="cilThumbUp" class="text-success"></svg>
-                      </span>
+                      @if (usernameStatus === 'available') {
+                        <span
+                          class="position-absolute top-50 end-0 translate-middle-y me-3 text-success">
+                          <svg cIcon name="cilThumbUp" class="text-success"></svg>
+                        </span>
+                      }
 
-                      <span *ngIf="usernameStatus === 'taken'"
-                        class="position-absolute top-50 end-0 translate-middle-y me-3 text-danger">
-                        <svg cIcon name="cilThumbDown" class="text-danger"></svg>
-                      </span>
+                      @if (usernameStatus === 'taken') {
+                        <span
+                          class="position-absolute top-50 end-0 translate-middle-y me-3 text-danger">
+                          <svg cIcon name="cilThumbDown" class="text-danger"></svg>
+                        </span>
+                      }
 
-                      <span *ngIf="usernameStatus === 'checking'"
-                        class="position-absolute top-50 end-0 translate-middle-y me-3 text-primary">
-                        <span class="spinner-border spinner-border-sm"></span>
-                      </span>
+                      @if (usernameStatus === 'checking') {
+                        <span
+                          class="position-absolute top-50 end-0 translate-middle-y me-3 text-primary">
+                          <span class="spinner-border spinner-border-sm"></span>
+                        </span>
+                      }
                     </span>
                   </c-input-group>
                 </div>
@@ -102,41 +110,45 @@
                   </span>
                   <input #passwordInput cFormControl type="password" formControlName="password"
                     placeholder="Contraseña" />
-                  <span cInputGroupText style="width: 35px;">
-                    <app-eye-toggle [inputRef]="passwordInput"></app-eye-toggle>
-                  </span>
-                </c-input-group>
+                    <span cInputGroupText style="width: 35px;">
+                      <app-eye-toggle [inputRef]="passwordInput"></app-eye-toggle>
+                    </span>
+                  </c-input-group>
 
-                <!-- Botón -->
-                <div class="d-flex justify-content-center mt-3">
-                  <button cButton color="primary" type="submit" [disabled]="loading || usernameStatus === 'taken'">
-                    {{ loading ? 'Registrando...' : 'Crear Cuenta' }}
-                  </button>
-                </div>
+                  <!-- Botón -->
+                  <div class="d-flex justify-content-center mt-3">
+                    <button cButton color="primary" type="submit" [disabled]="loading || usernameStatus === 'taken'">
+                      {{ loading ? 'Registrando...' : 'Crear Cuenta' }}
+                    </button>
+                  </div>
 
-                <!-- Regresar al login -->
-                <div class="text-center mt-3">
-                  <a routerLink="/login" class="text-decoration-none text-body-secondary">
-                    ¿Ya tienes una cuenta?
-                  </a>
-                </div>
+                  <!-- Regresar al login -->
+                  <div class="text-center mt-3">
+                    <a routerLink="/login" class="text-decoration-none text-body-secondary">
+                      ¿Ya tienes una cuenta?
+                    </a>
+                  </div>
 
 
-                <!-- Mensajes -->
-                <div *ngIf="success" class="alert alert-success text-center mt-3">
-                  Registro exitoso 🎉 <br>
-                  Solicite al administrador activar tu cuenta.
-                </div>
+                  <!-- Mensajes -->
+                  @if (success) {
+                    <div class="alert alert-success text-center mt-3">
+                      Registro exitoso 🎉 <br>
+                      Solicite al administrador activar tu cuenta.
+                    </div>
+                  }
 
-                <div *ngIf="error" class="alert alert-danger text-center mt-3">
-                  Error al registrar. Inténtalo de nuevo.
-                </div>
+                  @if (error) {
+                    <div class="alert alert-danger text-center mt-3">
+                      Error al registrar. Inténtalo de nuevo.
+                    </div>
+                  }
 
-              </form>
-            </c-card-body>
-          </c-card>
-        </c-col>
-      </c-row>
-    </c-container>
+                </form>
+              </c-card-body>
+            </c-card>
+          </c-col>
+        </c-row>
+      </c-container>
+    </div>
   </div>
-</div>

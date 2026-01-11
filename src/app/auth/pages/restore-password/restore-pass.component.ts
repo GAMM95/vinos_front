@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { IconDirective } from '@coreui/icons-angular';
 import {
   ButtonDirective,
@@ -30,7 +30,6 @@ import { PasswordStrengthComponent } from '../../../shared/components/password-s
   selector: 'app-restore-pass',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     IconDirective,
     ButtonDirective,
@@ -43,8 +42,8 @@ import { PasswordStrengthComponent } from '../../../shared/components/password-s
     InputGroupTextDirective,
     RowComponent,
     EyeToggleComponent,
-    PasswordStrengthComponent,
-  ],
+    PasswordStrengthComponent
+],
   templateUrl: './restore-pass.component.html',
   styleUrl: './restore-pass.component.scss',
 })
