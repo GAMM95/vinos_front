@@ -6,6 +6,7 @@ import { LoggerService } from '../../core/services/logger.service';
 import { ResponseVO } from '../../core/models/response-vo.model';
 import { UnidadVolumenCbo } from '../../models/dropdowns/unidadVolumenCbo';
 import { CategoriaCbo } from '../../models/dropdowns/categoriaCbo';
+import { SucursalCbo } from '../../models/dropdowns/sucursalCbo';
 
 @Injectable({
   providedIn: 'root',
@@ -36,6 +37,19 @@ export class ComboService {
         map((res) => res.data as CategoriaCbo[]),
         catchError((err) => {
           this.logger.error('❌ [ComboService] listarCboCategoria:', err);
+          return of([]);
+        })
+      );
+  }
+
+  /** Combo de sucursales */
+  listarCboSucursal() {
+    return this.http
+      .get<ResponseVO<SucursalCbo[]>>(`${this.baseUrl}/sucursal`)
+      .pipe(
+        map((res) => res.data as SucursalCbo[]),
+        catchError((err) => {
+          this.logger.error('❌ [ComboService] listarCboSucursal:', err);
           return of([]);
         })
       );

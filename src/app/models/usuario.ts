@@ -1,5 +1,6 @@
 import { Rol } from './enum/rol';
 import { Persona } from './persona';
+import { Sucursal } from './sucursal';
 
 export interface Usuario {
   idUsuario: number;
@@ -11,6 +12,7 @@ export interface Usuario {
   estado: string;
   rutaFoto?: string | null;
   nombreCompleto?: string;
+  sucursal?: Sucursal;
   /** Propiedad calculada para mostrar foto en el front */
   urlFoto?: string;
 }

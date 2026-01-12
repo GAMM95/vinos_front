@@ -8,7 +8,7 @@
 
   <c-modal-body>
     <app-proveedor-form #formProveedorComponent [proveedor]="proveedorSeleccionado"
-    (close)="cerrarFormularioProveedor()" (refresh)="cargarProveedores()"></app-proveedor-form>
+      (close)="cerrarFormularioProveedor()" (refresh)="cargarProveedores()"></app-proveedor-form>
   </c-modal-body>
 
   <c-modal-footer>
@@ -22,13 +22,12 @@
 
 <!-- Panel informativo -->
 @if (!searchControl.value) {
-  <app-data-state-panel [loading]="loading" [totalItems]="proveedores.length"
-  [error]="errorMessage" infoText="Administra fácilmente los proveedores registrados. 
+<app-data-state-panel [loading]="loading" [totalItems]="proveedores.length" [error]="errorMessage" infoText="Administra fácilmente los proveedores registrados. 
      Desde este panel podrás crear nuevos proveedores, editar su información
      y activar o inactivar un proveedor con un solo clic."
-    emptyText="No existen proveedores registrados actualmente. Puedes comenzar creando uno nuevo."
-    emptyImage="./assets/images/warn.png">
-  </app-data-state-panel>
+  emptyText="No existen proveedores registrados actualmente. Puedes comenzar creando uno nuevo."
+  emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
 }
 <!-- Fin de panel informativo -->
 
@@ -41,107 +40,113 @@
       <div class="form-floating">
         <input type="text" class="form-control" id="buscarProveedor" placeholder="Buscar proveedor"
           [formControl]="searchControl" />
-          <label for="buscarProveedor">Buscar proveedor 🔎</label>
-        </div>
+        <label for="buscarProveedor">Buscar proveedor 🔎</label>
       </div>
-
-      <!-- Botón nuevo proveedor -->
-      <button class="btn btn-primary text-white fw-bold px-3 py-2" style="max-width: 200px;"
-        (click)="mostrarFormularioProveedor()" [cModalToggle]="'modalProveedor'">
-        + Nuevo proveedor
-      </button>
     </div>
+
+    <!-- Botón nuevo proveedor -->
+    <button class="btn btn-primary text-white fw-bold px-3 py-2" style="max-width: 200px;"
+      (click)="mostrarFormularioProveedor()" [cModalToggle]="'modalProveedor'">
+      + Nuevo proveedor
+    </button>
   </div>
+</div>
 
-  <!-- Loading -->
-  <app-loading-spinner [visible]="loading" text="Cargando proveedores..."></app-loading-spinner>
-  <!-- Fin del spinner -->
+<!-- Loading -->
+<app-loading-spinner [visible]="loading" text="Cargando proveedores..."></app-loading-spinner>
+<!-- Fin del spinner -->
 
-  <!-- Sin resultados -->
-  <app-empty-results
-    [visible]="!loading && proveedores.length === 0 || (!loading && searchControl.value && proveedores.length === 0)"
+<!-- Sin resultados -->
+<app-empty-results
+  [visible]="!loading && proveedores.length === 0 || (!loading && searchControl.value && proveedores.length === 0)"
   text="No se encontraron proveedores disponibles." [searchTerm]="searchControl.value"></app-empty-results>
-  <!-- Fin de sin resultados -->
+<!-- Fin de sin resultados -->
 
-  <!-- LISTA DE CARDS -->
-  @if (!loading) {
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-2 g-4">
-      @for (prov of proveedores; track prov) {
-        <div class="col">
-          <c-card class="shadow-sm h-100">
-            <!-- Encabezado del card -->
-            <c-card-header class="d-flex align-items-center justify-content-between">
-              <div class="d-flex flex-column">
-                <span class="fw-bold fs-5">
-                  {{ prov.razonSocial }}
-                </span>
-                <span class="text-body-secondary">
-                  Código: {{ prov.codProveedor }}
-                </span>
+<!-- LISTA DE CARDS -->
+@if (!loading) {
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-2 g-4">
+  @for (prov of proveedores; track prov) {
+  <div class="col">
+    <c-card class="shadow-sm h-100">
+      <!-- Encabezado del card -->
+      <c-card-header class="d-flex align-items-center justify-content-between">
+        <div class="d-flex flex-column">
+          <span class="fw-bold fs-5">
+            {{ prov.razonSocial }}
+          </span>
+          <span class="text-body-secondary">
+            Código: {{ prov.codProveedor }}
+          </span>
+        </div>
+        <!-- Switch estado -->
+        <div class="form-check form-switch d-flex align-items-center gap-2 cursor-pointer">
+          <input type="checkbox" role="switch" class="form-check-input" [checked]="prov.estado === 'ACTIVO'"
+            [disabled]="loadingSwitch === prov.idProveedor || (prov.estado !== 'ACTIVO' && prov.estado !== 'INACTIVO')"
+            (change)="onToggleEstado(prov)" />
+          <label class="form-check-label cursor-pointer mb-0">
+            {{ prov.estado === 'ACTIVO' ? 'Inactivar' : 'Activar' }}
+          </label>
+          @if (loadingSwitch === prov.idProveedor) {
+          <span class="ms-2">
+            <span class="spinner-border spinner-border-sm"></span>
+          </span>
+          }
+        </div>
+      </c-card-header>
+      <!-- Cuerpo del card -->
+      <c-card-body>
+        <!-- Accordion dentro del card (independiente por proveedor) -->
+        <c-accordion flush>
+          <c-accordion-item #item="cAccordionItem" [visible]="false">
+            <!-- HEADER con flecha -->
+            <ng-template cTemplateId="accordionHeaderTemplate">
+              <button cAccordionButton class="accordion-button collapsed fw-semibold text-info" type="button"
+                (click)="item.toggleItem()">
+                Información del proveedor
+              </button>
+            </ng-template>
+            <!-- BODY -->
+            <ng-template cTemplateId="accordionBodyTemplate">
+              <div class="accordion-body p-0 pt-2">
+                <p class="text-muted mb-0">
+                  <strong>RUC:</strong> {{ prov.ruc }}<br />
+                  <strong>Contacto:</strong> {{ prov.contacto || 'No registrado' }}<br />
+                  <strong>Origen:</strong> {{ prov.origen }}<br />
+                  <strong>Ubicación:</strong> {{ prov.ubicacion || 'No registrado' }}<br />
+                  <strong>Estado:</strong>
+                  <span class="fw-semibold" [class.text-success]="prov.estado === 'ACTIVO'"
+                    [class.text-danger]="prov.estado === 'INACTIVO'">
+                    {{ prov.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </p>
               </div>
-              <!-- Switch estado -->
-              <div class="form-check form-switch d-flex align-items-center gap-2 cursor-pointer">
-                <input type="checkbox" role="switch" class="form-check-input" [checked]="prov.estado === 'ACTIVO'"
-                  [disabled]="loadingSwitch === prov.idProveedor || (prov.estado !== 'ACTIVO' && prov.estado !== 'INACTIVO')"
-                  (change)="onToggleEstado(prov)" />
-                  <label class="form-check-label cursor-pointer mb-0">
-                    {{ prov.estado === 'ACTIVO' ? 'Inactivar' : 'Activar' }}
-                  </label>
-                  @if (loadingSwitch === prov.idProveedor) {
-                    <span class="ms-2">
-                      <span class="spinner-border spinner-border-sm"></span>
-                    </span>
-                  }
-                </div>
-              </c-card-header>
-              <!-- Cuerpo del card -->
-              <c-card-body>
-                <!-- Accordion dentro del card (independiente por proveedor) -->
-                <c-accordion flush>
-                  <c-accordion-item #item="cAccordionItem" [visible]="false">
-                    <!-- HEADER con flecha -->
-                    <ng-template cTemplateId="accordionHeaderTemplate">
-                      <button cAccordionButton class="accordion-button collapsed fw-semibold text-info" type="button"
-                        (click)="item.toggleItem()">
-                        Información del proveedor
-                      </button>
-                    </ng-template>
-                    <!-- BODY -->
-                    <ng-template cTemplateId="accordionBodyTemplate">
-                      <div class="accordion-body p-0 pt-2">
-                        <p class="text-muted mb-0">
-                          <strong>RUC:</strong> {{ prov.ruc }}<br />
-                          <strong>Contacto:</strong> {{ prov.contacto || 'No registrado' }}<br />
-                          <strong>Origen:</strong> {{ prov.origen }}<br />
-                          <strong>Ubicación:</strong> {{ prov.ubicacion || 'No registrado' }}<br />
-                          <strong>Estado:</strong>
-                          <span class="fw-semibold" [class.text-success]="prov.estado === 'ACTIVO'"
-                            [class.text-danger]="prov.estado === 'INACTIVO'">
-                            {{ prov.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}
-                          </span>
-                        </p>
-                      </div>
-                    </ng-template>
-                  </c-accordion-item>
-                </c-accordion>
-                <!-- Botón de acciones -->
-                <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between">
-                  <div class="d-flex align-items-center ms-auto gap-2">
-                    <!-- Botón registrar catálogo -->
-                    <button class="btn btn-outline-primary btn-sm" (click)="registrarCatalogo()" cButton class="float-end"
-                      color="primary" cTooltip="Registrar catálogo" cTooltipPlacement="top">
-                      <svg cIcon name="cilInbox"></svg>
-                    </button>
-                    <!-- Botón editar -->
-                    <button (click)="mostrarFormularioProveedor(prov)" class="btn btn-outline-warning btn-sm" cButton
-                      class="float-end" color="warning" cTooltip="Editar proveedor" cTooltipPlacement="top">
-                      <svg cIcon name="cilPen"></svg>
-                    </button>
-                  </div>
-                </div>
-              </c-card-body>
-            </c-card>
+            </ng-template>
+          </c-accordion-item>
+        </c-accordion>
+        <!-- Botón de acciones -->
+        <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center ms-auto gap-3">
+            <!-- Botón registrar catálogo -->
+            <button class="btn btn-outline-primary btn-sm" (click)="registrarCatalogo()" cButton class="float-end"
+              color="primary" cTooltip="Registrar catálogo" cTooltipPlacement="top">
+              <svg cIcon name="cilInbox"></svg>
+            </button>
+            <!-- Botón registrar catálogo -->
+            <button class="btn btn-outline-primary btn-sm" (click)="visualizarCatalogo()" cButton class="float-end" color="light"
+              cTooltip="visualizar catálogo" cTooltipPlacement="top">
+              <!-- Ícono de imagen personalizada -->
+              <img src="assets/icons/eye-open.svg" width="20" height="20" class="eye-icon" alt="Ojo" />
+            </button>
+            <!-- Botón editar -->
+            <button (click)="mostrarFormularioProveedor(prov)" class="btn btn-outline-warning btn-sm" cButton
+              class="float-end" color="warning" cTooltip="Editar proveedor" cTooltipPlacement="top">
+              <svg cIcon name="cilPen"></svg>
+            </button>
           </div>
-        }
-      </div>
-    }
+        </div>
+      </c-card-body>
+    </c-card>
+  </div>
+  }
+</div>
+}

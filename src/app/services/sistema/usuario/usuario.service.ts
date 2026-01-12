@@ -61,10 +61,16 @@ export class UsuarioService {
       );
   }
 
-  /** Activar usuario */
-  activarUsuario(id: number) {
+  /** Activar usuario y asignar sucursal */
+  activarUsuario(id: number, idSucursal?: number) {
+    // Preparar params opcional, solo enviar si existe
+    const params: { [key: string]: string } = {};
+    if (idSucursal != null) {
+      params['idSucursal'] = idSucursal.toString();
+    }
+
     return this.http
-      .patch<ResponseVO>(`${this.baseUrl}/${id}/activar`, {})
+      .patch<ResponseVO>(`${this.baseUrl}/${id}/activar`, null, { params })
       .pipe(
         tap((res) => {
           this.logger.info(
@@ -215,5 +221,52 @@ export class UsuarioService {
         return of(null);
       })
     );
+  }
+
+  /** Listar usuarios con paginación */
+  listarUsuariosPaginados(pagina: number = 1, limite: number = 10) {
+    return this.http
+      .get<ResponseVO<UsuarioView[]>>(`${this.baseUrl}/paginado`, {
+        params: {
+          pagina: pagina.toString(),
+          limite: limite.toString(),
+        },
+      })
+      .pipe(
+        map((res) => {
+          const data = res.data || [];
+          const totalPaginas = (res as any).totalPaginas || 1; // totalPaginas viene en ResponseVO
+          const totalRegistros = (res as any).totalRegistros || 0;
+
+          const usuarios = data.map((u) => ({
+            ...u,
+            urlFoto:
+              u.rutaFoto && u.rutaFoto.trim() !== ''
+                ? `${environment.apiUrl}${u.rutaFoto}`
+                : 'assets/images/avatarSinFoto.png',
+          }));
+
+          return {
+            usuarios,
+            pagina,
+            limite,
+            totalPaginas,
+            totalRegistros,
+          };
+        }),
+        catchError((err) => {
+          this.logger.error(
+            '❌ [UsuarioService] listarUsuariosPaginados:',
+            err
+          );
+          return of({
+            usuarios: [],
+            pagina,
+            limite,
+            totalPaginas: 1,
+            totalRegistros: 0,
+          });
+        })
+      );
   }
 }

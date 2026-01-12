@@ -53,8 +53,8 @@ import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
     DataStatePanelComponent,
     ProveedorFormComponent,
     LoadingSpinnerComponent,
-    EmptyResultsComponent
-],
+    EmptyResultsComponent,
+  ],
 })
 export class ProveedorComponent {
   proveedores: Proveedor[] = [];
@@ -194,5 +194,10 @@ export class ProveedorComponent {
 
   registrarCatalogo() {
     console.log('Abriendo formulario de registro de catálogo...');
+  }
+
+  /** Visualizar catálogo */
+  visualizarCatalogo() {
+    console.log('Abriendo formulario de visualización de catálogo...');
   }
 }

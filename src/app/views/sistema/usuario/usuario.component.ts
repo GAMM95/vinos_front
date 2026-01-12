@@ -1,6 +1,6 @@
 import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
-
 import { UsuarioService } from '../../../services/sistema/usuario/usuario.service';
 import { Usuario } from '../../../models/usuario';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
@@ -27,6 +27,10 @@ import {
   AccordionComponent,
   AccordionItemComponent,
   TemplateIdDirective,
+  PaginationComponent,
+  PageItemDirective,
+  PageLinkDirective,
+  PaginationModule,
 } from '@coreui/angular';
 import { UsuarioFormComponent } from './usuario-form/usuario-form.component';
 import { RestablecerContrasenaFormComponent } from './restablecer-contrasena-form/restablecer-contrasena-form.component';
@@ -40,6 +44,7 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
   templateUrl: './usuario.component.html',
   styleUrls: ['./usuario.component.scss'],
   imports: [
+    CommonModule,
     IconDirective,
     CardComponent,
     CardHeaderComponent,
@@ -67,10 +72,21 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
     AccordionItemComponent,
     TemplateIdDirective,
     LoadingSpinnerComponent,
-    EmptyResultsComponent
-],
+    EmptyResultsComponent,
+
+    PaginationComponent,
+    PageItemDirective,
+    PageLinkDirective,
+    PaginationModule,
+  ],
 })
 export class UsuarioComponent implements OnInit, AfterViewInit {
+  // Paginas y paginacion
+  paginaActual = 1;
+  limite = 5;
+  totalPaginas = 1;
+  totalRegistros = 0;
+
   usuarios: Usuario[] = []; // Lista de usuarios
   usuariosView: UsuarioView[] = []; // Lista de usuarios con vista
 
@@ -110,45 +126,105 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   }
 
   /** Obtiene la lista completa de usuarios */
+  // cargarUsuarios(): void {
+  //   this.loading = true;
+
+  //   this.logger.debug('🔄 Cargando usuarios...');
+  //   this.usuarioService.listarUsuarios().subscribe({
+  //     next: (data) => {
+  //       this.usuariosView = data;
+  //       this.loading = false;
+  //       this.logger.info(`✅ Se cargaron ${data.length} usuarios`);
+  //     },
+  //     error: (err) => {
+  //       this.usuariosView = [];
+  //       this.loading = false;
+  //       this.errorMessage =
+  //         'No fue posible cargar la información de las usuarios vendedores registrados en este momento. ' +
+  //         'Verifica tu conexión o intenta nuevamente más tarde.';
+  //       this.logger.error('❌ Error al cargar usuarios', err);
+  //       alert('Error al cargar la lista de usuarios.');
+  //     },
+  //   });
+  // }
+
+  /** Carga los usuarios de una página específica */
   cargarUsuarios(): void {
     this.loading = true;
 
-    this.logger.debug('🔄 Cargando usuarios...');
-    this.usuarioService.listarUsuarios().subscribe({
-      next: (data) => {
-        this.usuariosView = data;
-        this.loading = false;
-        this.logger.info(`✅ Se cargaron ${data.length} usuarios`);
-      },
-      error: (err) => {
-        this.usuariosView = [];
-        this.loading = false;
-        this.errorMessage =
-          'No fue posible cargar la información de las usuarios vendedores registrados en este momento. ' +
-          'Verifica tu conexión o intenta nuevamente más tarde.';
-        this.logger.error('❌ Error al cargar usuarios', err);
-        alert('Error al cargar la lista de usuarios.');
-      },
-    });
+    this.logger.debug(`🔄 Cargando usuarios - página ${this.paginaActual}...`);
+    this.usuarioService
+      .listarUsuariosPaginados(this.paginaActual, this.limite)
+      .subscribe({
+        next: (res) => {
+          this.usuariosView = res.usuarios; // usuarios de la página
+          this.totalPaginas = res.totalPaginas; // total de páginas
+          this.totalRegistros = res.totalRegistros; // total de registros
+          this.loading = false;
+          this.errorMessage = null; // limpiar mensaje de error si todo OK
+          this.logger.info(
+            `✅ Página ${this.paginaActual} cargada, ${res.usuarios.length} usuarios`
+          );
+        },
+        error: (err) => {
+          this.usuariosView = [];
+          this.loading = false;
+          this.errorMessage =
+            'No fue posible cargar la página de usuarios. Intenta nuevamente más tarde.'; // preservando errorMessage
+          this.logger.error('❌ Error al cargar usuarios paginados', err);
+        },
+      });
   }
 
-  /** Dar de alta a usuario por su ID */
-  activar(usuarioId: number) {
-    this.logger.info(`🔧 Activando usuario ID: ${usuarioId}`);
+  /** Cambiar página */
+  cambiarPagina(pagina: number) {
+    if (pagina < 1 || pagina > this.totalPaginas) return;
+    this.paginaActual = pagina;
+    this.cargarUsuarios();
+  }
 
-    this.usuarioService.activarUsuario(usuarioId).subscribe({
-      next: (res) => {
-        if (!res) return;
-        this.logger.debug(`✅ [UsuarioComponent] ${res.message}`);
-        alert(res.message);
-        if (res.success) this.cargarUsuarios();
-      },
-      error: (err) => {
-        const mensaje = err.error?.message || 'Error al activar usuario';
-        this.logger.error(`❌ Error al activar usuario ${usuarioId}`, err);
-        alert(mensaje);
-      },
-    });
+  /** Siguiente página */
+  siguientePagina() {
+    if (this.paginaActual < this.totalPaginas) {
+      this.paginaActual++;
+      this.cargarUsuarios();
+    }
+  }
+
+  /** Página anterior */
+  paginaAnterior() {
+    if (this.paginaActual > 1) {
+      this.paginaActual--;
+      this.cargarUsuarios();
+    }
+  }
+  /** Dar de alta a usuario por su ID */
+  activar(usuario: UsuarioView) {
+    if (!usuario.idUsuario || !usuario.idSucursal) {
+      alert('No se puede activar el usuario: falta información de Sucursal.');
+      return;
+    }
+
+    this.logger.info(`🔧 Activando usuario ID: ${usuario.idUsuario}`);
+
+    this.usuarioService
+      .activarUsuario(usuario.idUsuario, usuario.idSucursal)
+      .subscribe({
+        next: (res) => {
+          if (!res) return;
+          this.logger.debug(`✅ [UsuarioComponent] ${res.message}`);
+          alert(res.message);
+          if (res.success) this.cargarUsuarios();
+        },
+        error: (err) => {
+          const mensaje = err.error?.message || 'Error al activar usuario';
+          this.logger.error(
+            `❌ Error al activar usuario ${usuario.idUsuario}`,
+            err
+          );
+          alert(mensaje);
+        },
+      });
   }
 
   /** Dar de baja a usuario por su ID */
