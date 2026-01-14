@@ -25,7 +25,9 @@ import { IconDirective } from '@coreui/icons-angular';
 
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { ProveedorFormComponent } from './proveedor-form/proveedor-form.component';
+import { CatalogoFormComponent } from './catalogo-form/catalogo-form.component';
 import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
+import { LoggerService } from '../../../core/services/logger.service';
 
 @Component({
   selector: 'app-proveedor',
@@ -52,6 +54,7 @@ import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
     TooltipDirective,
     DataStatePanelComponent,
     ProveedorFormComponent,
+    CatalogoFormComponent,
     LoadingSpinnerComponent,
     EmptyResultsComponent,
   ],
@@ -67,13 +70,18 @@ export class ProveedorComponent {
 
   // Estados para el formulario de edición
   proveedorSeleccionado: Proveedor | null = null;
+  proveedorCatalogo: Proveedor | null = null;
   modalVisible = false;
+  modalCatalogo = false;
 
   // Modal
   @ViewChild('modalProveedor') modalProveedor!: ModalComponent;
 
   // Constructor
-  constructor(private proveedorService: ProveedorService) {}
+  constructor(
+    private proveedorService: ProveedorService,
+    private logger: LoggerService
+  ) {}
 
   // Inicializar componente
   ngOnInit(): void {
@@ -192,8 +200,17 @@ export class ProveedorComponent {
     this.proveedorSeleccionado = null;
   }
 
-  registrarCatalogo() {
-    console.log('Abriendo formulario de registro de catálogo...');
+  /** Abrir formulario de registro de catálogo */
+  registrarCatalogo(prov: Proveedor) {
+    console.log('Abriendo formulario de registro de catálogo...', prov);
+    this.proveedorCatalogo = prov || null;
+    this.modalCatalogo = true;
+  }
+
+  /** Cerrar formulario de registro de catálogo */
+  cerrarFormularioCatalogo() {
+    console.log('Cerrando formulario de registro de catálogo...');
+    this.modalCatalogo = false;
   }
 
   /** Visualizar catálogo */

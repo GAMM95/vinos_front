@@ -38,6 +38,8 @@ import { UsuarioView } from '../../../models/views/usuarioView';
 import { LoggerService } from '../../../core/services/logger.service';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
+import { SucursalCbo } from '../../../models/dropdowns/sucursalCbo';
+import { ComboService } from '../../../services/combos/combo.service';
 @Component({
   selector: 'app-usuario',
   standalone: true,
@@ -89,6 +91,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
 
   usuarios: Usuario[] = []; // Lista de usuarios
   usuariosView: UsuarioView[] = []; // Lista de usuarios con vista
+  sucursales: SucursalCbo[] = []; // Lista de sucursales para el combo
 
   loading = true; // Control del loading
   errorMessage: string | null = null; // Mensaje de error
@@ -99,6 +102,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
 
   constructor(
     private usuarioService: UsuarioService,
+    private comboService: ComboService,
     private logger: LoggerService
   ) {}
 
@@ -110,6 +114,13 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   /** Carga inicial de datos cuando la vista está lista */
   ngAfterViewInit(): void {
     this.cargarUsuarios();
+    this.cargarSucursales();
+  }
+
+  cargarSucursales() {
+    this.comboService.listarCboSucursal().subscribe((res) => {
+      this.sucursales = res;
+    });
   }
 
   /** Configuración de búsqueda */
@@ -125,28 +136,19 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       });
   }
 
-  /** Obtiene la lista completa de usuarios */
-  // cargarUsuarios(): void {
-  //   this.loading = true;
+  asignarSucursal(usuario: UsuarioView) {
+  if (!usuario.idSucursal) return;
 
-  //   this.logger.debug('🔄 Cargando usuarios...');
-  //   this.usuarioService.listarUsuarios().subscribe({
-  //     next: (data) => {
-  //       this.usuariosView = data;
-  //       this.loading = false;
-  //       this.logger.info(`✅ Se cargaron ${data.length} usuarios`);
-  //     },
-  //     error: (err) => {
-  //       this.usuariosView = [];
-  //       this.loading = false;
-  //       this.errorMessage =
-  //         'No fue posible cargar la información de las usuarios vendedores registrados en este momento. ' +
-  //         'Verifica tu conexión o intenta nuevamente más tarde.';
-  //       this.logger.error('❌ Error al cargar usuarios', err);
-  //       alert('Error al cargar la lista de usuarios.');
-  //     },
-  //   });
-  // }
+  this.usuarioService.activarUsuario(usuario.idUsuario, usuario.idSucursal)
+    .subscribe((res) => {
+      if (res.success) {
+        this.logger.info(`Sucursal asignada a ${usuario.username}: ${res.message}`);
+      } else {
+        this.logger.error(`Error asignando sucursal a ${usuario.username}: ${res.message}`);
+      }
+      this.cargarUsuarios(); // opcional, refresca la tabla
+    });
+}
 
   /** Carga los usuarios de una página específica */
   cargarUsuarios(): void {

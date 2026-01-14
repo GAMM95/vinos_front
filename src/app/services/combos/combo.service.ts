@@ -7,6 +7,8 @@ import { ResponseVO } from '../../core/models/response-vo.model';
 import { UnidadVolumenCbo } from '../../models/dropdowns/unidadVolumenCbo';
 import { CategoriaCbo } from '../../models/dropdowns/categoriaCbo';
 import { SucursalCbo } from '../../models/dropdowns/sucursalCbo';
+import { VinoCbo } from '../../models/dropdowns/vinoCbo';
+import { PresentacionCbo } from '../../models/dropdowns/presentacionCbo';
 
 @Injectable({
   providedIn: 'root',
@@ -50,6 +52,30 @@ export class ComboService {
         map((res) => res.data as SucursalCbo[]),
         catchError((err) => {
           this.logger.error('❌ [ComboService] listarCboSucursal:', err);
+          return of([]);
+        })
+      );
+  }
+
+  /** Combo de vinos*/
+  listarCboVino() {
+    return this.http.get<ResponseVO<VinoCbo[]>>(`${this.baseUrl}/vino`).pipe(
+      map((res) => res.data as VinoCbo[]),
+      catchError((err) => {
+        this.logger.error('❌ [ComboService] listarCboVino:', err);
+        return of([]);
+      })
+    );
+  }
+
+  /** Combo de presentaciones*/
+  listarCboPresentacion() {
+    return this.http
+      .get<ResponseVO<PresentacionCbo[]>>(`${this.baseUrl}/presentacion`)
+      .pipe(
+        map((res) => res.data as PresentacionCbo[]),
+        catchError((err) => {
+          this.logger.error('❌ [ComboService] listarCboPresentacion:', err);
           return of([]);
         })
       );

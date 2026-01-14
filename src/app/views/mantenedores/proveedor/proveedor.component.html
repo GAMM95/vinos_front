@@ -20,6 +20,29 @@
 </c-modal>
 <!-- Fin del Modal de Proveedores -->
 
+<!-- Modal de Catalogos -->
+<c-modal size="xl" [(visible)]="modalCatalogo" alignment="center" id="modalCatalogo">
+  <c-modal-header>
+    <h5 cModalTitle>
+      {{ modo === 'crear' ? 'Registrar nuevo catálogo' : 'Editar catálogo' }}
+    </h5>
+  </c-modal-header>
+  <c-modal-body>
+    <app-catalogo-form #formCatalogoComponent [proveedor]="proveedorCatalogo" (close)="cerrarFormularioCatalogo()"
+      (refresh)="cargarProveedores()">
+    </app-catalogo-form>
+
+  </c-modal-body>
+
+  <c-modal-footer>
+    <button cButton color="secondary" (click)="formCatalogoComponent.cancelarFormulario()"> Cancelar </button>
+    <button cButton color="primary" (click)="formCatalogoComponent.guardarCatalogo()">
+      {{ modo === 'crear' ? 'Registrar' : 'Actualizar' }}
+    </button>
+  </c-modal-footer>
+</c-modal>
+<!-- Fin del Modal de Proveedores -->
+
 <!-- Panel informativo -->
 @if (!searchControl.value) {
 <app-data-state-panel [loading]="loading" [totalItems]="proveedores.length" [error]="errorMessage" infoText="Administra fácilmente los proveedores registrados. 
@@ -127,13 +150,13 @@
         <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between">
           <div class="d-flex align-items-center ms-auto gap-3">
             <!-- Botón registrar catálogo -->
-            <button class="btn btn-outline-primary btn-sm" (click)="registrarCatalogo()" cButton class="float-end"
+            <button class="btn btn-outline-primary btn-sm" (click)="registrarCatalogo(prov)" cButton class="float-end"
               color="primary" cTooltip="Registrar catálogo" cTooltipPlacement="top">
               <svg cIcon name="cilInbox"></svg>
             </button>
             <!-- Botón registrar catálogo -->
-            <button class="btn btn-outline-primary btn-sm" (click)="visualizarCatalogo()" cButton class="float-end" color="light"
-              cTooltip="visualizar catálogo" cTooltipPlacement="top">
+            <button class="btn btn-outline-primary btn-sm" (click)="visualizarCatalogo()" cButton class="float-end"
+              color="light" cTooltip="visualizar catálogo" cTooltipPlacement="top">
               <!-- Ícono de imagen personalizada -->
               <img src="assets/icons/eye-open.svg" width="20" height="20" class="eye-icon" alt="Ojo" />
             </button>

@@ -1,10 +1,13 @@
 export type EstadoCatalogo = 'ACTIVO' | 'INACTIVO';
+
 export interface Catalogo {
   idCatalogo?: number;
-  idProveedor?: number;
-  idVino?: number;
-  idPresentacion?: number;
+  idProveedor: number;
+  codProveedor?: string;
+  idVino: number;
+  idPresentacion: number;
+  litrosUnidad?: string;
   precioUnidad: number;
-  observaciones?: string;
+  observacion?: string;
   estado?: EstadoCatalogo;
 }

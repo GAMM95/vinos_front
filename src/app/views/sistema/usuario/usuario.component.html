@@ -86,53 +86,62 @@
         <tbody>
           <!-- Contenido de la tabla -->
           @if (!loading && usuariosView.length > 0) {
-          @for (usuario of usuariosView; track usuario) {
-          <tr>
-            <td class="text-center d-none">{{ usuario.idUsuario }} </td>
-            <td class="align-middle py-3">
-              <div class="d-flex align-items-center gap-3">
-                <!-- Foto del usuario -->
-                <img [src]="usuario.urlFoto" alt="foto usuario" class="rounded-circle" width="40" height="40" />
-                <!-- Username arriba, nombre completo abajo -->
-                <div class="d-flex flex-column">
-                  <span class="fw-bold">{{ usuario.username }}</span>
-                  <span class="text-muted small">{{ usuario.nombreCompleto || (usuario.nombres + ' ' +
-                    usuario.apellidoPaterno) }}</span>
+            @for (usuario of usuariosView; track usuario) {
+            <tr>
+              <td class="text-center d-none">{{ usuario.idUsuario }} </td>
+              <td class="align-middle py-3">
+                <div class="d-flex align-items-center gap-3">
+                  <!-- Foto del usuario -->
+                  <img [src]="usuario.urlFoto" alt="foto usuario" class="rounded-circle" width="40" height="40" />
+                  <!-- Username arriba, nombre completo abajo -->
+                  <div class="d-flex flex-column">
+                    <span class="fw-bold">{{ usuario.username }}</span>
+                    <span class="text-muted small">{{ usuario.nombreCompleto || (usuario.nombres + ' ' +
+                      usuario.apellidoPaterno) }}</span>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td> {{ usuario.email || '—' }} </td>
-            <td> {{ usuario.celular || '—' }} </td>
-            <td> {{ usuario.nombreSucursal || '—' }} </td>
-            <td class="text-center">
-              <c-badge [color]="usuario.estado === 'Activo' ? 'success' : 'danger'"> {{
-                usuario.estado }}
-              </c-badge>
-            </td>
-            <td class="text-center">
-              <div class="d-flex justify-content-center align-items-center gap-2">
-                <!-- Editar -->
-                <button class="btn btn-outline-warning btn-sm" cTooltip="Editar usuario" cTooltipPlacement="bottom"
-                  (click)="mostrarFormularioEdicionUsuario(usuario)">
-                  <svg cIcon name="cilPen"></svg>
-                </button>
-                <!-- Boton de restablecer contraseña -->
-                <button class="btn btn-outline-info btn-sm" cTooltip="Restablecer contraseña" cTooltipPlacement="bottom"
-                  (click)="mostrarFormularioRestablecerContrasena(usuario)"> <svg cIcon name="cilLockLocked"></svg>
-                </button>
-                <!-- Botón de activar -->
-                @if (usuario.estado !== 'Activo') {
-                <button cButton color="warning" size="sm" (click)="activar(usuario)"> Activar </button>
-                }
-                <!-- Botón de inactivar -->
-                @if (usuario.estado === 'Activo') {
-                <button cButton color="secondary" size="sm" (click)="inactivar(usuario.idUsuario)"> Inactivar
-                </button>
-                }
-              </div>
-            </td>
-          </tr>
-          }
+              </td>
+              <td> {{ usuario.email || '—' }} </td>
+              <td> {{ usuario.celular || '—' }} </td>
+              <!-- <td> {{ usuario.nombreSucursal || '—' }} </td> -->
+              <td>
+                <select class="form-select form-select-sm" [(ngModel)]="usuario.idSucursal">
+                  <option [ngValue]="null">— Seleccionar —</option>
+                  <option *ngFor="let suc of sucursales" [ngValue]="suc.idSucursal">
+                    {{ suc.nombreSucursal }}
+                  </option>
+                </select>
+              </td>
+
+              <td class="text-center">
+                <c-badge [color]="usuario.estado === 'Activo' ? 'success' : 'danger'"> {{
+                  usuario.estado }}
+                </c-badge>
+              </td>
+              <td class="text-center">
+                <div class="d-flex justify-content-center align-items-center gap-2">
+                  <!-- Editar -->
+                  <button class="btn btn-outline-warning btn-sm" cTooltip="Editar usuario" cTooltipPlacement="bottom"
+                    (click)="mostrarFormularioEdicionUsuario(usuario)">
+                    <svg cIcon name="cilPen"></svg>
+                  </button>
+                  <!-- Boton de restablecer contraseña -->
+                  <button class="btn btn-outline-info btn-sm" cTooltip="Restablecer contraseña" cTooltipPlacement="bottom"
+                    (click)="mostrarFormularioRestablecerContrasena(usuario)"> <svg cIcon name="cilLockLocked"></svg>
+                  </button>
+                  <!-- Botón de activar -->
+                  @if (usuario.estado !== 'Activo') {
+                  <button cButton color="warning" size="sm" (click)="activar(usuario)"> Activar </button>
+                  }
+                  <!-- Botón de inactivar -->
+                  @if (usuario.estado === 'Activo') {
+                  <button cButton color="secondary" size="sm" (click)="inactivar(usuario.idUsuario)"> Inactivar
+                  </button>
+                  }
+                </div>
+              </td>
+            </tr>
+            }
           }
           <!-- Fin del contenido de la tabla -->
 
@@ -191,30 +200,51 @@
         <c-card class="shadow-sm rounded-4 p-2 mb-1">
           <c-card-body>
             <!-- Nombre completo -->
-            <div class="small mb-4">
-              <h5 class="fw-bold mb-0"> {{ usuario.nombreCompleto || (usuario.nombres + ' ' +
-                usuario.apellidoPaterno) }} </h5>
+            <div class="mb-4">
+              <!-- Nombre completo -->
+              <h5 class="fw-bold mb-1">
+                {{ usuario.nombreCompleto || (usuario.nombres + ' ' + usuario.apellidoPaterno) }}
+              </h5>
+              <!-- Username y rol en la misma fila -->
+              <div class="d-flex justify-content-between align-items-center">
+                <!-- Usuario -->
+                <h6 class="text-muted mb-0">{{ usuario.username }}</h6>
+              </div>
             </div>
             <!-- Header: foto + username + estado -->
             <div class="d-flex align-items-center justify-content-between mb-2">
               <div class="d-flex align-items-center gap-3">
                 <img [src]="usuario.urlFoto" alt="Foto usuario" class="rounded-circle border" width="80" height="80" />
+
                 <div class="mb-3">
-                  <small class="text-muted">Usuario: </small>
-                  <span class="fw-bold">{{ usuario.username }}</span><br>
-                  <small class="text-muted">Rol: </small>
-                  <span class="fw-semibold">{{ usuario.rol }}</span><br>
-                  <small class="text-muted">Celular: </small>
-                  <span class="fw-semibold">{{ usuario.celular || '—' }}</span><br>
-                  <small class="text-muted">Sucursal: </small>
-                  <span class="fw-semibold">{{ usuario.nombreSucursal || '—' }}</span><br>
-                  <small class="text-muted">Estado: </small>
-                  <span class="fw-semibold" [class.text-success]="usuario.estado === 'Activo'"
-                    [class.text-danger]="usuario.estado === 'Inactivo'"> {{ usuario.estado === 'Activo' ? 'Activo' :
-                    'Inactivo' }}
-                  </span>
+                  <!-- Celular -->
+                  <div class="d-flex align-items-center gap-1 mb-1">
+                    <small class="text-muted">Celular:</small>
+                    <span class="fw-semibold">{{ usuario.celular || '—' }}</span>
+                  </div>
+
+                  <!-- Sucursal -->
+                  <div class="d-flex align-items-center gap-1 mb-1">
+                    <small class="text-muted">Sucursal:</small>
+                    <select class="form-select form-select-sm w-auto" [(ngModel)]="usuario.idSucursal"
+                      (change)="asignarSucursal(usuario)">
+                      <option *ngFor="let suc of sucursales" [value]="suc.idSucursal">
+                        {{ suc.nombreSucursal }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <!-- Estado -->
+                  <div class="d-flex align-items-center gap-1">
+                    <small class="text-muted">Estado:</small>
+                    <span class="fw-semibold" [class.text-success]="usuario.estado === 'Activo'"
+                      [class.text-danger]="usuario.estado === 'Inactivo'">
+                      {{ usuario.estado }}
+                    </span>
+                  </div>
                 </div>
               </div>
+
             </div>
             <!-- ACCIONES (Accordion) -->
             <c-accordion [flush]="true" class="mt-3">
