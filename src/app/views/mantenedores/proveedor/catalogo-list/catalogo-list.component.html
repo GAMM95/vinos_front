@@ -1,1 +1,76 @@
-<p>catalogo-list works!</p>
+<!-- ================= CATÁLOGO A GRANEL ================= -->
+<div *ngIf="!loading && catalogosGranel.length" class="border rounded-3 mb-5 shadow-sm">
+  <div class="px-4 py-3 border-bottom d-flex align-items-center ">
+    <span class="fw-semibold ">Vinos a granel</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle mb-0">
+      <thead class="table-secondary text-center">
+        <tr>
+          <th class="text-start ps-4">Vino</th>
+          <th *ngFor="let pres of presentacionesGranel">{{ pres }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let vino of vinosGranel">
+          <td class="fw-semibold text-start ps-4">{{ vino }}</td>
+          <td *ngFor="let pres of presentacionesGranel" class="text-center">
+            <ng-container *ngIf="matrizGranel[vino][pres] as cat">
+              <span class="badge rounded-pill bg-success-subtle text-success fw-semibold px-3">
+                {{ cat.precioUnidad | currency:'S/. ':'symbol' }}
+              </span>
+            </ng-container>
+            <ng-container *ngIf="!matrizGranel[vino][pres]">
+              <span class="text-muted">—</span>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================= CATÁLOGO ENVASADO ================= -->
+<div *ngIf="!loading && catalogosEnvasados.length" class="border rounded-3 mb-5 shadow-sm">
+  <div class="px-4 py-3 border-bottom d-flex align-items-center">
+    <span class="fw-semibold">Vinos envasados</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle mb-0">
+      <thead class="table-secondary text-center">
+        <tr>
+          <th class="text-start ps-4">Vino</th>
+          <th *ngFor="let pres of presentacionesEnvasado">{{ pres }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let vino of vinosEnvasado">
+          <td class="fw-semibold text-start ps-4">{{ vino }}</td>
+          <td *ngFor="let pres of presentacionesEnvasado" class="text-center">
+            <ng-container *ngIf="matrizEnvasado[vino][pres] as cat">
+              <span class="badge rounded-pill bg-primary-subtle text-primary fw-semibold px-3">
+                {{ cat.precioUnidad | currency:'S/. ':'symbol' }}
+              </span>
+            </ng-container>
+            <ng-container *ngIf="!matrizEnvasado[vino][pres]">
+              <span class="text-muted">—</span>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Cargando -->
+<app-loading-spinner [visible]="loading" text="Cargando catálogo..."></app-loading-spinner>
+<!-- Fin del spinner -->
+
+<!-- Sin resultados -->
+@if (!loading && catalogosEnvasados.length === 0 && catalogosGranel.length === 0) {
+<app-empty-results [visible]="true" text="Este proveedor no tiene catálogos registrados.">
+</app-empty-results>
+}
+<!-- Fin de sin resultados -->

@@ -1,81 +1,60 @@
 <form [formGroup]="form" class="row g-3">
 
-  <!-- Proveedor (solo lectura) -->
+  <!-- Proveedor -->
   <div class="col-12">
     <div class="form-floating">
-      <input type="text" class="form-control" [value]="proveedor?.razonSocial" disabled />
+      <input type="text" class="form-control" [value]="proveedor?.razonSocial + ' (' + proveedor?.codProveedor + ')'"
+        disabled />
       <label>Proveedor</label>
     </div>
   </div>
 
+
   <!-- Vino -->
   <div class="col-md-6">
     <div class="form-floating">
-      <select class="form-select" id="floatingVino" formControlName="idVino">
-
-        <option value="" disabled [selected]="!form.value.idVino">
-          Seleccione un vino
-        </option>
-
-        @for (v of vinos; track v?.idVino) {
-        @if (v) {
-        <option [value]="v.idVino">
-          {{ v.nombreVino }}
-        </option>
+      <select class="form-select" formControlName="idVino">
+        <option [ngValue]="null" disabled>Seleccione...</option>
+        @for (v of vinos; track v) {
+        <option [ngValue]="v.idVino">{{ v.nombreVino }}</option>
         }
-        }
-
       </select>
       <label for="floatingVino">Vino *</label>
     </div>
   </div>
 
-
-
-
   <!-- Presentación -->
-  <!-- <div class="col-md-6">
+  <div class="col-md-6">
     <div class="form-floating">
-      <select class="form-select" id="floatingPresentacion" formControlName="idPresentacion">
-
-        <option [ngValue]="null" disabled>Seleccione una presentación</option>
-
-        @for (p of presentaciones; track p.idPresentacion) {
-        <option [ngValue]="p.idPresentacion">
-          {{ p.nombrePresentacion }}
-        </option>
+      <select class="form-select" formControlName="idPresentacion">
+        <option [ngValue]="null" disabled>Seleccione...</option>
+        @for (p of presentaciones; track p) {
+        <option [ngValue]="p.idPresentacion">{{ p.nombrePresentacion }}</option>
         }
       </select>
       <label for="floatingPresentacion">Presentación *</label>
-    </div>
-
-  </div> -->
-
-  <!-- Litros por unidad -->
-  <div class="col-md-6">
-    <div class="form-floating">
-      <input type="text" class="form-control" id="floatingLitros" formControlName="litrosUnidad"
-        placeholder="Ej: 0.75 L" />
-      <label for="floatingLitros">Litros por unidad</label>
     </div>
   </div>
 
   <!-- Precio -->
   <div class="col-md-6">
     <div class="form-floating">
-      <input type="number" class="form-control" id="floatingPrecio" formControlName="precioUnidad" min="0" step="0.01"
-        placeholder="0.00" />
-      <label for="floatingPrecio">Precio unitario *</label>
+      <input type="number" class="form-control" formControlName="precioUnidad" min="0" step="0.01" placeholder="0.00" />
+      <label>Precio unitario *</label>
     </div>
-
   </div>
 
-  <!-- Observación -->
-  <div class="col-12">
+  <!-- Tipo de vino (ENUM) -->
+  <div class="col-md-6">
     <div class="form-floating">
-      <textarea class="form-control" formControlName="observacion" id="floatingObs" style="height: 100px">
-      </textarea>
-      <label for="floatingObs">Observación</label>
+      <select class="form-select" formControlName="tipoVino">
+        <option [ngValue]="null" disabled>Seleccione...</option>
+        @for (t of tiposVino; track t) {
+        <option [ngValue]="t">{{ t }}</option>
+        }
+      </select>
+
+      <label for="floatingTipo">Tipo de vino *</label>
     </div>
   </div>
 

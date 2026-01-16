@@ -31,19 +31,20 @@ export class CatalogoService {
   }
 
   /** Actualizar catalogo */
-  actualizarCatalogo(id: number, catalogo: Catalogo) {
-    return this.http.put<ResponseVO>(`${this.baseUrl}/${id}`, catalogo).pipe(
-      tap((res) => this.logger.info(`✏️ [CatalogoService] ${res.message}`)),
-      catchError((err) => {
-        this.logger.error('❌ Error actualizarCatalogo:', err);
-
-        return of({
-          success: false,
-          message: err.error?.message || 'Error al actualizar catalogo',
-          data: null,
-        } as ResponseVO);
-      })
-    );
+  actualizarCatalogo(catalogo: Catalogo) {
+    return this.http
+      .put<ResponseVO>(`${this.baseUrl}/${catalogo.idCatalogo}`, catalogo)
+      .pipe(
+        tap((res) => this.logger.info(`✏️ [CatalogoService] ${res.message}`)),
+        catchError((err) => {
+          this.logger.error('❌ Error actualizarCatalogo:', err);
+          return of({
+            success: false,
+            message: err.error?.message || 'Error al actualizar catálogo',
+            data: null,
+          } as ResponseVO);
+        })
+      );
   }
 
   /** Cambiar estado: dar de alta o de baja */
