@@ -28,6 +28,7 @@ import { CatalogoFormComponent } from './catalogo-form/catalogo-form.component';
 import { CatalogoListComponent } from './catalogo-list/catalogo-list.component';
 import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
 import { LoggerService } from '../../../core/services/logger.service';
+import { CatalogoService } from '../../../services/mantenedores/catalogo/catalogo.service';
 
 @Component({
   selector: 'app-proveedor',
@@ -70,43 +71,40 @@ export class ProveedorComponent {
   searchControl: FormControl = new FormControl('');
   modo: 'crear' | 'editar' = 'crear';
 
-  // Estados para el formulario de edición
   proveedorSeleccionado: Proveedor | null = null;
   proveedorCatalogo: Proveedor | null = null;
+
   modalVisible = false;
   modalCatalogo = false;
   modalCatalogoView = false;
 
-  // Modal
-  @ViewChild('modalProveedor') modalProveedor!: ModalComponent;
-  @ViewChild('formCatalogoViewComponent')
-  formCatalogoViewComponent!: CatalogoListComponent;
-  // Constructor
+  @ViewChild('formProveedorComponent')
+  formProveedorComponent!: ProveedorFormComponent;
+  @ViewChild('formCatalogoComponent')
+  formCatalogoComponent!: CatalogoFormComponent;
+  @ViewChild(CatalogoListComponent)
+  catalogoListComponent!: CatalogoListComponent;
+
   constructor(
     private proveedorService: ProveedorService,
+    private catalogoService: CatalogoService,
     private logger: LoggerService
   ) {}
 
-  // Inicializar componente
   ngOnInit(): void {
     this.setupSearch();
   }
 
-  // Inicializar componente
   ngAfterViewInit(): void {
     this.cargarProveedores();
   }
 
-  // Configuracion de busqueda
   private setupSearch() {
     this.searchControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged())
       .subscribe((termino: string) => {
-        if (!termino) {
-          this.cargarProveedores();
-        } else {
-          this.filtrarProveedores(termino);
-        }
+        if (!termino) this.cargarProveedores();
+        else this.filtrarProveedores(termino);
       });
   }
 
@@ -191,47 +189,70 @@ export class ProveedorComponent {
       });
   }
 
-  /** Abrir formulario de proveedor */
+  /** Formulario Proveedor */
   mostrarFormularioProveedor(prov?: Proveedor) {
-    this.logger.debug('Abriendo formulario de proveedor...');
+    this.logger.debug('Abriendo formulario de proveedor');
     this.proveedorSeleccionado = prov || null;
     this.modo = prov ? 'editar' : 'crear';
     this.modalVisible = true;
   }
 
-  /** Cerrar formulario de proveedor */
   cerrarFormularioProveedor() {
-    this.logger.debug('Cerrando formulario de proveedor...');
+    this.logger.debug('Cerrando formulario de proveedor');
     this.modalVisible = false;
     this.proveedorSeleccionado = null;
   }
 
-  /** Abrir formulario de registro de catálogo */
+  /** Formulario Catálogo */
   mostrarFormularioCatalogo(prov: Proveedor) {
-    this.logger.debug('Abriendo formulario de registro de catálogo...', prov);
     this.proveedorCatalogo = prov;
+
+    // Validar que el proveedor tenga id antes de cargar catálogos
+    if (prov.idProveedor != null) {
+      if (this.formCatalogoComponent) {
+        // Asignar el proveedor al componente hijo
+        this.formCatalogoComponent.proveedor = prov;
+
+        // 🔄 Cargar catálogos paginados desde el componente hijo (1ra página)
+        this.formCatalogoComponent.cargarCatalogosProveedor(
+          prov.idProveedor,
+          1
+        );
+      }
+    } else {
+      this.logger.warn(
+        '⚠️ El proveedor no tiene id, no se pueden cargar catálogos',
+        prov
+      );
+    }
+
+    // Abrir modal después de configurar proveedor
     this.modalCatalogo = true;
   }
 
-  /** Cerrar formulario de registro de catálogo */
   cerrarFormularioCatalogo() {
-    this.logger.debug('Cerrando formulario de registro de catálogo...');
+    this.logger.debug('Cerrando formulario de registro de catálogo');
     this.modalCatalogo = false;
   }
 
-  /** Visualizar catálogo */
   visualizarCatalogo(prov: Proveedor) {
     this.logger.debug(
       'Abriendo formulario de visualización de catálogo...',
       prov
     );
-    this.proveedorCatalogo = prov; // <--- Esto faltaba
+    this.proveedorCatalogo = prov;
     this.modalCatalogoView = true;
   }
 
-  /** Cerrar visualización de catálogo */
   cerrarFormularioCatalogoView() {
     this.logger.debug('Cerrando formulario de visualización de catálogo...');
     this.modalCatalogoView = false;
+  }
+
+  refrescarCatalogoView() {
+    this.logger.info('🔄 Refrescando catálogo automáticamente...');
+    if (this.catalogoListComponent) {
+      this.catalogoListComponent['cargarCatalogos']();
+    }
   }
 }

@@ -28,12 +28,13 @@
     </h5>
   </c-modal-header>
   <c-modal-body>
-    <app-catalogo-form #formCatalogoComponent [proveedor]="proveedorCatalogo" (close)="cerrarFormularioCatalogo()">
+    <app-catalogo-form #formCatalogoComponent [proveedor]="proveedorCatalogo" (close)="cerrarFormularioCatalogo()"
+      (refresh)="refrescarCatalogoView()">
     </app-catalogo-form>
   </c-modal-body>
 
   <c-modal-footer>
-    <button cButton color="secondary" (click)="formCatalogoComponent.cancelarFormulario()"> Cancelar </button>
+    <button cButton color="secondary" (click)="formCatalogoComponent.cancelarFormulario()"> Cerrar </button>
     <button cButton color="primary" (click)="formCatalogoComponent.guardarCatalogo()">
       {{ modo === 'crear' ? 'Registrar' : 'Actualizar' }}
     </button>
@@ -42,8 +43,7 @@
 <!-- Fin del Modal de Catalogos -->
 
 <!-- Modal de lista de catálogos -->
-<c-modal size="xl" [(visible)]="modalCatalogoView" alignment="center" id="modalCatalogoView">
-
+<c-modal #fullScreen [fullscreen]="true" id="fullScreen" [(visible)]="modalCatalogoView" alignment="center" id="modalCatalogoView">
   <!-- Titulo del modal -->
   <c-modal-header>
     <h5 cModalTitle>
@@ -64,7 +64,6 @@
     <button cButton color="secondary" (click)="cerrarFormularioCatalogoView()">
       Cerrar
     </button>
-
   </c-modal-footer>
 
 </c-modal>
@@ -177,22 +176,29 @@
         <!-- Botón de acciones -->
         <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between">
           <div class="d-flex align-items-center ms-auto gap-3">
+
             <!-- Botón registrar catálogo -->
             <button class="btn btn-outline-primary btn-sm" (click)="mostrarFormularioCatalogo(prov)" cButton
               class="float-end" color="primary" cTooltip="Registrar catálogo" cTooltipPlacement="top">
               <svg cIcon name="cilInbox"></svg>
             </button>
-            <!-- Botón registrar catálogo -->
-            <button class="btn btn-outline-primary btn-sm" (click)="visualizarCatalogo(prov)" cButton class="float-end"
+            <!-- Fin de botón registrar catálogo -->
+
+            <!-- Botón visualizar catálogo -->
+            <button class="btn btn-outline-primary btn-sm" (click)="visualizarCatalogo(prov)" [cModalToggle]="fullScreen.id" cButton class="float-end"
               color="light" cTooltip="visualizar catálogo" cTooltipPlacement="top">
               <!-- Ícono de imagen personalizada -->
               <img src="assets/icons/eye-open.svg" width="20" height="20" class="eye-icon" alt="Ojo" />
             </button>
+            <!-- Fin de botón visualizar catálogo -->
+
             <!-- Botón editar -->
             <button (click)="mostrarFormularioProveedor(prov)" class="btn btn-outline-warning btn-sm" cButton
               class="float-end" color="warning" cTooltip="Editar proveedor" cTooltipPlacement="top">
               <svg cIcon name="cilPen"></svg>
             </button>
+            <!-- Fin de botón editar -->
+
           </div>
         </div>
       </c-card-body>

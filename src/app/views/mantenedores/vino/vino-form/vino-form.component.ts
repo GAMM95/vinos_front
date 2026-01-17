@@ -18,6 +18,7 @@ import { Vino } from '../../../../models/vino';
 import { VinoService } from '../../../../services/mantenedores/vino/vino.service';
 import { CategoriaCbo } from '../../../../models/dropdowns/categoriaCbo';
 import { ComboService } from '../../../../services/combos/combo.service';
+import { LoggerService } from '../../../../core/services/logger.service';
 
 @Component({
   selector: 'app-vino-form',
@@ -46,18 +47,24 @@ export class VinoFormComponent implements OnChanges, OnInit {
   // Constructor
   constructor(
     private vinoService: VinoService,
-    private comboService: ComboService
+    private comboService: ComboService,
+    private logger: LoggerService
   ) {}
 
   /** Inicializar componente */
   ngOnInit(): void {
+    this.logger.info('[VinoFormComponent] Inicializando componente');
     this.comboService.listarCboCategoria().subscribe({
       next: (data: CategoriaCbo[]) => {
         this.categorias = data;
+        this.logger.info('[VinoFormComponent] Categorias cargadas', data);
       },
       error: (err) => {
+        this.logger.error(
+          '[VinoFormComponent] Error al cargar categorias',
+          err
+        );
         alert('Error al cargar categorias.');
-        console.error(err);
       },
     });
   }
@@ -71,6 +78,7 @@ export class VinoFormComponent implements OnChanges, OnInit {
         descripcion: this.vino.descripcion,
         idCategoria: this.vino.categoria.idCategoria,
       });
+      this.logger.info('[VinoFormComponent] Editando vino', this.vino);
     } else {
       this.limpiarFormulario();
     }
@@ -85,22 +93,23 @@ export class VinoFormComponent implements OnChanges, OnInit {
     });
     this.modo = 'crear';
     this.vino = null;
+    this.logger.warn('[VinoFormComponent] Formulario limpio, modo crear');
   }
 
-  /** Registrar vino */
+  /** Registrar o actualizar vino */
   guardarVino() {
     this.form.markAllAsTouched();
-    console.log('FORM:', this.form.value, typeof this.form.value.idCategoria);
+    this.logger.info('[VinoFormComponent] Guardando vino', this.form.value);
 
     if (this.form.invalid) {
       alert('Complete todos los campos.');
+      this.logger.warn('[VinoFormComponent] Formulario inválido');
       return;
     }
 
     // Preparar datos
     const { nombre, descripcion, idCategoria } = this.form.value;
     const cat = this.categorias.find((c) => c.idCategoria === +idCategoria);
-    // Datos a enviar al servidor
     const data: Vino = {
       nombre: nombre!.trim(),
       descripcion,
@@ -109,11 +118,11 @@ export class VinoFormComponent implements OnChanges, OnInit {
         : { idCategoria },
     };
 
-    /** Registrar vino */
+    // Crear vino
     if (this.modo === 'crear') {
       this.vinoService.registrarVino(data).subscribe({
         next: (res) => {
-          console.log(`📥 [VinoFormComponent] ${res.message}`);
+          this.logger.info('[VinoFormComponent] Vino registrado', res);
           alert(res.message);
           if (res.success) {
             this.refresh.emit();
@@ -121,27 +130,37 @@ export class VinoFormComponent implements OnChanges, OnInit {
             this.limpiarFormulario();
           }
         },
-        error: (err) => alert(err.error?.message || 'Error inesperado'),
+        error: (err) => {
+          this.logger.error('[VinoFormComponent] Error al registrar vino', err);
+          alert(err.error?.message || 'Error inesperado');
+        },
       });
+
       // Actualizar vino
     } else if (this.vino?.idVino) {
       this.vinoService.actualizarVino(this.vino.idVino, data).subscribe({
         next: (res) => {
-          console.log(`✏️ [VinoFormComponent] ${res.message}`);
+          this.logger.info('[VinoFormComponent] Vino actualizado', res);
           alert(res.message);
           if (res.success) {
             this.refresh.emit();
             this.close.emit();
           }
         },
-        error: (err) => alert(err.error?.message || 'Error inesperado'),
+        error: (err) => {
+          this.logger.error(
+            '[VinoFormComponent] Error al actualizar vino',
+            err
+          );
+          alert(err.error?.message || 'Error inesperado');
+        },
       });
     }
   }
 
   /** Cancelar formulario */
   cancelarFormulario() {
-    console.log('Cancelando formulario de vino...');
+    this.logger.warn('[VinoFormComponent] Cancelando formulario de vino');
     this.close.emit();
     this.limpiarFormulario();
   }

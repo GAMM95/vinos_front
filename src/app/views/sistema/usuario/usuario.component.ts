@@ -200,6 +200,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       this.cargarUsuarios();
     }
   }
+  
   /** Dar de alta a usuario por su ID */
   activar(usuario: UsuarioView) {
     if (!usuario.idUsuario || !usuario.idSucursal) {

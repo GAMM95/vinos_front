@@ -12,12 +12,20 @@ import {
   Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { FormModule, ButtonModule } from '@coreui/angular';
-
+import {
+  FormModule,
+  ButtonModule,
+  PaginationComponent,
+  PageItemDirective,
+  PageLinkDirective,
+  PaginationModule,
+} from '@coreui/angular';
+import { IconDirective } from '@coreui/icons-angular';
+import { CommonModule } from '@angular/common';
 import { CatalogoService } from '../../../../services/mantenedores/catalogo/catalogo.service';
 import { ComboService } from '../../../../services/combos/combo.service';
 import { LoggerService } from '../../../../core/services/logger.service';
-
+import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { Catalogo } from '../../../../models/catalogo';
 import { Proveedor } from '../../../../models/proveedor';
 import { VinoCbo } from '../../../../models/dropdowns/vinoCbo';
@@ -28,30 +36,49 @@ import { CatalogoView } from '../../../../models/views/catalogoView';
 @Component({
   selector: 'app-catalogo-form',
   standalone: true,
-  imports: [ReactiveFormsModule, FormModule, ButtonModule],
+  imports: [
+    IconDirective,
+    ReactiveFormsModule,
+    FormModule,
+    ButtonModule,
+    CommonModule,
+    PaginationComponent,
+    PageItemDirective,
+    PageLinkDirective,
+    PaginationModule,
+    ConfirmDialogComponent,
+  ],
   templateUrl: './catalogo-form.component.html',
   styleUrl: './catalogo-form.component.scss',
 })
 export class CatalogoFormComponent implements OnInit, OnChanges {
-  // Para crear desde proveedor
   @Input() proveedor: Proveedor | null = null;
-
-  // Para editar: siempre llega la vista
   @Input() catalogo: CatalogoView | null = null;
-
   @Output() close = new EventEmitter<void>();
   @Output() refresh = new EventEmitter<void>();
+  @Output() selectCatalogo = new EventEmitter<CatalogoView>();
+
+  searchControl = new FormControl('');
+  catalogoEncontrado: CatalogoView | null = null;
 
   modo: 'crear' | 'editar' = 'crear';
+
+  // Paginación por proveedor
+  catalogosProveedorMap: { [idProveedor: number]: any } = {};
+  limite = 5;
 
   tiposVino = Object.values(TipoVino);
   vinos: VinoCbo[] = [];
   presentaciones: PresentacionCbo[] = [];
 
+  // Estado del componente confirm dialog
+  mostrarConfirmEliminar = false;
+  catalogoAEliminar: CatalogoView | null = null;
+  loadingEliminar = false; // Indica si se está eliminando un vino
+
   form: FormGroup = new FormGroup({
     idCatalogo: new FormControl<number | null>(null),
     idProveedor: new FormControl<number | null>(null, Validators.required),
-    codProveedor: new FormControl('', Validators.required),
     idVino: new FormControl<number | null>(null, Validators.required),
     idPresentacion: new FormControl<number | null>(null, Validators.required),
     precioUnidad: new FormControl<number | null>(null, [
@@ -72,115 +99,186 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(): void {
-    if (this.proveedor) {
-      // CREAR NUEVO CATÁLOGO DESDE PROVEEDOR
+    this.logger.debug('🔄 ngOnChanges ejecutado', {
+      proveedor: this.proveedor,
+      catalogo: this.catalogo,
+    });
+
+    if (this.proveedor?.idProveedor) {
+      this.logger.info(
+        `🆕 Modo CREAR activado para proveedor ID: ${this.proveedor.idProveedor}`
+      );
       this.modo = 'crear';
       this.form.reset({
         idCatalogo: null,
         idProveedor: this.proveedor.idProveedor,
-        codProveedor: this.proveedor.codProveedor,
         idVino: null,
         idPresentacion: null,
         precioUnidad: null,
         tipoVino: null,
       });
 
-      this.logger.debug(
-        '📌 Formulario listo para crear catálogo desde proveedor:',
-        this.form.value
-      );
+      // Cargar catálogos de este proveedor
+      this.cargarCatalogosProveedor(this.proveedor.idProveedor, 1);
       return;
     }
 
     if (this.catalogo?.idCatalogo) {
-      // EDITAR CATÁLOGO EXISTENTE
+      this.logger.info(
+        `✏️ Modo EDITAR activado para catálogo ID: ${this.catalogo.idCatalogo}`
+      );
       this.modo = 'editar';
+      const tipoNormalizado = this.mapTipoVinoBackend(this.catalogo.tipoVino);
       this.form.reset({
         idCatalogo: this.catalogo.idCatalogo,
         idProveedor: this.catalogo.idProveedor,
-        codProveedor: this.catalogo.codProveedor,
         idVino: this.catalogo.idVino,
         idPresentacion: this.catalogo.idPresentacion,
         precioUnidad: this.catalogo.precioUnidad,
-        tipoVino: this.catalogo.tipoVino,
+        tipoVino: tipoNormalizado,
       });
 
-      this.logger.debug(
-        '✏️ Formulario inicializado para edición de catálogo:',
-        this.form.value
-      );
+      // Cargar catálogos del proveedor también al editar
+      if (this.catalogo.idProveedor) {
+        this.cargarCatalogosProveedor(this.catalogo.idProveedor, 1);
+      }
       return;
     }
 
-    // LIMPIAR FORM SI NO HAY DATOS
     this.limpiarFormulario();
   }
 
+  seleccionarCatalogo(cat: CatalogoView): void {
+    this.selectCatalogo.emit(cat);
+  }
+
+  llenarFormulario(cat: CatalogoView): void {
+    this.catalogo = cat;
+    this.modo = 'editar';
+
+    this.form.reset({
+      idCatalogo: cat.idCatalogo,
+      idProveedor: cat.idProveedor,
+      idVino: cat.idVino,
+      idPresentacion: cat.idPresentacion,
+      precioUnidad: cat.precioUnidad,
+      tipoVino: this.mapTipoVinoBackend(cat.tipoVino),
+    });
+  }
+
+  public mapTipoVinoBackend(tipo: string): TipoVino {
+    switch (tipo) {
+      case 'Envasado':
+        return TipoVino.ENVASADO;
+      case 'A granel':
+        return TipoVino.A_GRANEL;
+      default:
+        this.logger.warn(`⚠️ Tipo de vino desconocido: ${tipo}`);
+        return tipo as TipoVino;
+    }
+  }
+
   private cargarCombos(): void {
-    // Combo de vinos
-    this.logger.debug('🍷 Solicitando combo de vinos...');
+    this.logger.info('📥 Cargando combos de vinos y presentaciones');
+
     this.comboService.listarCboVino().subscribe({
       next: (data: VinoCbo[]) => {
         this.vinos = data;
-        this.logger.info(
-          `✅ Combo de vinos cargado. Total registros: ${data.length}`
-        );
-        this.logger.debug('Detalle vinos:', data);
+        this.logger.info(`🍷 Combos de vinos cargados: ${data.length}`);
       },
-      error: (err) => {
-        this.logger.error('❌ Error al cargar combo de vinos:', err);
-      },
+      error: (err) =>
+        this.logger.error('❌ Error al cargar combo de vinos', err),
     });
 
-    // Combo de presentaciones
-    this.logger.debug('📦 Solicitando combo de presentaciones...');
     this.comboService.listarCboPresentacion().subscribe({
       next: (data: PresentacionCbo[]) => {
         this.presentaciones = data;
         this.logger.info(
-          `✅ Combo de presentaciones cargado. Total registros: ${data.length}`
+          `📦 Combos de presentaciones cargados: ${data.length}`
         );
-        this.logger.debug('Detalle presentaciones:', data);
       },
-      error: (err) => {
-        this.logger.error('❌ Error al cargar combo de presentaciones:', err);
-      },
+      error: (err) =>
+        this.logger.error('❌ Error al cargar combo de presentaciones', err),
     });
   }
 
-  private limpiarFormulario(): void {
-    this.logger.debug('🧹 Limpiando formulario de catálogo...');
-    this.form.reset({
-      idCatalogo: null,
-      idProveedor: null,
-      codProveedor: '',
-      idVino: null,
-      idPresentacion: null,
-      precioUnidad: null,
-      tipoVino: null,
-    });
-    this.modo = 'crear';
-    this.catalogo = null;
-    this.logger.debug('✅ Formulario limpio y listo para creación');
+  /** Cargar catálogos paginados por proveedor */
+  public cargarCatalogosProveedor(
+    idProveedor: number,
+    pagina: number = 1
+  ): void {
+    if (!this.catalogosProveedorMap[idProveedor]) {
+      this.catalogosProveedorMap[idProveedor] = {
+        items: [],
+        paginaActual: 1,
+        totalPaginas: 1,
+        totalRegistros: 0,
+        loading: false,
+        limite: this.limite,
+      };
+    }
+
+    const estado = this.catalogosProveedorMap[idProveedor];
+    estado.loading = true;
+
+    this.catalogoService
+      .listarCatalogosPaginados(idProveedor, pagina, estado.limite)
+      .subscribe({
+        next: (res) => {
+          estado.items = res.items || [];
+          estado.totalRegistros = res.total || 0;
+          estado.totalPaginas = Math.ceil(
+            estado.totalRegistros / estado.limite
+          );
+          estado.paginaActual = pagina;
+          estado.loading = false;
+
+          this.logger.info(
+            `📄 Catálogos cargados para proveedor ${idProveedor}: ${estado.items.length} / ${estado.totalRegistros}`
+          );
+        },
+        error: (err) => {
+          estado.items = [];
+          estado.totalRegistros = 0;
+          estado.totalPaginas = 1;
+          estado.paginaActual = 1;
+          estado.loading = false;
+          this.logger.error(
+            `❌ Error al cargar catálogos proveedor ${idProveedor}`,
+            err
+          );
+        },
+      });
+  }
+
+  cambiarPagina(idProveedor: number, pagina: number) {
+    const estado = this.catalogosProveedorMap[idProveedor];
+    if (!estado || pagina < 1 || pagina > estado.totalPaginas) return;
+    this.cargarCatalogosProveedor(idProveedor, pagina);
+  }
+
+  siguientePagina(idProveedor: number) {
+    const estado = this.catalogosProveedorMap[idProveedor];
+    if (!estado || estado.paginaActual >= estado.totalPaginas) return;
+    this.cargarCatalogosProveedor(idProveedor, estado.paginaActual + 1);
+  }
+
+  paginaAnterior(idProveedor: number) {
+    const estado = this.catalogosProveedorMap[idProveedor];
+    if (!estado || estado.paginaActual <= 1) return;
+    this.cargarCatalogosProveedor(idProveedor, estado.paginaActual - 1);
   }
 
   guardarCatalogo(): void {
     this.form.markAllAsTouched();
 
-    if (!this.form.value.idProveedor) {
-      this.logger.error('❌ No hay proveedor asignado al catálogo');
-      alert('No se ha definido el proveedor para este catálogo.');
-      return;
-    }
-
     if (this.form.invalid) {
-      this.logger.warn('⚠️ Formulario inválido');
       alert('Complete todos los campos requeridos.');
+      this.logger.warn('⚠️ Formulario inválido', this.form.value);
       return;
     }
 
     const f = this.form.value;
-
     const catalogo: Catalogo = {
       idCatalogo: f.idCatalogo ?? undefined,
       idProveedor: f.idProveedor!,
@@ -190,41 +288,106 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
       tipoVino: f.tipoVino!,
     };
 
-    this.logger.debug('📦 Catálogo armado para envío:', catalogo);
+    this.logger.info(
+      `📦 Enviando catálogo en modo ${this.modo.toUpperCase()}`,
+      catalogo
+    );
 
-    if (this.modo === 'crear') {
-      this.catalogoService.registrarCatalogo(catalogo).subscribe({
-        next: (res) => {
-          this.logger.info(`📥 [CatalogoFormComponent] ${res.message}`);
-          alert(res.message);
-          if (res.success) {
-            this.refresh.emit();
-            this.close.emit();
-            this.limpiarFormulario();
-          }
-        },
-        error: (err) => alert(err.error?.message || 'Error inesperado'),
-      });
-    } else {
-      this.catalogoService.actualizarCatalogo(catalogo).subscribe({
-        next: (res) => {
-          this.logger.info(`📥 [CatalogoFormComponent] ${res.message}`);
-          alert(res.message);
-          if (res.success) {
-            this.refresh.emit();
-            this.close.emit();
-            this.limpiarFormulario();
-          }
-        },
-        error: (err) => alert(err.error?.message || 'Error inesperado'),
-      });
+    const request$ =
+      this.modo === 'crear'
+        ? this.catalogoService.registrarCatalogo(catalogo)
+        : this.catalogoService.actualizarCatalogo(catalogo);
+
+    request$.subscribe({
+      next: (res) => {
+        alert(res.message);
+        this.logger.info(`✅ Resultado ${this.modo}:`, res);
+        if (res.success) {
+          this.refresh.emit();
+          // this.close.emit();
+          this.limpiarFormulario();
+        }
+      },
+      error: (err) => {
+        alert(err.error?.message || 'Error inesperado');
+        this.logger.error(`❌ Error al ${this.modo} catálogo`, err);
+      },
+    });
+  }
+
+  cancelarFormulario(): void {
+    this.close.emit();
+    this.limpiarFormulario();
+  }
+
+  private limpiarFormulario(): void {
+    this.form.reset({
+      idCatalogo: null,
+      idProveedor: this.proveedor?.idProveedor ?? null,
+      idVino: null,
+      idPresentacion: null,
+      precioUnidad: null,
+      tipoVino: null,
+    });
+    this.modo = 'crear';
+    this.catalogo = null;
+  }
+
+  getTipoVinoLabel(tipo: TipoVino): string {
+    switch (tipo) {
+      case TipoVino.ENVASADO:
+        return 'Envasado';
+      case TipoVino.A_GRANEL:
+        return 'A granel';
+      default:
+        return tipo;
     }
   }
 
-  /** Cancelar formulario */
-  cancelarFormulario(): void {
-    this.logger.debug('🚫 Cancelando formulario de catálogo...');
-    this.close.emit();
-    this.limpiarFormulario();
+  /** Mostrar dialogo de confirmación para eliminar vino */
+  mostrarConfirmacionEliminar(catalogo: CatalogoView) {
+    this.logger.debug(
+      '🧨 Solicitud de eliminación:',
+      catalogo.idCatalogo,
+      catalogo.nombreVino
+    );
+    // Fuerza cambio de estado siempre
+    this.resetConfirmEliminar();
+    setTimeout(() => {
+      this.catalogoAEliminar = catalogo;
+      this.mostrarConfirmEliminar = true;
+    });
+  }
+
+  /** Resetear confirmacion de eliminar vino */
+  resetConfirmEliminar(): void {
+    this.logger.debug('🔁 Reset confirm dialog');
+    this.mostrarConfirmEliminar = false;
+    this.catalogoAEliminar = null;
+    this.loadingEliminar = false;
+  }
+
+  /** Eliminar vino */
+  confirmarEliminarCatalogo(): void {
+    if (!this.catalogoAEliminar) return;
+
+    this.loadingEliminar = true;
+
+    // this.catalogoService.elimin(this.vinoAEliminar.idVino).subscribe({
+    //   next: (res) => {
+    //     if (res?.success) {
+    //       this.resetConfirmEliminar();
+    //       this.cargarVinos();
+    //     } else {
+    //       this.loadingEliminar = false;
+    //       alert(res?.message || 'No se pudo eliminar el vino');
+    //     }
+    //   },
+    //   error: (err) => {
+    //     console.error('❌ Error al eliminar vino', err);
+    //     this.resetConfirmEliminar();
+    //     alert(err.error?.message || 'Error inesperado al eliminar');
+    //   },
+    // });
   }
 }

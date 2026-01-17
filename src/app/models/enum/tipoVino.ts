@@ -1,4 +1,4 @@
 export enum TipoVino {
-  A_GRANEL = 'A granel',
-  ENVASADO = 'Envasado',
+  A_GRANEL = 'A_GRANEL',
+  ENVASADO = 'ENVASADO',
 }

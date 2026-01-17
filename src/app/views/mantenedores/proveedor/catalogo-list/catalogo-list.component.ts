@@ -1,152 +1,3 @@
-// import {
-//   Component,
-//   EventEmitter,
-//   Input,
-//   OnChanges,
-//   Output,
-//   SimpleChanges,
-// } from '@angular/core';
-// import { Proveedor } from '../../../../models/proveedor';
-// import { CatalogoView } from '../../../../models/views/catalogoView';
-// import { CatalogoService } from '../../../../services/mantenedores/catalogo/catalogo.service';
-// import { LoggerService } from '../../../../core/services/logger.service';
-// import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-// import { CurrencyPipe, CommonModule } from '@angular/common';
-
-// @Component({
-//   selector: 'app-catalogo-list',
-//   standalone: true,
-//   imports: [LoadingSpinnerComponent, CommonModule, CurrencyPipe],
-//   templateUrl: './catalogo-list.component.html',
-//   styleUrls: ['./catalogo-list.component.scss'],
-// })
-// export class CatalogoListComponent implements OnChanges {
-//   @Input() proveedor!: Proveedor;
-//   @Output() close = new EventEmitter<void>();
-
-//   catalogos: CatalogoView[] = [];
-//   vinos: string[] = []; // Vinos únicos
-//   presentaciones: string[] = []; // Presentaciones únicas (ahora desde `presentacion`)
-//   tiposVino: string[] = []; // Tipos de vino únicos (Envasado, A granel, etc.)
-
-//   matrizPrecios: {
-//     [vino: string]: {
-//       [presentacion: string]: CatalogoView;
-//     };
-//   } = {};
-
-//   loading = true;
-
-//   constructor(
-//     private catalogoService: CatalogoService,
-//     private logger: LoggerService
-//   ) {}
-
-//   /** Detecta cambios en el @Input() proveedor */
-//   ngOnChanges(changes: SimpleChanges): void {
-//     if (changes['proveedor'] && this.proveedor?.idProveedor) {
-//       this.logger.debug(
-//         `🧩 [CatalogoListComponent] Proveedor asignado, cargando catálogo:`,
-//         this.proveedor
-//       );
-//       this.cargarCatalogos();
-//     }
-//   }
-
-//   /** Cargar catálogos del proveedor */
-//   private cargarCatalogos() {
-//     if (!this.proveedor?.idProveedor) {
-//       this.logger.warn(
-//         '⚠️ [CatalogoListComponent] No hay proveedor seleccionado.'
-//       );
-//       this.loading = false;
-//       return;
-//     }
-
-//     this.loading = true;
-//     this.logger.info(
-//       `⏳ [CatalogoListComponent] Cargando catálogos del proveedor ${this.proveedor.razonSocial}...`
-//     );
-
-//     this.catalogoService
-//       .filtrarCatalogos({ idProveedor: this.proveedor.idProveedor })
-//       .subscribe({
-//         next: (res) => {
-//           if (res.success && res.data) {
-//             this.catalogos = res.data as CatalogoView[];
-
-//             this.logger.info(
-//               `✅ [CatalogoListComponent] ${this.catalogos.length} catálogos cargados.`
-//             );
-
-//             // 🍷 Vinos únicos
-//             this.vinos = Array.from(
-//               new Set(this.catalogos.map((c) => c.nombreVino))
-//             );
-
-//             // 📦 Presentaciones únicas (USANDO `presentacion`)
-//             this.presentaciones = Array.from(
-//               new Set(this.catalogos.map((c) => c.presentacion))
-//             );
-
-//             // 🏷 Tipos de vino únicos (para mostrar arriba de la tabla)
-//             this.tiposVino = Array.from(
-//               new Set(this.catalogos.map((c) => c.tipoVino))
-//             );
-
-//             this.logger.debug(`🍷 Vinos: ${this.vinos.join(', ')}`);
-//             this.logger.debug(
-//               `📦 Presentaciones: ${this.presentaciones.join(', ')}`
-//             );
-//             this.logger.debug(`🏷 Tipos de vino: ${this.tiposVino.join(', ')}`);
-
-//             // 🧩 Construcción de la matriz de precios
-//             this.matrizPrecios = {};
-//             this.vinos.forEach((vino) => {
-//               this.matrizPrecios[vino] = {};
-//               this.presentaciones.forEach((pres) => {
-//                 const catalogo = this.catalogos.find(
-//                   (c) => c.nombreVino === vino && c.presentacion === pres
-//                 );
-//                 if (catalogo) {
-//                   this.matrizPrecios[vino][pres] = catalogo;
-//                   this.logger.debug(
-//                     `💲 Precio: Vino="${vino}", Presentación="${pres}", ` +
-//                       `Precio=${catalogo.precioUnidad}, Tipo=${catalogo.tipoVino}`
-//                   );
-//                 }
-//               });
-//             });
-
-//             this.logger.info(
-//               '🔄 [CatalogoListComponent] Matriz de precios construida correctamente.'
-//             );
-//           } else {
-//             this.catalogos = [];
-//             this.logger.warn(
-//               '⚠️ [CatalogoListComponent] No se encontraron catálogos.'
-//             );
-//           }
-
-//           this.loading = false;
-//         },
-//         error: (err) => {
-//           this.logger.error(
-//             `❌ [CatalogoListComponent] Error cargando catálogos:`,
-//             err
-//           );
-//           this.loading = false;
-//         },
-//       });
-//   }
-
-//   /** Cerrar modal / cancelar formulario */
-//   cancelarFormulario() {
-//     this.logger.debug('🚫 Cancelando formulario de catálogo...');
-//     this.close.emit();
-//   }
-// }
-
 import {
   Component,
   EventEmitter,
@@ -155,13 +6,14 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
+import { CommonModule, CurrencyPipe } from '@angular/common';
 import { Proveedor } from '../../../../models/proveedor';
 import { CatalogoView } from '../../../../models/views/catalogoView';
 import { CatalogoService } from '../../../../services/mantenedores/catalogo/catalogo.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../../shared/components/empty-results/empty-results.component';
-import { CurrencyPipe, CommonModule } from '@angular/common';
+import { TipoVino } from '../../../../models/enum/tipoVino';
 
 @Component({
   selector: 'app-catalogo-list',
@@ -181,7 +33,7 @@ export class CatalogoListComponent implements OnChanges {
 
   loading = true;
 
-  // Datos originales
+  // Data normalizada
   catalogos: CatalogoView[] = [];
 
   // Separados por tipo
@@ -195,7 +47,7 @@ export class CatalogoListComponent implements OnChanges {
     [vino: string]: { [presentacion: string]: CatalogoView };
   } = {};
 
-  // A granel
+  // Granel
   vinosGranel: string[] = [];
   presentacionesGranel: string[] = [];
   matrizGranel: {
@@ -216,6 +68,7 @@ export class CatalogoListComponent implements OnChanges {
     }
   }
 
+
   private cargarCatalogos(): void {
     this.loading = true;
 
@@ -224,21 +77,26 @@ export class CatalogoListComponent implements OnChanges {
       .subscribe({
         next: (res) => {
           if (res.success && res.data) {
-            this.catalogos = res.data as CatalogoView[];
+            // 1. Normalizar tipoVino desde backend → enum
+            this.catalogos = (res.data as CatalogoView[]).map((c) => ({
+              ...c,
+              tipoVino: this.mapTipoVinoBackend(c.tipoVino),
+            }));
 
-            // Separar por tipo
+            // 2. Separar por tipo usando enum
             this.catalogosEnvasados = this.catalogos.filter(
-              (c) => c.tipoVino === 'Envasado'
+              (c) => c.tipoVino === TipoVino.ENVASADO
             );
+
             this.catalogosGranel = this.catalogos.filter(
-              (c) => c.tipoVino === 'A granel'
+              (c) => c.tipoVino === TipoVino.A_GRANEL
             );
 
             this.logger.info(
               `🍾 Envasados: ${this.catalogosEnvasados.length} | 🛢 Granel: ${this.catalogosGranel.length}`
             );
 
-            // Construir tablas
+            // 3. Construir matrices
             const envasado = this.construirMatriz(this.catalogosEnvasados);
             this.vinosEnvasado = envasado.vinos;
             this.presentacionesEnvasado = envasado.presentaciones;
@@ -250,6 +108,8 @@ export class CatalogoListComponent implements OnChanges {
             this.matrizGranel = granel.matriz;
           } else {
             this.catalogos = [];
+            this.catalogosEnvasados = [];
+            this.catalogosGranel = [];
           }
 
           this.loading = false;
@@ -259,6 +119,31 @@ export class CatalogoListComponent implements OnChanges {
           this.loading = false;
         },
       });
+  }
+
+  // Traduce lo que manda el backend al enum real
+  private mapTipoVinoBackend(tipo: string): TipoVino {
+    switch (tipo) {
+      case 'Envasado':
+        return TipoVino.ENVASADO;
+      case 'A granel':
+        return TipoVino.A_GRANEL;
+      default:
+        this.logger.warn(`⚠️ Tipo de vino desconocido: ${tipo}`);
+        return tipo as TipoVino;
+    }
+  }
+
+  // Para mostrar bonito en la UI
+  getTipoVinoLabel(tipo: TipoVino): string {
+    switch (tipo) {
+      case TipoVino.ENVASADO:
+        return 'Envasado';
+      case TipoVino.A_GRANEL:
+        return 'A granel';
+      default:
+        return tipo;
+    }
   }
 
   private construirMatriz(catalogos: CatalogoView[]) {
@@ -286,7 +171,7 @@ export class CatalogoListComponent implements OnChanges {
     return { vinos, presentaciones, matriz };
   }
 
-  cancelarFormulario() {
+  cancelarFormulario(): void {
     this.logger.debug('🚫 Cerrando vista de catálogo');
     this.close.emit();
   }

@@ -1,5 +1,12 @@
-<form [formGroup]="form" class="row g-3">
+<!-- Confirmación de eliminar vino -->
+<app-confirm-dialog [visible]="mostrarConfirmEliminar" title="Eliminar catalogo"
+  [message]="'¿Desea eliminar ' + catalogoAEliminar?.nombreVino + ' - ' + catalogoAEliminar?.presentacion  + '?'"
+  confirmText="Eliminar" confirmColor="danger" [loading]="loadingEliminar" (confirm)="confirmarEliminarCatalogo()"
+  (cancel)="resetConfirmEliminar()">
+</app-confirm-dialog>
+<!-- Fin confirmación de eliminar vino -->
 
+<form [formGroup]="form" class="row g-3">
   <!-- Proveedor -->
   <div class="col-12">
     <div class="form-floating">
@@ -9,17 +16,14 @@
     </div>
   </div>
 
-
   <!-- Vino -->
   <div class="col-md-6">
     <div class="form-floating">
       <select class="form-select" formControlName="idVino">
         <option [ngValue]="null" disabled>Seleccione...</option>
-        @for (v of vinos; track v) {
-        <option [ngValue]="v.idVino">{{ v.nombreVino }}</option>
-        }
+        <option *ngFor="let v of vinos" [ngValue]="v.idVino">{{ v.nombreVino }}</option>
       </select>
-      <label for="floatingVino">Vino *</label>
+      <label>Vino *</label>
     </div>
   </div>
 
@@ -28,11 +32,9 @@
     <div class="form-floating">
       <select class="form-select" formControlName="idPresentacion">
         <option [ngValue]="null" disabled>Seleccione...</option>
-        @for (p of presentaciones; track p) {
-        <option [ngValue]="p.idPresentacion">{{ p.nombrePresentacion }}</option>
-        }
+        <option *ngFor="let p of presentaciones" [ngValue]="p.idPresentacion">{{ p.nombrePresentacion }}</option>
       </select>
-      <label for="floatingPresentacion">Presentación *</label>
+      <label>Presentación *</label>
     </div>
   </div>
 
@@ -44,18 +46,68 @@
     </div>
   </div>
 
-  <!-- Tipo de vino (ENUM) -->
+  <!-- Tipo de vino -->
   <div class="col-md-6">
     <div class="form-floating">
       <select class="form-select" formControlName="tipoVino">
         <option [ngValue]="null" disabled>Seleccione...</option>
-        @for (t of tiposVino; track t) {
-        <option [ngValue]="t">{{ t }}</option>
-        }
+        <option *ngFor="let t of tiposVino" [ngValue]="t">{{ getTipoVinoLabel(t) }}</option>
       </select>
-
-      <label for="floatingTipo">Tipo de vino *</label>
+      <label>Tipo de vino *</label>
     </div>
+  </div>
+
+  <!-- Tabla de catálogos por proveedor -->
+  <div *ngIf="catalogosProveedorMap[proveedor?.idProveedor!]?.items.length > 0" class="col-12 mt-4">
+    <table class="table table-bordered table-hover align-middle text-center">
+      <thead class="table-primary">
+        <tr>
+          <th>Vino</th>
+          <th>Presentación</th>
+          <th>Precio</th>
+          <th>Tipo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let cat of catalogosProveedorMap[proveedor?.idProveedor!]?.items" (click)="llenarFormulario(cat)"
+          style="cursor:pointer">
+          <td>{{ cat.nombreVino }}</td>
+          <td>{{ cat.presentacion }}</td>
+          <td>{{ cat.precioUnidad | currency:'S/. ' }}</td>
+          <td>{{ getTipoVinoLabel(mapTipoVinoBackend(cat.tipoVino)) }}</td>
+          <td>
+            <!-- Eliminar -->
+            <button class="btn btn-outline-danger btn-sm " (click)="mostrarConfirmacionEliminar(cat)">
+              <svg cIcon name="cilTrash"></svg>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Paginación -->
+    <c-pagination size="sm" align="center">
+      <li cPageItem [disabled]="catalogosProveedorMap[proveedor?.idProveedor!]?.paginaActual === 1">
+        <a cPageLink (click)="paginaAnterior(proveedor?.idProveedor!)">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+
+      <li cPageItem
+        *ngFor="let p of [].constructor(catalogosProveedorMap[proveedor?.idProveedor!]?.totalPaginas); let i = index"
+        [active]="catalogosProveedorMap[proveedor?.idProveedor!]?.paginaActual === i + 1">
+        <a cPageLink (click)="cambiarPagina(proveedor?.idProveedor!, i + 1)">{{ i + 1 }}</a>
+      </li>
+
+      <li cPageItem
+        [disabled]="catalogosProveedorMap[proveedor?.idProveedor!]?.paginaActual === catalogosProveedorMap[proveedor?.idProveedor!]?.totalPaginas">
+        <a cPageLink (click)="siguientePagina(proveedor?.idProveedor!)">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+
+    </c-pagination>
   </div>
 
 </form>

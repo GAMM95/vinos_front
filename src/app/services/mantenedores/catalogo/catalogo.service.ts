@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { Catalogo } from '../../../models/catalogo';
 import { ResponseVO } from '../../../core/models/response-vo.model';
+import { CatalogoView } from '../../../models/views/catalogoView';
 
 @Injectable({
   providedIn: 'root',
@@ -93,5 +94,105 @@ export class CatalogoService {
         return throwError(() => err);
       })
     );
+  }
+
+  /** Listar catalogos paginados por proveedor */
+  // listarCatalogosPaginados(
+  //   idProveedor: number,
+  //   pagina: number = 1,
+  //   limite: number = 5
+  // ) {
+  //   const params = {
+  //     idProveedor: idProveedor.toString(),
+  //     pagina: pagina.toString(),
+  //     limite: limite.toString(),
+  //   };
+
+  //   return this.http
+  //     .get<ResponseVO>(`${this.baseUrl}/paginado`, { params })
+  //     .pipe(
+  //       map((res) => {
+  //         if (res.success) {
+  //           return {
+  //             items: res.data as CatalogoView[],
+  //             total: res.totalRegistros || res.data.length,
+  //             totalPaginas: res.totalPaginas || 1,
+  //             paginaActual: res.pagina || 1,
+  //             message: res.message,
+  //           };
+  //         } else {
+  //           throw new Error(
+  //             res.message || 'Error al cargar catálogos paginados'
+  //           );
+  //         }
+  //       }),
+  //       tap((res) =>
+  //         this.logger.info(
+  //           `📄 [CatalogoService] Página ${res.paginaActual} de ${res.totalPaginas}, ${res.items.length} registros cargados`
+  //         )
+  //       ),
+  //       catchError((err) => {
+  //         this.logger.error(
+  //           '❌ [CatalogoService] listarCatalogosPaginados:',
+  //           err
+  //         );
+  //         return of({
+  //           items: [],
+  //           total: 0,
+  //           totalPaginas: 1,
+  //           paginaActual: 1,
+  //           message: err.message || 'Error al cargar catálogos paginados',
+  //         });
+  //       })
+  //     );
+  // }
+  listarCatalogosPaginados(
+    idProveedor: number,
+    pagina: number = 1,
+    limite: number = 5
+  ) {
+    const params = {
+      idProveedor: idProveedor.toString(),
+      pagina: pagina.toString(),
+      limite: limite.toString(),
+    };
+
+    return this.http
+      .get<ResponseVO>(`${this.baseUrl}/paginado`, { params })
+      .pipe(
+        map((res) => {
+          if (res.success) {
+            return {
+              items: res.data as CatalogoView[],
+              total: res.totalRegistros || res.data.length,
+              totalPaginas: res.totalPaginas || 1,
+              paginaActual: res.pagina || 1,
+              message: res.message,
+            };
+          } else {
+            throw new Error(
+              res.message || 'Error al cargar catálogos paginados'
+            );
+          }
+        }),
+        tap((res) =>
+          this.logger.info(
+            `📄 [CatalogoService] Página ${res.paginaActual} de ${res.totalPaginas}, ${res.items.length} registros cargados`
+          )
+        ),
+        catchError((err) => {
+          this.logger.error(
+            '❌ [CatalogoService] listarCatalogosPaginados:',
+            err
+          );
+          return of({
+            items: [],
+            total: 0,
+            totalPaginas: 1,
+            paginaActual: 1,
+            message: err.message || 'Error al cargar catálogos paginados',
+          });
+        })
+      );
   }
 }
