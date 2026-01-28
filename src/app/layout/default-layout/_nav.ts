@@ -54,12 +54,12 @@ export const navItems: NavItem[] = [
     children: [
       {
         name: 'Registrar compras',
-        url: '/compras/registro',
+        url: '/compras/registrar-compra',
         icon: 'nav-icon-bullet',
       },
       {
         name: 'Consultar compras',
-        url: '/compras/listar',
+        url: '/compras/consultar-compra',
         icon: 'nav-icon-bullet',
       },
       {

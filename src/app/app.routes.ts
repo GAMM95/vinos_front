@@ -37,6 +37,13 @@ export const routes: Routes = [
           import('./views/productos/routes').then((m) => m.routes),
       },
 
+      // Rutas de compras
+      {
+        path: 'compras',
+        loadChildren: () =>
+          import('./views/compras/routes').then((m) => m.routes),
+      },
+
       // Rutas de mantenedores
       {
         path: 'mantenedores',

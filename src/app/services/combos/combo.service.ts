@@ -9,14 +9,20 @@ import { CategoriaCbo } from '../../models/dropdowns/categoriaCbo';
 import { SucursalCbo } from '../../models/dropdowns/sucursalCbo';
 import { VinoCbo } from '../../models/dropdowns/vinoCbo';
 import { PresentacionCbo } from '../../models/dropdowns/presentacionCbo';
+import { PresentacionChk } from '../../models/dropdowns/presentacionChk';
+import { ProveedorCbo } from '../../models/dropdowns/ProveedorCbo';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ComboService {
   private baseUrl = `${environment.apiUrl}/api/combo`;
+  private baseEnumUrl = `${environment.apiUrl}/api/enums`;
 
-  constructor(private http: HttpClient, private logger: LoggerService) {}
+  constructor(
+    private http: HttpClient,
+    private logger: LoggerService,
+  ) {}
 
   /** Combo de unidades de volumen */
   listarCboUnidadVolumen() {
@@ -27,7 +33,7 @@ export class ComboService {
         catchError((err) => {
           this.logger.error('❌ [ComboService] listarCboUnidadVolumen:', err);
           return of([]);
-        })
+        }),
       );
   }
 
@@ -40,7 +46,7 @@ export class ComboService {
         catchError((err) => {
           this.logger.error('❌ [ComboService] listarCboCategoria:', err);
           return of([]);
-        })
+        }),
       );
   }
 
@@ -53,7 +59,7 @@ export class ComboService {
         catchError((err) => {
           this.logger.error('❌ [ComboService] listarCboSucursal:', err);
           return of([]);
-        })
+        }),
       );
   }
 
@@ -64,7 +70,7 @@ export class ComboService {
       catchError((err) => {
         this.logger.error('❌ [ComboService] listarCboVino:', err);
         return of([]);
-      })
+      }),
     );
   }
 
@@ -77,7 +83,55 @@ export class ComboService {
         catchError((err) => {
           this.logger.error('❌ [ComboService] listarCboPresentacion:', err);
           return of([]);
-        })
+        }),
       );
+  }
+
+  /** Check de presentaciones*/
+  listarChkPresentacion() {
+    return this.http
+      .get<ResponseVO<PresentacionChk[]>>(`${this.baseUrl}/chkPresentacion`)
+      .pipe(
+        map((res) => res.data as PresentacionChk[]),
+        catchError((err) => {
+          this.logger.error('❌ [ComboService] listarChkPresentacion:', err);
+          return of([]);
+        }),
+      );
+  }
+
+  /** Listar proveedores */
+  listarCboProveedor() {
+    return this.http
+      .get<ResponseVO<ProveedorCbo[]>>(`${this.baseUrl}/proveedor`)
+      .pipe(
+        map((res) => res.data as ProveedorCbo[]),
+        catchError((err) => {
+          this.logger.error('❌ [ComboService] listarCboProveedor:', err);
+          return of([]);
+        }),
+      );
+  }
+
+  /** Enum Tipo de Vino */
+  listarTipoVino() {
+    return this.http.get<any[]>(`${this.baseEnumUrl}/tipo-vino`).pipe(
+      map((res) => res.map((e) => e.codigo)), // solo te quedas con el enum
+      catchError((err) => {
+        this.logger.error('❌ [ComboService] listarTipoVino:', err);
+        return of([]);
+      }),
+    );
+  }
+
+  /** Enum Origen de Vino */
+  listarOrigenVino() {
+    return this.http.get<any[]>(`${this.baseEnumUrl}/origen-vino`).pipe(
+      map((res) => res.map((e) => e.codigo)),
+      catchError((err) => {
+        this.logger.error('❌ [ComboService] listarOrigenVino:', err);
+        return of([]);
+      }),
+    );
   }
 }

@@ -66,6 +66,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
   // Paginación por proveedor
   catalogosProveedorMap: { [idProveedor: number]: any } = {};
   limite = 5;
+  maxPaginasVisibles = 2;
 
   tiposVino = Object.values(TipoVino);
   vinos: VinoCbo[] = [];
@@ -91,7 +92,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
   constructor(
     private catalogoService: CatalogoService,
     private comboService: ComboService,
-    private logger: LoggerService
+    private logger: LoggerService,
   ) {}
 
   ngOnInit(): void {
@@ -106,7 +107,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
 
     if (this.proveedor?.idProveedor) {
       this.logger.info(
-        `🆕 Modo CREAR activado para proveedor ID: ${this.proveedor.idProveedor}`
+        `🆕 Modo CREAR activado para proveedor ID: ${this.proveedor.idProveedor}`,
       );
       this.modo = 'crear';
       this.form.reset({
@@ -125,7 +126,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
 
     if (this.catalogo?.idCatalogo) {
       this.logger.info(
-        `✏️ Modo EDITAR activado para catálogo ID: ${this.catalogo.idCatalogo}`
+        `✏️ Modo EDITAR activado para catálogo ID: ${this.catalogo.idCatalogo}`,
       );
       this.modo = 'editar';
       const tipoNormalizado = this.mapTipoVinoBackend(this.catalogo.tipoVino);
@@ -194,7 +195,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
       next: (data: PresentacionCbo[]) => {
         this.presentaciones = data;
         this.logger.info(
-          `📦 Combos de presentaciones cargados: ${data.length}`
+          `📦 Combos de presentaciones cargados: ${data.length}`,
         );
       },
       error: (err) =>
@@ -205,7 +206,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
   /** Cargar catálogos paginados por proveedor */
   public cargarCatalogosProveedor(
     idProveedor: number,
-    pagina: number = 1
+    pagina: number = 1,
   ): void {
     if (!this.catalogosProveedorMap[idProveedor]) {
       this.catalogosProveedorMap[idProveedor] = {
@@ -228,13 +229,13 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
           estado.items = res.items || [];
           estado.totalRegistros = res.total || 0;
           estado.totalPaginas = Math.ceil(
-            estado.totalRegistros / estado.limite
+            estado.totalRegistros / estado.limite,
           );
           estado.paginaActual = pagina;
           estado.loading = false;
 
           this.logger.info(
-            `📄 Catálogos cargados para proveedor ${idProveedor}: ${estado.items.length} / ${estado.totalRegistros}`
+            `📄 Catálogos cargados para proveedor ${idProveedor}: ${estado.items.length} / ${estado.totalRegistros}`,
           );
         },
         error: (err) => {
@@ -245,7 +246,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
           estado.loading = false;
           this.logger.error(
             `❌ Error al cargar catálogos proveedor ${idProveedor}`,
-            err
+            err,
           );
         },
       });
@@ -290,7 +291,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
 
     this.logger.info(
       `📦 Enviando catálogo en modo ${this.modo.toUpperCase()}`,
-      catalogo
+      catalogo,
     );
 
     const request$ =
@@ -349,7 +350,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
     this.logger.debug(
       '🧨 Solicitud de eliminación:',
       catalogo.idCatalogo,
-      catalogo.nombreVino
+      catalogo.nombreVino,
     );
     // Fuerza cambio de estado siempre
     this.resetConfirmEliminar();
@@ -389,5 +390,38 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
     //     alert(err.error?.message || 'Error inesperado al eliminar');
     //   },
     // });
+  }
+
+  getPaginasVisibles(idProveedor: number): (number | string)[] {
+    const estado = this.catalogosProveedorMap[idProveedor];
+    if (!estado) return [];
+
+    const total = estado.totalPaginas;
+    const actual = estado.paginaActual;
+    const max = this.maxPaginasVisibles;
+
+    const paginas: (number | string)[] = [];
+
+    if (total <= max + 2) {
+      for (let i = 1; i <= total; i++) paginas.push(i);
+      return paginas;
+    }
+
+    paginas.push(1);
+
+    let inicio = Math.max(2, actual - Math.floor(max / 2));
+    let fin = Math.min(total - 1, actual + Math.floor(max / 2));
+
+    if (inicio > 2) paginas.push('...');
+
+    for (let i = inicio; i <= fin; i++) {
+      paginas.push(i);
+    }
+
+    if (fin < total - 1) paginas.push('...');
+
+    paginas.push(total);
+
+    return paginas;
   }
 }

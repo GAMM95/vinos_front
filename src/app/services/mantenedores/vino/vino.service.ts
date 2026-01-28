@@ -6,6 +6,7 @@ import { Vino } from '../../../models/vino';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { catchError, map, of, tap, throwError } from 'rxjs';
 import { VinoView } from '../../../models/views/vinoView';
+import { VinoCompraView } from '../../../models/views/vinoCompraView';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +14,10 @@ import { VinoView } from '../../../models/views/vinoView';
 export class VinoService {
   private baseUrl = `${environment.apiUrl}/api/vinos`;
 
-  constructor(private http: HttpClient, private logger: LoggerService) {}
+  constructor(
+    private http: HttpClient,
+    private logger: LoggerService,
+  ) {}
 
   /** Registrar vino */
   registrarVino(vino: Vino) {
@@ -27,7 +31,7 @@ export class VinoService {
           message: err.error?.message || 'Error al registrar vino',
           data: null,
         } as ResponseVO);
-      })
+      }),
     );
   }
 
@@ -43,7 +47,7 @@ export class VinoService {
           message: err.error?.message || 'Error al actualizar vino',
           data: null,
         } as ResponseVO);
-      })
+      }),
     );
   }
 
@@ -60,7 +64,7 @@ export class VinoService {
             message: err.error?.message || 'Error al eliminar vino',
             data: null,
           } as ResponseVO);
-        })
+        }),
       );
   }
 
@@ -73,7 +77,7 @@ export class VinoService {
         catchError((err) => {
           this.logger.error('❌ [VinoService] buscarVinoPorNombre:', err);
           return of([]);
-        })
+        }),
       );
   }
 
@@ -84,7 +88,56 @@ export class VinoService {
       catchError((err) => {
         this.logger.error('❌  [VinoService] listarVinos:', err);
         return throwError(() => err);
-      })
+      }),
+    );
+  }
+
+  /** Listar vinos para compras */
+  listarVinosParaCompra() {
+    return this.http
+      .get<ResponseVO<VinoCompraView[]>>(`${this.baseUrl}/compra`)
+      .pipe(
+        map((res) => res.data as VinoCompraView[]),
+        catchError((err) => {
+          this.logger.error('❌ [VinoService] listarVinosParaCompra:', err);
+          return throwError(() => err);
+        }),
+      );
+  }
+
+  /** Filtrar vinos para compra (Tipo 5) */
+  filtrarVinosParaCompra(filters: {
+    nombre?: string;
+    proveedores?: string; // Ej: "1,2,3"
+    categorias?: string; // Ej: "1,5"
+    presentaciones?: string; // Ej: "1,2,3"
+    tiposVino?: string; // Ej: "A granel,Envasado"
+    origenVino?: string; // Ej: "Cascas"
+  }) {
+    // Construir query params dinámicamente
+    const params = new URLSearchParams();
+
+    if (filters.nombre) params.set('nombre', filters.nombre);
+    if (filters.proveedores) params.set('proveedores', filters.proveedores);
+    if (filters.categorias) params.set('categorias', filters.categorias);
+    if (filters.presentaciones)
+      params.set('presentaciones', filters.presentaciones);
+    if (filters.tiposVino) params.set('tiposVino', filters.tiposVino);
+    if (filters.origenVino) params.set('origenVino', filters.origenVino);
+
+    const url = `${this.baseUrl}/compra/filtrar?${params.toString()}`;
+
+    return this.http.get<ResponseVO<VinoCompraView[]>>(url).pipe(
+      map((res) => res.data as VinoCompraView[]),
+      tap((res) =>
+        this.logger.info(
+          `🔍 [VinoService] filtrarVinosParaCompra: ${res.length} resultados`,
+        ),
+      ),
+      catchError((err) => {
+        this.logger.error('❌ [VinoService] filtrarVinosParaCompra:', err);
+        return of([] as VinoCompraView[]);
+      }),
     );
   }
 }

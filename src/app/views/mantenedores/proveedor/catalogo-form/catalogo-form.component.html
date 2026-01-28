@@ -88,26 +88,43 @@
 
     <!-- Paginación -->
     <c-pagination size="sm" align="center">
+
+      <!-- Anterior -->
       <li cPageItem [disabled]="catalogosProveedorMap[proveedor?.idProveedor!]?.paginaActual === 1">
         <a cPageLink (click)="paginaAnterior(proveedor?.idProveedor!)">
           <span aria-hidden="true">&laquo;</span>
         </a>
       </li>
+      <!-- Fin Anterior -->
 
-      <li cPageItem
-        *ngFor="let p of [].constructor(catalogosProveedorMap[proveedor?.idProveedor!]?.totalPaginas); let i = index"
-        [active]="catalogosProveedorMap[proveedor?.idProveedor!]?.paginaActual === i + 1">
-        <a cPageLink (click)="cambiarPagina(proveedor?.idProveedor!, i + 1)">{{ i + 1 }}</a>
+      <!-- Páginas con ... -->
+      <li cPageItem *ngFor="let p of getPaginasVisibles(proveedor?.idProveedor!)"
+        [active]="p === catalogosProveedorMap[proveedor?.idProveedor!]?.paginaActual" [disabled]="p === '...'">
+
+        <!-- Cuando es número -->
+        <a *ngIf="typeof p === 'number'" cPageLink (click)="cambiarPagina(proveedor?.idProveedor!, p)">
+          {{ p }}
+        </a>
+
+        <!-- Cuando es ... -->
+        <span *ngIf="p === '...'" cPageLink class="text-muted">
+          …
+        </span>
       </li>
+      <!-- Fin páginas -->
 
-      <li cPageItem
-        [disabled]="catalogosProveedorMap[proveedor?.idProveedor!]?.paginaActual === catalogosProveedorMap[proveedor?.idProveedor!]?.totalPaginas">
+      <!-- Siguiente -->
+      <li cPageItem [disabled]="catalogosProveedorMap[proveedor?.idProveedor!]?.paginaActual === 
+                  catalogosProveedorMap[proveedor?.idProveedor!]?.totalPaginas">
         <a cPageLink (click)="siguientePagina(proveedor?.idProveedor!)">
           <span aria-hidden="true">&raquo;</span>
         </a>
       </li>
+      <!-- Fin Siguiente -->
 
     </c-pagination>
+
+
   </div>
 
 </form>

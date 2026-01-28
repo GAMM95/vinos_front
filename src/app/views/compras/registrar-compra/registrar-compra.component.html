@@ -1,0 +1,264 @@
+<div class="container-fluid">
+
+  <!-- Barra superior de búsqueda -->
+  <div class="row mb-3 align-items-center">
+    <!-- Buscador -->
+    <div class="col-md-10 col-9">
+      <div class="input-group">
+        <span class="input-group-text">🔍</span>
+        <input type="text" class="form-control" placeholder="Buscar por nombre, código o descripción..." />
+      </div>
+    </div>
+
+    <!-- Botón carrito -->
+    <div class="col-md-2 col-1 text-end">
+      <button class="btn btn-primary position-relative w-100">
+        <svg cIcon name="cilCart" class="me-2"></svg>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+          3
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenido principal -->
+  <div class="row">
+    <!-- Panel izquierdo: Filtros -->
+    <div class="col-md-3 border-end">
+      <h6 class="mb-3">Filtros</h6>
+
+      <!-- Proveedor -->
+      <div class="mb-2">
+        <c-accordion flush>
+          <c-accordion-item #itemProveedor="cAccordionItem" [visible]="false">
+            <ng-template cTemplateId="accordionHeaderTemplate">
+              <button cAccordionButton class="accordion-button collapsed fw-semibold text-info" type="button"
+                (click)="itemProveedor.toggleItem()">
+                Proveedor
+              </button>
+            </ng-template>
+
+            <ng-template cTemplateId="accordionBodyTemplate">
+              <div class="accordion-body p-0 pt-2">
+                <c-form-check class="ms-2" *ngFor="let prov of proveedores">
+                  <input cFormCheckInput type="checkbox" [id]="'proveedor_' + prov.idProveedor" />
+                  <label cFormCheckLabel [for]="'proveedor_' + prov.idProveedor">
+                    {{ prov.razonSocial }}
+                  </label>
+                </c-form-check>
+              </div>
+            </ng-template>
+          </c-accordion-item>
+        </c-accordion>
+      </div>
+
+      <!-- Categoría -->
+      <div class="mb-2">
+        <c-accordion flush>
+          <c-accordion-item #itemCategoria="cAccordionItem" [visible]="false">
+            <ng-template cTemplateId="accordionHeaderTemplate">
+              <button cAccordionButton class="accordion-button collapsed fw-semibold text-info" type="button"
+                (click)="itemCategoria.toggleItem()">
+                Categorías
+              </button>
+            </ng-template>
+
+            <ng-template cTemplateId="accordionBodyTemplate">
+              <div class="accordion-body p-0 pt-2">
+                <c-form-check class="ms-2" *ngFor="let cat of categorias">
+                  <input cFormCheckInput type="checkbox" [id]="'categoria_' + cat.idCategoria" />
+                  <label cFormCheckLabel [for]="'categoria_' + cat.idCategoria">
+                    {{ cat.nombreCategoria }}
+                  </label>
+                </c-form-check>
+              </div>
+            </ng-template>
+          </c-accordion-item>
+        </c-accordion>
+      </div>
+
+      <!-- Presentación -->
+      <div class="mb-2">
+        <c-accordion flush>
+          <c-accordion-item #itemPresentacion="cAccordionItem" [visible]="false">
+            <ng-template cTemplateId="accordionHeaderTemplate">
+              <button cAccordionButton class="accordion-button collapsed fw-semibold text-info" type="button"
+                (click)="itemPresentacion.toggleItem()">
+                Presentación
+              </button>
+            </ng-template>
+            <ng-template cTemplateId="accordionBodyTemplate">
+              <div class="accordion-body p-0 pt-2">
+                <c-form-check class="ms-2" *ngFor="let pre of presentaciones; let i = index">
+                  <input cFormCheckInput type="checkbox" [id]="'presentacion_' + i" [value]="pre.descripcion" />
+                  <label cFormCheckLabel [for]="'presentacion_' + i">
+                    {{ pre.descripcion }}
+                  </label>
+                </c-form-check>
+              </div>
+            </ng-template>
+          </c-accordion-item>
+        </c-accordion>
+      </div>
+
+      <!-- Tipo de vino (Checkboxes) -->
+      <div class="mb-2">
+        <c-accordion flush>
+          <c-accordion-item #itemTipoVino="cAccordionItem" [visible]="false">
+            <ng-template cTemplateId="accordionHeaderTemplate">
+              <button cAccordionButton class="accordion-button collapsed fw-semibold text-info" type="button"
+                (click)="itemTipoVino.toggleItem()">
+                Tipo de vino
+              </button>
+            </ng-template>
+
+            <ng-template cTemplateId="accordionBodyTemplate">
+              <div class="accordion-body p-0 pt-2">
+                <c-form-check class="ms-2" *ngFor="let tipo of tiposVino">
+                  <input cFormCheckInput type="checkbox" [id]="'tipo_' + tipo" [value]="tipo" />
+                  <label cFormCheckLabel [for]="'tipo_' + tipo">
+                    {{ formatearEnum(tipo) }}
+                  </label>
+                </c-form-check>
+
+              </div>
+            </ng-template>
+          </c-accordion-item>
+        </c-accordion>
+      </div>
+
+
+      <!-- Origen (Checkboxes) -->
+      <div class="mb-2">
+        <c-accordion flush>
+          <c-accordion-item #itemOrigen="cAccordionItem" [visible]="false">
+            <ng-template cTemplateId="accordionHeaderTemplate">
+              <button cAccordionButton class="accordion-button collapsed fw-semibold text-info" type="button"
+                (click)="itemOrigen.toggleItem()">
+                Origen
+              </button>
+            </ng-template>
+
+            <ng-template cTemplateId="accordionBodyTemplate">
+              <div class="accordion-body p-0 pt-2">
+                <c-form-check class="ms-2" *ngFor="let origen of origenesVino">
+                  <input cFormCheckInput type="checkbox" [id]="'origen_' + origen" [value]="origen" />
+                  <label cFormCheckLabel [for]="'origen_' + origen">
+                    {{ formatearEnum(origen) }}
+                  </label>
+                </c-form-check>
+              </div>
+            </ng-template>
+          </c-accordion-item>
+        </c-accordion>
+      </div>
+    </div>
+    <!-- Fin filtros -->
+
+    <!-- Panel derecho: Resultados -->
+    <div class="col-md-9">
+      <h5 class="mb-3">Listado de productos</h5>
+
+      <div class="border rounded p-4 text-center text-muted">
+        <!-- Spinner de carga -->
+        <app-loading-spinner [visible]="loading" text="Cargando lista de vinos..."></app-loading-spinner>
+        <!-- Fin de spinner de carga -->
+
+        <!-- Sin resultados -->
+        <app-empty-results
+          [visible]="!loading && vinosParaCompra.length === 0 || (!loading && searchControl.value && vinosParaCompra.length === 0)"
+          text="No se encontraron vinos disponibles." [searchTerm]="searchControl.value"></app-empty-results>
+        <!-- Fin de sin resultados -->
+
+        <!-- Lista de cards para mostrar vinos para compra -->
+        @if (!loading) {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+          @for (vino of vinosParaCompra; track vino) {
+          <div class="col">
+            <c-card class="h-100 shadow-sm border-0">
+
+              <!-- Header -->
+              <!-- <c-card-header class="bg-primary text-white py-2">
+                <div class="fw-bold text-truncate">
+                  🍷 {{ vino.nombreVino }}
+                </div>
+                <small class="opacity-75">{{ vino.categoria }}</small>
+              </c-card-header> -->
+              <!-- <c-card-header class="bg-light text-dark border-bottom">
+                <div class="fw-semibold text-truncate">
+                  🍷 {{ vino.nombreVino }}
+                </div>
+                <small class="text-truncate">{{ vino.categoria }}</small>
+              </c-card-header> -->
+              <c-card-header class="text-truncate border-bottom" >
+                <div class="fw-semibold text-truncate">
+                  🍷 {{ vino.nombreVino }}
+                </div>
+                <small class="opacity-75 text-truncate">
+                  {{ vino.categoria }}
+                </small>
+              </c-card-header>
+
+              <!-- Body -->
+              <c-card-body class="d-flex flex-column justify-content-between">
+
+                <!-- Badges -->
+                <!-- <div class="mb-2">
+                  <span class="badge bg-info me-1">
+                    {{ formatearEnum(vino.tipoVino) }}
+                  </span>
+                  <span class="badge bg-secondary">
+                    {{ formatearEnum(vino.origenVino) }}
+                  </span>
+                </div> -->
+                <div class="mb-2">
+                  <span class="badge bg-secondary-subtle text-secondary me-1">
+                    {{ formatearEnum(vino.tipoVino) }}
+                  </span>
+                  <span class="badge bg-info-subtle text-info">
+                    {{ formatearEnum(vino.origenVino) }}
+                  </span>
+                </div>
+
+                <!-- Info -->
+                <div class="small text-muted">
+                  <div class="mb-1">
+                    <strong>Proveedor:</strong> {{ vino.razonSocial }}
+                  </div>
+                  <div class="mb-1">
+                    <strong>Presentación:</strong> {{ vino.presentacion }}
+                  </div>
+                </div>
+
+                <!-- Precio -->
+                <div class="text-center my-2">
+                  <div class="fw-bold fs-4 text-success">
+                    S/ {{ vino.precioUnidad | number:'1.2-2' }}
+                  </div>
+                  <small class="text-muted">Precio unitario</small>
+                </div>
+
+                <!-- Botón -->
+                <!-- <button class="btn btn-primary btn-sm w-100">
+                  <i class="bi bi-cart-plus me-1"></i> Agregar a compra
+                </button> -->
+                <button class="btn btn-outline-primary btn-sm w-100">
+                  <i class="bi bi-cart-plus me-1"></i> Agregar a compra
+                </button>
+
+
+              </c-card-body>
+            </c-card>
+          </div>
+
+          }
+        </div>
+        }
+
+        <!-- Fin de lista de cards -->
+      </div>
+    </div>
+    <!-- Fin resultados -->
+
+  </div>
+</div>
