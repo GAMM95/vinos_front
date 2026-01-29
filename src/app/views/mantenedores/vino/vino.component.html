@@ -31,7 +31,7 @@
 
 <!-- Panel informativo -->
 @if (!searchControl.value) {
-<app-data-state-panel [loading]="loading" [totalItems]="vinos.length" [error]="errorMessage" infoText="Este módulo permite la administración de los vinos registrados en el sistema. 
+<app-data-state-panel [loading]="loading" [totalItems]="vinosView.length" [error]="errorMessage" infoText="Este módulo permite la administración de los vinos registrados en el sistema. 
 Puedes crear nuevos vinos, modificar su información y consultar su estado actual. 
 Algunos estados se actualizan automáticamente según los movimientos del sistema."
   emptyText="No existen vinos registrados actualmente. Puedes comenzar creando uno nuevo."
@@ -65,8 +65,17 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
 <!-- CARD CONTENEDORA -->
 <c-card class="mb-4 shadow-sm border-0 rounded-4">
   <!-- Titulo de cabecera del card -->
-  <c-card-header>
-    <small>Lista de <strong>vinos registrados</strong></small>
+  <c-card-header class="d-flex align-items-center justify-content-between">
+    <small>
+      Lista de <strong>vinos registrados</strong>
+    </small>
+
+    <!-- Solo visible desde md hacia arriba -->
+    <div class="d-none d-md-block">
+      <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+        [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+      </app-pagination>
+    </div>
   </c-card-header>
 
   <!-- Cuerpo del card -->
@@ -74,7 +83,6 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
     <!-- Tabla de vinos para desktop -->
     <div class="d-none d-md-block">
       <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
-
         <!-- Cabecera de la tabla -->
         <thead class="text-muted text-uppercase small">
           <tr>
@@ -89,8 +97,8 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
 
         <!-- Cuerpo de la tabla -->
         <tbody>
-          @if (!loading && vinos.length > 0) {
-          @for (v of vinos; track v) {
+          @if (!loading && vinosView.length > 0) {
+          @for (v of vinosView; track v) {
           <tr>
             <td class="text-center">{{ v.nombre }}</td>
             <td class="text-center">{{ v.nombreCategoria }}</td>
@@ -130,11 +138,11 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
           <!-- Fin de la carga con spinner -->
 
           <!-- Sin resultados -->
-          @if (!loading && vinos.length === 0) {
+          @if (!loading && vinosView  .length === 0) {
           <tr>
             <td colspan="5">
               <app-empty-results
-                [visible]="!loading && vinos.length === 0 || (!loading && searchControl.value && vinos.length === 0)"
+                [visible]="!loading && vinosView.length === 0 || (!loading && searchControl.value && vinosView.length === 0)"
                 text="No se encontraron vinos disponibles." [searchTerm]="searchControl.value">
               </app-empty-results>
             </td>
@@ -151,9 +159,9 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
     <!-- Card de vinos para mobile -->
     <div class="d-block d-md-none">
 
-      @if (!loading && vinos.length > 0) {
+      @if (!loading && vinosView.length > 0) {
       <div class="d-flex flex-column gap-3">
-        @for (v of vinos; track v) {
+        @for (v of vinosView; track v) {
         <c-card class="shadow-sm border-0 rounded-4">
           <c-card-body>
             <div class="d-flex justify-content-between align-items-start mb-2">
@@ -193,10 +201,16 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
 
       <!-- Sin resultados -->
       <app-empty-results
-        [visible]="!loading && vinos.length === 0 || (!loading && searchControl.value && vinos.length === 0)"
+        [visible]="!loading && vinosView.length === 0 || (!loading && searchControl.value && vinosView.length === 0)"
         text="No se encontraron vinos disponibles." [searchTerm]="searchControl.value">
       </app-empty-results>
       <!-- Fin de sin resultados -->
+
+      <!-- Paginacion -->
+      <app-pagination class="mt-5" [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+        [maxPaginasVisibles]="maxPaginasVisibles" align="center" (paginaChange)="cambiarPagina($event)">
+      </app-pagination>
+      <!-- Fin de paginacion -->
 
     </div>
   </c-card-body>

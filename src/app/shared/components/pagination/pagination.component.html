@@ -1,0 +1,19 @@
+<c-pagination size="sm" [align]="align">
+
+  <li cPageItem [disabled]="paginaActual === 1">
+    <a cPageLink (click)="anterior()">&laquo;</a>
+  </li>
+
+  <li cPageItem *ngFor="let p of paginasVisibles" [active]="p === paginaActual" [disabled]="p === '...'">
+    <a *ngIf="p !== '...'" cPageLink (click)="cambiarPaginaDesdeTemplate(p)">
+      {{ p }}
+    </a>
+
+    <span *ngIf="p === '...'" cPageLink class="text-muted">…</span>
+  </li>
+
+  <li cPageItem [disabled]="paginaActual === totalPaginas">
+    <a cPageLink (click)="siguiente()">&raquo;</a>
+  </li>
+
+</c-pagination>

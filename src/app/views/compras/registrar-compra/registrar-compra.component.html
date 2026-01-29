@@ -6,7 +6,11 @@
     <div class="col-md-10 col-9">
       <div class="input-group">
         <span class="input-group-text">🔍</span>
-        <input type="text" class="form-control" placeholder="Buscar por nombre, código o descripción..." />
+        <!-- <input type="text" class="form-control" placeholder="Buscar por nombre de vino" /> -->
+
+        <input type="text" class="form-control" placeholder="Buscar por nombre de vino" [formControl]="searchControl"
+          (keyup.enter)="filtrar()" />
+
       </div>
     </div>
 
@@ -41,11 +45,14 @@
             <ng-template cTemplateId="accordionBodyTemplate">
               <div class="accordion-body p-0 pt-2">
                 <c-form-check class="ms-2" *ngFor="let prov of proveedores">
-                  <input cFormCheckInput type="checkbox" [id]="'proveedor_' + prov.idProveedor" />
+                  <input cFormCheckInput type="checkbox" [id]="'proveedor_' + prov.idProveedor"
+                    [checked]="proveedoresSeleccionados.has(prov.idProveedor)"
+                    (change)="toggleProveedor(prov.idProveedor, $event.target.checked)" />
                   <label cFormCheckLabel [for]="'proveedor_' + prov.idProveedor">
                     {{ prov.razonSocial }}
                   </label>
                 </c-form-check>
+
               </div>
             </ng-template>
           </c-accordion-item>
@@ -66,11 +73,14 @@
             <ng-template cTemplateId="accordionBodyTemplate">
               <div class="accordion-body p-0 pt-2">
                 <c-form-check class="ms-2" *ngFor="let cat of categorias">
-                  <input cFormCheckInput type="checkbox" [id]="'categoria_' + cat.idCategoria" />
+                  <input cFormCheckInput type="checkbox" [id]="'categoria_' + cat.idCategoria"
+                    [checked]="categoriasSeleccionadas.has(cat.idCategoria)"
+                    (change)="toggleCategoria(cat.idCategoria, $event.target.checked)" />
                   <label cFormCheckLabel [for]="'categoria_' + cat.idCategoria">
                     {{ cat.nombreCategoria }}
                   </label>
                 </c-form-check>
+
               </div>
             </ng-template>
           </c-accordion-item>
@@ -90,11 +100,14 @@
             <ng-template cTemplateId="accordionBodyTemplate">
               <div class="accordion-body p-0 pt-2">
                 <c-form-check class="ms-2" *ngFor="let pre of presentaciones; let i = index">
-                  <input cFormCheckInput type="checkbox" [id]="'presentacion_' + i" [value]="pre.descripcion" />
+                  <input cFormCheckInput type="checkbox" [id]="'presentacion_' + i"
+                    [checked]="presentacionesSeleccionadas.has(pre.idPresentacion)"
+                    (change)="togglePresentacion(pre.idPresentacion, $event.target.checked)" />
                   <label cFormCheckLabel [for]="'presentacion_' + i">
                     {{ pre.descripcion }}
                   </label>
                 </c-form-check>
+
               </div>
             </ng-template>
           </c-accordion-item>
@@ -115,11 +128,14 @@
             <ng-template cTemplateId="accordionBodyTemplate">
               <div class="accordion-body p-0 pt-2">
                 <c-form-check class="ms-2" *ngFor="let tipo of tiposVino">
-                  <input cFormCheckInput type="checkbox" [id]="'tipo_' + tipo" [value]="tipo" />
+                  <input cFormCheckInput type="checkbox" [id]="'tipo_' + tipo"
+                    [checked]="tiposVinoSeleccionados.has(tipo)"
+                    (change)="toggleTipoVino(tipo, $event.target.checked)" />
                   <label cFormCheckLabel [for]="'tipo_' + tipo">
                     {{ formatearEnum(tipo) }}
                   </label>
                 </c-form-check>
+
 
               </div>
             </ng-template>
@@ -142,11 +158,14 @@
             <ng-template cTemplateId="accordionBodyTemplate">
               <div class="accordion-body p-0 pt-2">
                 <c-form-check class="ms-2" *ngFor="let origen of origenesVino">
-                  <input cFormCheckInput type="checkbox" [id]="'origen_' + origen" [value]="origen" />
+                  <input cFormCheckInput type="checkbox" [id]="'origen_' + origen"
+                    [checked]="origenesVinoSeleccionados.has(origen)"
+                    (change)="toggleOrigenVino(origen, $event.target.checked)" />
                   <label cFormCheckLabel [for]="'origen_' + origen">
                     {{ formatearEnum(origen) }}
                   </label>
                 </c-form-check>
+
               </div>
             </ng-template>
           </c-accordion-item>
@@ -157,7 +176,16 @@
 
     <!-- Panel derecho: Resultados -->
     <div class="col-md-9">
-      <h5 class="mb-3">Listado de productos</h5>
+      <div class="d-flex align-items-center justify-content-between">
+        <h5>Listado de productos</h5>
+        <!-- Solo visible desde md hacia arriba -->
+        <div class="d-none d-md-block">
+          <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+            [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+          </app-pagination>
+        </div>
+      </div>
+
 
       <div class="border rounded p-4 text-center text-muted">
         <!-- Spinner de carga -->
@@ -178,19 +206,7 @@
             <c-card class="h-100 shadow-sm border-0">
 
               <!-- Header -->
-              <!-- <c-card-header class="bg-primary text-white py-2">
-                <div class="fw-bold text-truncate">
-                  🍷 {{ vino.nombreVino }}
-                </div>
-                <small class="opacity-75">{{ vino.categoria }}</small>
-              </c-card-header> -->
-              <!-- <c-card-header class="bg-light text-dark border-bottom">
-                <div class="fw-semibold text-truncate">
-                  🍷 {{ vino.nombreVino }}
-                </div>
-                <small class="text-truncate">{{ vino.categoria }}</small>
-              </c-card-header> -->
-              <c-card-header class="text-truncate border-bottom" >
+              <c-card-header class="text-truncate border-bottom">
                 <div class="fw-semibold text-truncate">
                   🍷 {{ vino.nombreVino }}
                 </div>
@@ -203,14 +219,6 @@
               <c-card-body class="d-flex flex-column justify-content-between">
 
                 <!-- Badges -->
-                <!-- <div class="mb-2">
-                  <span class="badge bg-info me-1">
-                    {{ formatearEnum(vino.tipoVino) }}
-                  </span>
-                  <span class="badge bg-secondary">
-                    {{ formatearEnum(vino.origenVino) }}
-                  </span>
-                </div> -->
                 <div class="mb-2">
                   <span class="badge bg-secondary-subtle text-secondary me-1">
                     {{ formatearEnum(vino.tipoVino) }}
@@ -239,9 +247,6 @@
                 </div>
 
                 <!-- Botón -->
-                <!-- <button class="btn btn-primary btn-sm w-100">
-                  <i class="bi bi-cart-plus me-1"></i> Agregar a compra
-                </button> -->
                 <button class="btn btn-outline-primary btn-sm w-100">
                   <i class="bi bi-cart-plus me-1"></i> Agregar a compra
                 </button>
@@ -254,9 +259,17 @@
           }
         </div>
         }
-
         <!-- Fin de lista de cards -->
       </div>
+
+      <!-- Paginacion -->
+      <div class="mt-3">
+        <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+          [maxPaginasVisibles]="maxPaginasVisibles" align="center" (paginaChange)="cambiarPagina($event)">
+        </app-pagination>
+      </div>
+      <!-- Fin de paginacion -->
+
     </div>
     <!-- Fin resultados -->
 

@@ -27,10 +27,6 @@ import {
   AccordionComponent,
   AccordionItemComponent,
   TemplateIdDirective,
-  PaginationComponent,
-  PageItemDirective,
-  PageLinkDirective,
-  PaginationModule,
 } from '@coreui/angular';
 import { UsuarioFormComponent } from './usuario-form/usuario-form.component';
 import { RestablecerContrasenaFormComponent } from './restablecer-contrasena-form/restablecer-contrasena-form.component';
@@ -40,6 +36,7 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 import { SucursalCbo } from '../../../models/dropdowns/sucursalCbo';
 import { ComboService } from '../../../services/combos/combo.service';
+import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 @Component({
   selector: 'app-usuario',
   standalone: true,
@@ -75,11 +72,7 @@ import { ComboService } from '../../../services/combos/combo.service';
     TemplateIdDirective,
     LoadingSpinnerComponent,
     EmptyResultsComponent,
-
-    PaginationComponent,
-    PageItemDirective,
-    PageLinkDirective,
-    PaginationModule,
+    AppPaginationComponent,
   ],
 })
 export class UsuarioComponent implements OnInit, AfterViewInit {
@@ -103,7 +96,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   constructor(
     private usuarioService: UsuarioService,
     private comboService: ComboService,
-    private logger: LoggerService
+    private logger: LoggerService,
   ) {}
 
   /** Inicializa listeners y lógica reactiva */
@@ -137,18 +130,23 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   }
 
   asignarSucursal(usuario: UsuarioView) {
-  if (!usuario.idSucursal) return;
+    if (!usuario.idSucursal) return;
 
-  this.usuarioService.activarUsuario(usuario.idUsuario, usuario.idSucursal)
-    .subscribe((res) => {
-      if (res.success) {
-        this.logger.info(`Sucursal asignada a ${usuario.username}: ${res.message}`);
-      } else {
-        this.logger.error(`Error asignando sucursal a ${usuario.username}: ${res.message}`);
-      }
-      this.cargarUsuarios(); // opcional, refresca la tabla
-    });
-}
+    this.usuarioService
+      .activarUsuario(usuario.idUsuario, usuario.idSucursal)
+      .subscribe((res) => {
+        if (res.success) {
+          this.logger.info(
+            `Sucursal asignada a ${usuario.username}: ${res.message}`,
+          );
+        } else {
+          this.logger.error(
+            `Error asignando sucursal a ${usuario.username}: ${res.message}`,
+          );
+        }
+        this.cargarUsuarios(); // opcional, refresca la tabla
+      });
+  }
 
   /** Carga los usuarios de una página específica */
   cargarUsuarios(): void {
@@ -165,7 +163,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
           this.loading = false;
           this.errorMessage = null; // limpiar mensaje de error si todo OK
           this.logger.info(
-            `✅ Página ${this.paginaActual} cargada, ${res.usuarios.length} usuarios`
+            `✅ Página ${this.paginaActual} cargada, ${res.usuarios.length} usuarios`,
           );
         },
         error: (err) => {
@@ -185,22 +183,6 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
     this.cargarUsuarios();
   }
 
-  /** Siguiente página */
-  siguientePagina() {
-    if (this.paginaActual < this.totalPaginas) {
-      this.paginaActual++;
-      this.cargarUsuarios();
-    }
-  }
-
-  /** Página anterior */
-  paginaAnterior() {
-    if (this.paginaActual > 1) {
-      this.paginaActual--;
-      this.cargarUsuarios();
-    }
-  }
-  
   /** Dar de alta a usuario por su ID */
   activar(usuario: UsuarioView) {
     if (!usuario.idUsuario || !usuario.idSucursal) {
@@ -223,7 +205,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
           const mensaje = err.error?.message || 'Error al activar usuario';
           this.logger.error(
             `❌ Error al activar usuario ${usuario.idUsuario}`,
-            err
+            err,
           );
           alert(mensaje);
         },
@@ -259,7 +241,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
         this.usuariosView = data;
         this.loading = false;
         this.logger.info(
-          `✅ Se encontraron ${data.length} usuarios con "${termino}"`
+          `✅ Se encontraron ${data.length} usuarios con "${termino}"`,
         );
       },
       error: (err) => {
@@ -285,7 +267,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
 
         this.logger.debug(
           'Usuario completo cargado para edición:',
-          usuarioCompleto
+          usuarioCompleto,
         );
 
         this.usuarioAEditar = usuarioCompleto;
@@ -303,7 +285,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   /** Abrir formulario de restablecimiento de contraseña */
   mostrarFormularioRestablecerContrasena(usuario: UsuarioView) {
     this.logger.debug(
-      'Abriendo formulario de restablecimiento de contraseña...'
+      'Abriendo formulario de restablecimiento de contraseña...',
     );
     this.logger.debug('Datos de usuario (vista):', usuario);
 
@@ -323,7 +305,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   /** Cerrar formulario de restablecimiento de contraseña */
   cerrarFormularioRestablecerContrasena() {
     this.logger.debug(
-      'Cerrando formulario de restablecimiento de contraseña...'
+      'Cerrando formulario de restablecimiento de contraseña...',
     );
     this.modalRestablecerContrasenaVisible = false;
     this.usuarioAEditar = null;

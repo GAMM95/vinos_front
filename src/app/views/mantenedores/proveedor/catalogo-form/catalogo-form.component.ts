@@ -15,10 +15,6 @@ import {
 import {
   FormModule,
   ButtonModule,
-  PaginationComponent,
-  PageItemDirective,
-  PageLinkDirective,
-  PaginationModule,
 } from '@coreui/angular';
 import { IconDirective } from '@coreui/icons-angular';
 import { CommonModule } from '@angular/common';
@@ -32,7 +28,7 @@ import { VinoCbo } from '../../../../models/dropdowns/vinoCbo';
 import { PresentacionCbo } from '../../../../models/dropdowns/presentacionCbo';
 import { TipoVino } from '../../../../models/enum/tipoVino';
 import { CatalogoView } from '../../../../models/views/catalogoView';
-
+import { AppPaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 @Component({
   selector: 'app-catalogo-form',
   standalone: true,
@@ -42,11 +38,9 @@ import { CatalogoView } from '../../../../models/views/catalogoView';
     FormModule,
     ButtonModule,
     CommonModule,
-    PaginationComponent,
-    PageItemDirective,
-    PageLinkDirective,
-    PaginationModule,
+
     ConfirmDialogComponent,
+    AppPaginationComponent,
   ],
   templateUrl: './catalogo-form.component.html',
   styleUrl: './catalogo-form.component.scss',
@@ -252,22 +246,11 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
       });
   }
 
+  /** Cambiar pagina */
   cambiarPagina(idProveedor: number, pagina: number) {
     const estado = this.catalogosProveedorMap[idProveedor];
-    if (!estado || pagina < 1 || pagina > estado.totalPaginas) return;
+    if (!estado) return;
     this.cargarCatalogosProveedor(idProveedor, pagina);
-  }
-
-  siguientePagina(idProveedor: number) {
-    const estado = this.catalogosProveedorMap[idProveedor];
-    if (!estado || estado.paginaActual >= estado.totalPaginas) return;
-    this.cargarCatalogosProveedor(idProveedor, estado.paginaActual + 1);
-  }
-
-  paginaAnterior(idProveedor: number) {
-    const estado = this.catalogosProveedorMap[idProveedor];
-    if (!estado || estado.paginaActual <= 1) return;
-    this.cargarCatalogosProveedor(idProveedor, estado.paginaActual - 1);
   }
 
   guardarCatalogo(): void {
@@ -390,38 +373,5 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
     //     alert(err.error?.message || 'Error inesperado al eliminar');
     //   },
     // });
-  }
-
-  getPaginasVisibles(idProveedor: number): (number | string)[] {
-    const estado = this.catalogosProveedorMap[idProveedor];
-    if (!estado) return [];
-
-    const total = estado.totalPaginas;
-    const actual = estado.paginaActual;
-    const max = this.maxPaginasVisibles;
-
-    const paginas: (number | string)[] = [];
-
-    if (total <= max + 2) {
-      for (let i = 1; i <= total; i++) paginas.push(i);
-      return paginas;
-    }
-
-    paginas.push(1);
-
-    let inicio = Math.max(2, actual - Math.floor(max / 2));
-    let fin = Math.min(total - 1, actual + Math.floor(max / 2));
-
-    if (inicio > 2) paginas.push('...');
-
-    for (let i = inicio; i <= fin; i++) {
-      paginas.push(i);
-    }
-
-    if (fin < total - 1) paginas.push('...');
-
-    paginas.push(total);
-
-    return paginas;
   }
 }

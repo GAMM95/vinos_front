@@ -86,62 +86,62 @@
         <tbody>
           <!-- Contenido de la tabla -->
           @if (!loading && usuariosView.length > 0) {
-            @for (usuario of usuariosView; track usuario) {
-            <tr>
-              <td class="text-center d-none">{{ usuario.idUsuario }} </td>
-              <td class="align-middle py-3">
-                <div class="d-flex align-items-center gap-3">
-                  <!-- Foto del usuario -->
-                  <img [src]="usuario.urlFoto" alt="foto usuario" class="rounded-circle" width="40" height="40" />
-                  <!-- Username arriba, nombre completo abajo -->
-                  <div class="d-flex flex-column">
-                    <span class="fw-bold">{{ usuario.username }}</span>
-                    <span class="text-muted small">{{ usuario.nombreCompleto || (usuario.nombres + ' ' +
-                      usuario.apellidoPaterno) }}</span>
-                  </div>
+          @for (usuario of usuariosView; track usuario) {
+          <tr>
+            <td class="text-center d-none">{{ usuario.idUsuario }} </td>
+            <td class="align-middle py-3">
+              <div class="d-flex align-items-center gap-3">
+                <!-- Foto del usuario -->
+                <img [src]="usuario.urlFoto" alt="foto usuario" class="rounded-circle" width="40" height="40" />
+                <!-- Username arriba, nombre completo abajo -->
+                <div class="d-flex flex-column">
+                  <span class="fw-bold">{{ usuario.username }}</span>
+                  <span class="text-muted small">{{ usuario.nombreCompleto || (usuario.nombres + ' ' +
+                    usuario.apellidoPaterno) }}</span>
                 </div>
-              </td>
-              <td> {{ usuario.email || '—' }} </td>
-              <td> {{ usuario.celular || '—' }} </td>
-              <!-- <td> {{ usuario.nombreSucursal || '—' }} </td> -->
-              <td>
-                <select class="form-select form-select-sm" [(ngModel)]="usuario.idSucursal">
-                  <option [ngValue]="null">— Seleccionar —</option>
-                  <option *ngFor="let suc of sucursales" [ngValue]="suc.idSucursal">
-                    {{ suc.nombreSucursal }}
-                  </option>
-                </select>
-              </td>
+              </div>
+            </td>
+            <td> {{ usuario.email || '—' }} </td>
+            <td> {{ usuario.celular || '—' }} </td>
+            <!-- <td> {{ usuario.nombreSucursal || '—' }} </td> -->
+            <td>
+              <select class="form-select form-select-sm" [(ngModel)]="usuario.idSucursal">
+                <option [ngValue]="null">— Seleccionar —</option>
+                <option *ngFor="let suc of sucursales" [ngValue]="suc.idSucursal">
+                  {{ suc.nombreSucursal }}
+                </option>
+              </select>
+            </td>
 
-              <td class="text-center">
-                <c-badge [color]="usuario.estado === 'Activo' ? 'success' : 'danger'"> {{
-                  usuario.estado }}
-                </c-badge>
-              </td>
-              <td class="text-center">
-                <div class="d-flex justify-content-center align-items-center gap-2">
-                  <!-- Editar -->
-                  <button class="btn btn-outline-warning btn-sm" cTooltip="Editar usuario" cTooltipPlacement="bottom"
-                    (click)="mostrarFormularioEdicionUsuario(usuario)">
-                    <svg cIcon name="cilPen"></svg>
-                  </button>
-                  <!-- Boton de restablecer contraseña -->
-                  <button class="btn btn-outline-info btn-sm" cTooltip="Restablecer contraseña" cTooltipPlacement="bottom"
-                    (click)="mostrarFormularioRestablecerContrasena(usuario)"> <svg cIcon name="cilLockLocked"></svg>
-                  </button>
-                  <!-- Botón de activar -->
-                  @if (usuario.estado !== 'Activo') {
-                  <button cButton color="warning" size="sm" (click)="activar(usuario)"> Activar </button>
-                  }
-                  <!-- Botón de inactivar -->
-                  @if (usuario.estado === 'Activo') {
-                  <button cButton color="secondary" size="sm" (click)="inactivar(usuario.idUsuario)"> Inactivar
-                  </button>
-                  }
-                </div>
-              </td>
-            </tr>
-            }
+            <td class="text-center">
+              <c-badge [color]="usuario.estado === 'Activo' ? 'success' : 'danger'"> {{
+                usuario.estado }}
+              </c-badge>
+            </td>
+            <td class="text-center">
+              <div class="d-flex justify-content-center align-items-center gap-2">
+                <!-- Editar -->
+                <button class="btn btn-outline-warning btn-sm" cTooltip="Editar usuario" cTooltipPlacement="bottom"
+                  (click)="mostrarFormularioEdicionUsuario(usuario)">
+                  <svg cIcon name="cilPen"></svg>
+                </button>
+                <!-- Boton de restablecer contraseña -->
+                <button class="btn btn-outline-info btn-sm" cTooltip="Restablecer contraseña" cTooltipPlacement="bottom"
+                  (click)="mostrarFormularioRestablecerContrasena(usuario)"> <svg cIcon name="cilLockLocked"></svg>
+                </button>
+                <!-- Botón de activar -->
+                @if (usuario.estado !== 'Activo') {
+                <button cButton color="warning" size="sm" (click)="activar(usuario)"> Activar </button>
+                }
+                <!-- Botón de inactivar -->
+                @if (usuario.estado === 'Activo') {
+                <button cButton color="secondary" size="sm" (click)="inactivar(usuario.idUsuario)"> Inactivar
+                </button>
+                }
+              </div>
+            </td>
+          </tr>
+          }
           }
           <!-- Fin del contenido de la tabla -->
 
@@ -173,21 +173,12 @@
 
       </table>
 
-      <div class="mt-3">
-        <c-pagination size="sm" align="end" class="mt-3">
-          <li cPageItem [disabled]="paginaActual === 1">
-            <a cPageLink (click)="paginaAnterior()"><span aria-hidden="true">&laquo;</span></a>
-          </li>
+      <!-- Paginacion de resultados -->
+      <app-pagination class="mt-3" [paginaActual]="paginaActual" [totalPaginas]="totalPaginas" align="end"
+        (paginaChange)="cambiarPagina($event)">
+      </app-pagination>
 
-          <li cPageItem *ngFor="let p of [].constructor(totalPaginas); let i = index" [active]="paginaActual === i + 1">
-            <a cPageLink (click)="cambiarPagina(i + 1)">{{ i + 1 }}</a>
-          </li>
-
-          <li cPageItem [disabled]="paginaActual === totalPaginas">
-            <a cPageLink (click)="siguientePagina()"><span aria-hidden="true">&raquo;</span></a>
-          </li>
-        </c-pagination>
-      </div>
+      <!-- Fin de la paginacion de resultados -->
 
     </div>
     <!-- Fin de la tabla de usuarios para desktop -->
@@ -300,21 +291,12 @@
       <app-loading-spinner [visible]="loading" text="Cargando usuarios..."></app-loading-spinner>
       <!-- Fin de la tabla de usuarios para mobile -->
 
-      <div class="mt-3">
-        <c-pagination size="sm" align="center" class="mt-3">
-          <li cPageItem [disabled]="paginaActual === 1">
-            <a cPageLink (click)="paginaAnterior()"><span aria-hidden="true">&laquo;</span></a>
-          </li>
-
-          <li cPageItem *ngFor="let p of [].constructor(totalPaginas); let i = index" [active]="paginaActual === i + 1">
-            <a cPageLink (click)="cambiarPagina(i + 1)">{{ i + 1 }}</a>
-          </li>
-
-          <li cPageItem [disabled]="paginaActual === totalPaginas">
-            <a cPageLink (click)="siguientePagina()"><span aria-hidden="true">&raquo;</span></a>
-          </li>
-        </c-pagination>
-      </div>
+      <!-- Paginacion -->
+      <app-pagination class="mt-3" [paginaActual]="paginaActual" [totalPaginas]="totalPaginas" align="center"
+        (paginaChange)="cambiarPagina($event)">
+      </app-pagination>
+      <!-- Fin de paginacion -->
+       
     </div>
   </c-card-body>
 </c-card>

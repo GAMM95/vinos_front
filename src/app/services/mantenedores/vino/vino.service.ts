@@ -92,6 +92,47 @@ export class VinoService {
     );
   }
 
+  /** Listar todos los vinos paginados */
+  listarVinosPaginados(pagina: number = 1, limite: number = 5) {
+    const params = {
+      pagina: pagina.toString(),
+      limite: limite.toString(),
+    };
+
+    return this.http
+      .get<ResponseVO>(`${this.baseUrl}/paginado`, { params })
+      .pipe(
+        map((res) => {
+          if (res.success) {
+            return {
+              items: res.data as VinoView[],
+              total: res.totalRegistros || res.data.length,
+              totalPaginas: res.totalPaginas || 1,
+              paginaActual: res.pagina || 1,
+              message: res.message,
+            };
+          } else {
+            throw new Error(res.message || 'Error al cargar vinos paginados');
+          }
+        }),
+        tap((res) =>
+          this.logger.info(
+            `📄 [VinoService] Página ${res.paginaActual} de ${res.totalPaginas}, ${res.items.length} registros cargados`,
+          ),
+        ),
+        catchError((err) => {
+          this.logger.error('❌ [VinoService] listarVinosPaginados:', err);
+          return of({
+            items: [],
+            total: 0,
+            totalPaginas: 1,
+            paginaActual: 1,
+            message: err.message || 'Error al cargar vinos paginados',
+          });
+        }),
+      );
+  }
+
   /** Listar vinos para compras */
   listarVinosParaCompra() {
     return this.http
@@ -101,6 +142,52 @@ export class VinoService {
         catchError((err) => {
           this.logger.error('❌ [VinoService] listarVinosParaCompra:', err);
           return throwError(() => err);
+        }),
+      );
+  }
+
+  /** Listar vinos para compras paginados */
+  listarVinosParaCompraPaginados(pagina: number = 1, limite: number = 5) {
+    const params = {
+      pagina: pagina.toString(),
+      limite: limite.toString(),
+    };
+    return this.http
+      .get<ResponseVO>(`${this.baseUrl}/compra/paginado`, { params })
+      .pipe(
+        map((res) => {
+          if (res.success) {
+            return {
+              items: res.data as VinoCompraView[],
+              total: res.totalRegistros || res.data.length,
+              totalPaginas: res.totalPaginas || 1,
+              paginaActual: res.pagina || 1,
+              message: res.message,
+            };
+          } else {
+            throw new Error(
+              res.message || 'Error al cargar vinos para compra paginados',
+            );
+          }
+        }),
+        tap((res) =>
+          this.logger.info(
+            `📄 [VinoService] Página ${res.paginaActual} de ${res.totalPaginas}, ${res.items.length} registros cargados`,
+          ),
+        ),
+        catchError((err) => {
+          this.logger.error(
+            '❌ [VinoService] listarVinosParaCompraPaginados:',
+            err,
+          );
+          return of({
+            items: [],
+            total: 0,
+            totalPaginas: 1,
+            paginaActual: 1,
+            message:
+              err.message || 'Error al cargar vinos para compra paginados',
+          });
         }),
       );
   }
@@ -137,6 +224,73 @@ export class VinoService {
       catchError((err) => {
         this.logger.error('❌ [VinoService] filtrarVinosParaCompra:', err);
         return of([] as VinoCompraView[]);
+      }),
+    );
+  }
+
+  /** Filtrar vinos para compra con paginación */
+  filtrarVinosParaCompraPaginados(
+    filters: {
+      nombre?: string;
+      proveedores?: string; // "1,2,3"
+      categorias?: string; // "1,5"
+      presentaciones?: string; // "1,6"
+      tiposVino?: string; // "A_GRANEL,ENVASADO"
+      origenVino?: string; // "CASCAS"
+    },
+    pagina: number = 1,
+    limite: number = 9,
+  ) {
+    // Construir query params dinámicamente
+    const params = new URLSearchParams();
+    if (filters.nombre) params.set('nombre', filters.nombre);
+    if (filters.proveedores) params.set('proveedores', filters.proveedores);
+    if (filters.categorias) params.set('categorias', filters.categorias);
+    if (filters.presentaciones)
+      params.set('presentaciones', filters.presentaciones);
+    if (filters.tiposVino) params.set('tiposVino', filters.tiposVino);
+    if (filters.origenVino) params.set('origenVino', filters.origenVino);
+
+    // Agregar paginación
+    params.set('pagina', pagina.toString());
+    params.set('limite', limite.toString());
+
+    const url = `${this.baseUrl}/compra/filtrar/paginado?${params.toString()}`;
+
+    return this.http.get<ResponseVO>(url).pipe(
+      map((res) => {
+        if (res.success) {
+          return {
+            items: res.data as VinoCompraView[],
+            total: res.totalRegistros || res.data.length,
+            totalPaginas: res.totalPaginas || 1,
+            paginaActual: res.pagina || 1,
+            message: res.message,
+          };
+        } else {
+          throw new Error(
+            res.message || 'Error al filtrar vinos para compra paginados',
+          );
+        }
+      }),
+      tap((res) =>
+        this.logger.info(
+          `🔍 [VinoService] Página ${res.paginaActual} de ${res.totalPaginas}, ${res.items.length} resultados filtrados`,
+        ),
+      ),
+      catchError((err) => {
+        this.logger.error(
+          '❌ [VinoService] filtrarVinosParaCompraPaginados:',
+          err,
+        );
+        return of({
+          items: [] as VinoCompraView[],
+          total: 0,
+          totalPaginas: 1,
+          paginaActual: 1,
+          message:
+            err.message || 'Error al filtrar vinos para compra paginados',
+        });
       }),
     );
   }

@@ -27,6 +27,7 @@ import {
 import { VinoFormComponent } from './vino-form/vino-form.component';
 import { VinoView } from '../../../models/views/vinoView';
 import { LoggerService } from '../../../core/services/logger.service';
+import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 @Component({
   selector: 'app-vino',
@@ -58,15 +59,17 @@ import { LoggerService } from '../../../core/services/logger.service';
     ConfirmDialogComponent,
     LoadingSpinnerComponent,
     EmptyResultsComponent,
+
+    AppPaginationComponent,
   ],
   templateUrl: './vino.component.html',
   styleUrl: './vino.component.scss',
 })
 export class VinoComponent {
-  vinos: VinoView[] = [];
   loading = true; //  Indica si esta cargando datos en la tabla
   loadingEliminar = false; // Indica si se está eliminando un vino
   errorMessage: string | null = null;
+  vinosView: VinoView[] = [];
 
   searchControl: FormControl = new FormControl('');
   modo: 'crear' | 'editar' = 'crear';
@@ -77,9 +80,19 @@ export class VinoComponent {
   mostrarConfirmEliminar = false;
   vinoAEliminar: VinoView | null = null;
 
+  // Paginación
+  paginaActual = 1;
+  totalPaginas = 1;
+  totalRegistros = 0;
+  limite = 10;
+  maxPaginasVisibles = 3;
+
   @ViewChild('modalVino') modalVino!: ModalComponent;
 
-  constructor(private vinoService: VinoService, private logger: LoggerService) {}
+  constructor(
+    private vinoService: VinoService,
+    private logger: LoggerService,
+  ) {}
 
   /** Inicializar componente */
   ngOnInit(): void {
@@ -96,52 +109,65 @@ export class VinoComponent {
     this.searchControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged())
       .subscribe((nombre: string) => {
-        if (!nombre) {
+        if (!nombre || nombre.trim() === '') {
+          this.paginaActual = 1;
           this.cargarVinos();
         } else {
-          this.filtrarVinos(nombre);
+          this.filtrarVinos(nombre.trim());
         }
       });
   }
 
+  cambiarPagina(pagina: number) {
+    this.paginaActual = pagina;
+    this.cargarVinos();
+  }
+
   /** Listar vinos */
-  cargarVinos(): void {
+ cargarVinos(): void {
     this.loading = true;
-    this.errorMessage = null;
-    this.vinoService.listarVinos().subscribe({
-      next: (data: VinoView[]) => {
-        this.vinos = this.normalizarEstados(data);
-        this.loading = false;
-        console.log(`✅ Se cargaron ${data.length} vinos`);
-      },
-      error: (err) => {
-        this.vinos = [];
-        this.loading = false;
-        this.errorMessage =
-          'No fue posible cargar la información de los vinos registrados en este momento. ' +
-          'Verifica tu conexión o intenta nuevamente más tarde.';
-        alert('Error al cargar vinos.');
-        console.error('❌ Error al cargar vinos', err);
-      },
-    });
+    this.logger.debug(`🔄 Cargando vinos - página ${this.paginaActual}...`);  
+    this.vinoService
+      .listarVinosPaginados(this.paginaActual, this.limite)
+      .subscribe({
+        next: (res) => {
+          this.vinosView = this.normalizarEstados(res.items);
+          this.totalPaginas = res.totalPaginas;
+          this.totalRegistros = res.total;
+          this.paginaActual = res.paginaActual;
+          this.loading = false;
+          this.errorMessage = null;
+          this.logger.info(
+            `📄 Página ${this.paginaActual}/${this.totalPaginas} - ${this.vinosView.length} vinos cargados`,
+          );
+        },
+        error: (err) => {
+          this.vinosView = [];
+          this.loading = false;
+          this.errorMessage =
+            'No fue posible cargar la información de los vinos registrados en este momento. ' +
+            'Verifica tu conexión o intenta nuevamente más tarde.';
+          this.logger.error('❌ Error al cargar vinos paginados', err);
+        },
+      });
   }
 
   /** Filtrar vinos por nombre*/
-  filtrarVinos(nombre: string) {
+  private filtrarVinos(nombre: string) {
     this.loading = true;
-    console.info(`🔎 Filtrando vinos por: "${nombre}"`);
-
-    // Filtrado desde el backend para eficiencia:
+    this.logger.info(`🔎 Filtrando vinos por: "${nombre}"`);
     this.vinoService.buscarVinoPorNombre(nombre).subscribe({
-      next: (data: VinoView[]) => {
-        this.vinos = this.normalizarEstados(data);
+      next: (data) => {
+        this.vinosView = this.normalizarEstados(data);
         this.loading = false;
-        console.log(`✅ Resultados encontrados: ${this.vinos.length}`);
+        this.logger.info(
+          `✅ Se encontraron ${data.length} vinos con "${nombre}"`,
+        );
       },
       error: (err) => {
-        this.vinos = [];
+        this.vinosView = [];
         this.loading = false;
-        console.error('❌ Error al filtrar vinos', err);
+        this.logger.error('❌ Error al filtrar vinos', err);
       },
     });
   }
@@ -237,5 +263,48 @@ export class VinoComponent {
         alert(err.error?.message || 'Error inesperado al eliminar');
       },
     });
+  }
+
+  getPaginasVisibles(): (number | string)[] {
+    const total = this.totalPaginas;
+    const actual = this.paginaActual;
+    const max = this.maxPaginasVisibles;
+
+    const paginas: (number | string)[] = [];
+
+    if (total <= max + 2) {
+      for (let i = 1; i <= total; i++) paginas.push(i);
+      return paginas;
+    }
+
+    // Siempre mostrar la primera
+    paginas.push(1);
+
+    let inicio = Math.max(2, actual - Math.floor(max / 2));
+    let fin = Math.min(total - 1, actual + Math.floor(max / 2));
+
+    // Ajustes cuando estamos cerca de los extremos
+    if (actual <= Math.floor(max / 2) + 1) {
+      inicio = 2;
+      fin = max + 1;
+    }
+
+    if (actual >= total - Math.floor(max / 2)) {
+      inicio = total - max;
+      fin = total - 1;
+    }
+
+    if (inicio > 2) paginas.push('...');
+
+    for (let i = inicio; i <= fin; i++) {
+      paginas.push(i);
+    }
+
+    if (fin < total - 1) paginas.push('...');
+
+    // Siempre mostrar la última
+    paginas.push(total);
+
+    return paginas;
   }
 }
