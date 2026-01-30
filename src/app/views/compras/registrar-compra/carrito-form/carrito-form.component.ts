@@ -15,6 +15,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { VinoCompraView } from '../../../../models/views/vinoCompraView';
 import { LoggerService } from '../../../../core/services/logger.service';
+import { ComprasService } from '../../../../services/compras/compras.service';
+import { Compra } from '../../../../models/compra';
 
 @Component({
   selector: 'app-carrito-form',
@@ -24,18 +26,22 @@ import { LoggerService } from '../../../../core/services/logger.service';
   styleUrl: './carrito-form.component.scss',
 })
 export class CarritoFormComponent implements OnChanges {
-  @Input() catalogo!: VinoCompraView;
+  @Input() catalogo: VinoCompraView | null = null;
   @Output() close = new EventEmitter<void>();
+  @Output() refresh = new EventEmitter<void>();
 
   form = new FormGroup({
     cantidad: new FormControl(1, [Validators.required, Validators.min(1)]),
   });
 
-  constructor(private logger: LoggerService) {}
+  constructor(
+    private logger: LoggerService,
+    private compraService: ComprasService,
+  ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['catalogo']) {
-      this.form.patchValue({ cantidad: 1 });
+    if (changes['catalogo'] && this.catalogo) {
+      this.form.reset({ cantidad: 1 });
     }
   }
 
@@ -59,9 +65,46 @@ export class CarritoFormComponent implements OnChanges {
   }
 
   /** Agregar al carrito */
-  agregarAlCarrito() {
-    const cantidad = this.form.value.cantidad!;
-    this.logger.info('🛒 Agregar', this.catalogo, 'Cantidad:', cantidad);
+  agregarAlCarrito(): void {
+    if (!this.catalogo) return;
+
+    const cantidad = this.form.value.cantidad ?? 1;
+
+    const compra: Compra = {
+      detalles: [
+        {
+          idCatalogo: this.catalogo.idCatalogo,
+          cantidad: cantidad,
+        },
+      ],
+    };
+
+    this.logger.info('🛒 Enviando al carrito', compra);
+
+    this.compraService.agregarProductoAlCarrito(compra).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.logger.info(
+            '✅ [CarritoFormComponent] Agregado al carrito:',
+            res.message,
+          );
+          alert(res.message);
+          // Ver de resetear pero con los filtros
+          // 🔔 Avisamos al padre
+          this.refresh.emit();
+          // opcional
+          this.form.reset({ cantidad: 1 });
+          this.close.emit();
+        } else {
+          this.logger.warn('⚠️ No se pudo agregar:', res.message);
+          alert(res.message);
+        }
+      },
+      error: (err) => {
+        this.logger.error('❌ Error al agregar al carrito', err);
+        alert(err.error?.message || 'Error al agregar al carrito');
+      },
+    });
   }
 
   /** Continuar compra */

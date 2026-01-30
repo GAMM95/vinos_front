@@ -1,4 +1,4 @@
-<form class="p-3" [formGroup]="form">
+<form class="p-3" [formGroup]="form" *ngIf="catalogo">
 
   <!-- Título -->
   <h5 class="fw-bold mb-1"> 🍷 {{ catalogo.nombreVino }} </h5>
@@ -12,7 +12,7 @@
     <div><strong>Origen:</strong> {{ catalogo.origenVino }}</div>
   </div>
   <!-- Fin de informacion  -->
-   
+
   <!-- Precio -->
   <div class="text-center mb-3">
     <div class="fs-3 fw-bold text-success">

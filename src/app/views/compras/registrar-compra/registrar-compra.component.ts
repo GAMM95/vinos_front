@@ -2,6 +2,7 @@ import { Component, OnInit, Type, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import {
+  BadgeComponent,
   FormCheckComponent,
   FormCheckInputDirective,
   FormCheckLabelDirective,
@@ -38,10 +39,12 @@ import { AppPaginationComponent } from '../../../shared/components/pagination/pa
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { Router } from '@angular/router';
 import { CarritoFormComponent } from './carrito-form/carrito-form.component';
+import { ComprasService } from '../../../services/compras/compras.service';
 @Component({
   selector: 'app-registrar-compra',
   standalone: true,
   imports: [
+    BadgeComponent,
     CommonModule,
     ReactiveFormsModule,
     FormCheckComponent,
@@ -91,6 +94,7 @@ export class RegistrarCompraComponent implements OnInit {
   loading = false;
   errorMessage: string | null = null;
   searchControl: FormControl = new FormControl('');
+  cantidadCarrito = 0;
 
   // Paginación
   paginaActual = 1;
@@ -100,24 +104,27 @@ export class RegistrarCompraComponent implements OnInit {
   maxPaginasVisibles = 3;
 
   // Modales
-  catalogoSeleccionado: any | null = null;
+  catalogoSeleccionado: VinoCompraView | null = null;
   modalCarritoVisible = false;
   modalCarritoTitle = '';
   modalContent!: Type<any>;
   modalInputs: any = {};
 
-  @ViewChild('carritoFormComponent') carritoFormComponent!: CarritoFormComponent;
+  @ViewChild(CarritoFormComponent)
+  carritoFormComponent!: CarritoFormComponent;
 
   constructor(
     private logger: LoggerService,
     private comboService: ComboService,
     private vinoService: VinoService,
     private router: Router,
+    private compraService: ComprasService,
   ) {}
 
   ngOnInit(): void {
     this.cargarFiltros();
     this.cargarVinosParaCompraPaginado();
+    this.cargarCantidadCarrito();
 
     // Auto-filtrado al escribir
     this.searchControl.valueChanges
@@ -211,6 +218,25 @@ export class RegistrarCompraComponent implements OnInit {
       });
   }
 
+  /** Cargar cantidad de productos en el carrito */
+  private cargarCantidadCarrito(): void {
+    this.compraService.contarProductosCarrito().subscribe({
+      next: (res) => {
+        if (res.success && typeof res.data === 'number') {
+          this.cantidadCarrito = res.data;
+        } else {
+          this.cantidadCarrito = 0;
+        }
+
+        this.logger.info(
+          '🧮 cantidadCarrito actualizada:',
+          this.cantidadCarrito,
+        );
+      },
+      error: () => (this.cantidadCarrito = 0),
+    });
+  }
+
   /** Cambiar página */
   cambiarPagina(pagina: number) {
     this.logger.info(`➡️ Cambio de página: ${pagina}`);
@@ -227,7 +253,7 @@ export class RegistrarCompraComponent implements OnInit {
 
     if (hayFiltros) {
       // Paginar resultados filtrados
-      this.filtrar(); // filtrar() ahora respeta this.paginaActual
+      this.filtrar();
     } else {
       // Paginar lista completa
       this.cargarVinosParaCompraPaginado();
@@ -418,5 +444,11 @@ export class RegistrarCompraComponent implements OnInit {
   cerrarModalCarrito() {
     this.logger.info('❌ Cerrando modal de carrito de compra');
     this.modalCarritoVisible = false;
+    this.catalogoSeleccionado = null;
+  }
+
+  onCarritoActualizado(): void {
+    this.logger.info('🔄 Carrito actualizado, recalculando cantidad');
+    this.cargarCantidadCarrito();
   }
 }

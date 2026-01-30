@@ -69,6 +69,28 @@ export class ComprasService {
     );
   }
 
+
+   // 🔢 Contar productos en el carrito
+  contarProductosCarrito() {
+    return this.http
+      .get<ResponseVO<number>>(`${this.baseUrl}/carrito/count`)
+      .pipe(
+        tap(res =>
+          this.logger.info(
+            `🧮 Productos en carrito: ${res.data}`
+          )
+        ),
+        catchError(err => {
+          this.logger.error('❌ Error contarProductosCarrito:', err);
+          return of({
+            success: false,
+            message: 'Error al obtener cantidad de productos en el carrito',
+            data: 0,
+          } as ResponseVO<number>);
+        })
+      );
+  }
+
   /** ✅ Confirmar compra (cuando actives el endpoint) */
   confirmarCompra(compra: Compra) {
     return this.http.post<ResponseVO>(this.baseUrl, compra);

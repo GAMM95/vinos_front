@@ -9,8 +9,8 @@
 
   <!-- Cuerpo del modal -->
   <c-modal-body>
-    <app-carrito-form #carritoFormComponent [catalogo]="catalogoSeleccionado" (close)="cerrarModalCarrito()"
-      (refresh)="cargarVinosParaCompraPaginado()">
+    <app-carrito-form #carritoFormComponent [hidden]="!catalogoSeleccionado" [catalogo]="catalogoSeleccionado!"
+      (close)="cerrarModalCarrito()" (refresh)="onCarritoActualizado()">
     </app-carrito-form>
   </c-modal-body>
 
@@ -31,8 +31,6 @@
     <div class="col-md-10 col-9">
       <div class="input-group">
         <span class="input-group-text">🔍</span>
-        <!-- <input type="text" class="form-control" placeholder="Buscar por nombre de vino" /> -->
-
         <input type="text" class="form-control" placeholder="Buscar por nombre de vino" [formControl]="searchControl"
           (keyup.enter)="filtrar()" />
 
@@ -41,14 +39,21 @@
 
     <!-- Botón carrito -->
     <div class="col-md-2 col-1 text-end">
-      <button class="btn btn-primary text-white fw-bold px-3 py-2" (click)="irAlCarrito()"
+      <button cButton color="outline-primary" class="position-relative fw-bold px-3 py-2" (click)="irAlCarrito()"
         cTooltip="Ir al carrito de compra" cTooltipPlacement="top">
-        <svg cIcon name="cilCart" class="me-2"></svg>
-        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-          3
-        </span>
+
+        <svg cIcon name="cilCart" class="me-1"></svg>
+
+        <c-badge *ngIf="cantidadCarrito > 0" color="danger" position="top-end" shape="rounded-pill">
+          {{ cantidadCarrito }}
+        </c-badge>
+
+        <span class="visually-hidden">productos en el carrito</span>
       </button>
     </div>
+
+
+    <!-- Fin del botón carrito -->
   </div>
 
   <!-- Contenido principal -->
@@ -276,7 +281,7 @@
               </c-card-body>
 
               <!-- Overlay con botón -->
-              <div class="overlay d-flex justify-content-center align-items-center">
+              <div class="overlay" [class.modal-open]="modalCarritoVisible">
                 <button class="btn btn-dark" (click)="mostrarModalCarrito(vino)">
                   <svg cIcon name="cilCart" class="me-2"></svg> Agregar al carrito
                 </button>
