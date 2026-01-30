@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Type, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import {
@@ -11,6 +11,13 @@ import {
   CardComponent,
   CardHeaderComponent,
   CardBodyComponent,
+  TooltipDirective,
+  ModalBodyComponent,
+  ModalComponent,
+  ModalFooterComponent,
+  ModalHeaderComponent,
+  ModalTitleDirective,
+  ButtonDirective,
 } from '@coreui/angular';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -29,7 +36,8 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-
+import { Router } from '@angular/router';
+import { CarritoFormComponent } from './carrito-form/carrito-form.component';
 @Component({
   selector: 'app-registrar-compra',
   standalone: true,
@@ -49,6 +57,15 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
     LoadingSpinnerComponent,
     EmptyResultsComponent,
     AppPaginationComponent,
+    TooltipDirective,
+    CarritoFormComponent,
+
+    ModalBodyComponent,
+    ModalComponent,
+    ModalFooterComponent,
+    ModalHeaderComponent,
+    ModalTitleDirective,
+    ButtonDirective,
   ],
   templateUrl: './registrar-compra.component.html',
   styleUrl: './registrar-compra.component.scss',
@@ -82,10 +99,20 @@ export class RegistrarCompraComponent implements OnInit {
   limite = 9;
   maxPaginasVisibles = 3;
 
+  // Modales
+  catalogoSeleccionado: any | null = null;
+  modalCarritoVisible = false;
+  modalCarritoTitle = '';
+  modalContent!: Type<any>;
+  modalInputs: any = {};
+
+  @ViewChild('carritoFormComponent') carritoFormComponent!: CarritoFormComponent;
+
   constructor(
     private logger: LoggerService,
     private comboService: ComboService,
     private vinoService: VinoService,
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
@@ -160,7 +187,7 @@ export class RegistrarCompraComponent implements OnInit {
   }
 
   /** Listar vinos para compra paginado */
-  private cargarVinosParaCompraPaginado(): void {
+  public cargarVinosParaCompraPaginado(): void {
     this.loading = true;
     this.logger.info(`📄 Cargando página ${this.paginaActual}`);
 
@@ -188,7 +215,23 @@ export class RegistrarCompraComponent implements OnInit {
   cambiarPagina(pagina: number) {
     this.logger.info(`➡️ Cambio de página: ${pagina}`);
     this.paginaActual = pagina;
-    this.cargarVinosParaCompraPaginado();
+
+    const filtros = this.construirFiltros();
+    const hayFiltros =
+      filtros.nombre ||
+      filtros.categorias ||
+      filtros.presentaciones ||
+      filtros.proveedores ||
+      filtros.tiposVino ||
+      filtros.origenVino;
+
+    if (hayFiltros) {
+      // Paginar resultados filtrados
+      this.filtrar(); // filtrar() ahora respeta this.paginaActual
+    } else {
+      // Paginar lista completa
+      this.cargarVinosParaCompraPaginado();
+    }
   }
 
   /** Filtros de checkbox */
@@ -237,7 +280,7 @@ export class RegistrarCompraComponent implements OnInit {
     this.filtrar();
   }
 
-  /** metodo para filtrar */
+  /** metodo para filtrar con paginación */
   filtrar() {
     const filtros = this.construirFiltros();
 
@@ -252,28 +295,36 @@ export class RegistrarCompraComponent implements OnInit {
     this.logger.info('🚀 Ejecutando filtro con:', filtros);
     this.logger.info('🧠 ¿Hay filtros activos?', !!hayFiltros);
 
-    // 🔁 Si no hay filtros, vuelvo a la lista original paginada
+    this.loading = true;
+
+    // 🔁 Si no hay filtros, volvemos a la lista original paginada
     if (!hayFiltros) {
-      this.logger.info('🔄 No hay filtros → recargando lista original');
       this.paginaActual = 1;
       this.cargarVinosParaCompraPaginado();
       return;
     }
 
-    // 🔍 Si hay filtros, filtro normal
-    this.loading = true;
-    this.vinoService.filtrarVinosParaCompra(filtros).subscribe({
-      next: (data) => {
-        this.vinosParaCompra = data;
-        this.loading = false;
-        this.logger.info(`✅ ${data.length} resultados encontrados`, data);
-      },
-      error: (err) => {
-        this.vinosParaCompra = [];
-        this.loading = false;
-        this.logger.error('❌ Error filtrando vinos para compra', err);
-      },
-    });
+    // 🔍 Si hay filtros, usamos el método paginado de filtrado
+    this.vinoService
+      .filtrarVinosParaCompraPaginados(filtros, this.paginaActual, this.limite)
+      .subscribe({
+        next: (res) => {
+          this.vinosParaCompra = res.items;
+          this.totalPaginas = res.totalPaginas;
+          this.totalRegistros = res.total;
+          this.paginaActual = res.paginaActual;
+          this.loading = false;
+
+          this.logger.info(
+            `✅ Página ${res.paginaActual} de ${res.totalPaginas}, ${res.items.length} resultados filtrados`,
+          );
+        },
+        error: (err) => {
+          this.vinosParaCompra = [];
+          this.loading = false;
+          this.logger.error('❌ Error filtrando vinos para compra', err);
+        },
+      });
   }
 
   /** Construir filtros para enviar al backend */
@@ -345,5 +396,27 @@ export class RegistrarCompraComponent implements OnInit {
       .toLowerCase()
       .replace(/_/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  /** Ir al carrito de compra */
+  irAlCarrito() {
+    this.logger.info('🚚 Ir al carrito de compra');
+    this.router.navigate(['/compras/carrito-compra']);
+  }
+
+  cantidadesSeleccionadas: Record<number, number> = {};
+
+  /** Abrir modal de carrito de compra */
+  mostrarModalCarrito(vino: VinoCompraView) {
+    this.logger.info('🛒 Mostrando modal de carrito de compra', vino);
+    this.catalogoSeleccionado = vino || null;
+    this.modalCarritoTitle = 'Agregar al carrito';
+    this.modalCarritoVisible = true;
+  }
+
+  /** Cerrar modal de carrito de compra */
+  cerrarModalCarrito() {
+    this.logger.info('❌ Cerrando modal de carrito de compra');
+    this.modalCarritoVisible = false;
   }
 }

@@ -1,0 +1,14 @@
+<c-modal [(visible)]="visible" alignment="center">
+  <c-modal-header>
+    <h5 cModalTitle>{{ title }}</h5>
+  </c-modal-header>
+
+  <c-modal-body>
+    <ng-template #dynamicContainer></ng-template>
+  </c-modal-body>
+
+  <c-modal-footer>
+    <button cButton color="secondary" (click)="cerrar()">Cancelar</button>
+    <button cButton color="primary" (click)="guardar()">Guardar</button>
+  </c-modal-footer>
+</c-modal>

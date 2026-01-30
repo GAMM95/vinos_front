@@ -28,7 +28,7 @@ import { VinoFormComponent } from './vino-form/vino-form.component';
 import { VinoView } from '../../../models/views/vinoView';
 import { LoggerService } from '../../../core/services/logger.service';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
-
+import { GenericModalComponent} from "../../../shared/components/modal/modal.component";
 @Component({
   selector: 'app-vino',
   standalone: true,

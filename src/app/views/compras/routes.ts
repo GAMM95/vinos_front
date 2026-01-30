@@ -27,6 +27,16 @@ export const routes: Routes = [
           title: 'Consultar compra',
         },
       },
+      {
+        path: 'carrito-compra',
+        loadComponent: () =>
+          import('./carrito-compra/carrito-compra.component').then(
+            (m) => m.CarritoCompraComponent,
+          ),
+        data: {
+          title: 'Carrito de compra',
+        },
+      },
     ],
   },
 ];

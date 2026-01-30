@@ -1,0 +1,27 @@
+.card-hover {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Overlay inicialmente oculto abajo */
+.card-hover .overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5); /* capa semitransparente */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: translateY(100%);
+  opacity: 0;
+  transition: transform 0.3s, opacity 0.3s;
+  z-index: 2;
+}
+
+/* Hover: se desliza y aparece */
+.card-hover:hover .overlay {
+  transform: translateY(0);
+  opacity: 1;
+}

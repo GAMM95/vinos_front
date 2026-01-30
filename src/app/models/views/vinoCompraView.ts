@@ -12,4 +12,5 @@ export interface VinoCompraView {
   presentacion: string;
   tipoVino: string;
   origenVino: string;
+  estadoVino: string;
 }

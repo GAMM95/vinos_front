@@ -1,0 +1,42 @@
+<form class="p-3" [formGroup]="form">
+
+  <!-- Título -->
+  <h5 class="fw-bold mb-1"> 🍷 {{ catalogo.nombreVino }} </h5>
+  <small class="text-muted"> {{ catalogo.categoria }} · {{ catalogo.presentacion }}</small>
+  <hr />
+
+  <!-- Info -->
+  <div class="mb-3 small text-muted">
+    <div><strong>Proveedor:</strong> {{ catalogo.razonSocial }}</div>
+    <div><strong>Tipo:</strong> {{ catalogo.tipoVino }}</div>
+    <div><strong>Origen:</strong> {{ catalogo.origenVino }}</div>
+  </div>
+  <!-- Fin de informacion  -->
+   
+  <!-- Precio -->
+  <div class="text-center mb-3">
+    <div class="fs-3 fw-bold text-success">
+      S/ {{ catalogo.precioUnidad | number:'1.2-2' }}
+    </div>
+    <small class="text-muted">Precio unitario</small>
+  </div>
+  <!-- Fin de precio unitario -->
+
+  <!-- Cantidad -->
+  <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+    <button class="btn btn-outline-secondary" type="button" (click)="decrementar()"> − </button>
+    <input type="number" class="form-control text-center" style="max-width: 80px" formControlName="cantidad" min="1"
+      step="1" />
+    <button class="btn btn-outline-secondary" type="button" (click)="incrementar()"> + </button>
+  </div>
+  <!-- Fin de cantidad -->
+
+  <!-- Subtotal -->
+  <div class="text-center fw-semibold fs-5">
+    Subtotal:
+    <span class="text-primary">
+      S/ {{ subtotal | number:'1.2-2' }}
+    </span>
+  </div>
+
+</form>

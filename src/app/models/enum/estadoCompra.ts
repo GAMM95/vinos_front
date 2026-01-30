@@ -1,0 +1,6 @@
+export enum EstadoCompra {
+  PENDIENTE = 'PENDIENTE',
+  CONFIRMADA = 'CONFIRMADA',
+  CERRADA = 'CERRADA',
+  ANULADA = 'ANULADA'
+}

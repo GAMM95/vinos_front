@@ -1,5 +1,30 @@
-<div class="container-fluid">
+<!-- Modal de agregar al carrito de compra -->
+<c-modal [(visible)]="modalCarritoVisible" alignment="center" id="carritoFormComponent">
 
+  <!-- Titulo del modal -->
+  <c-modal-header>
+    <h5 cModalTitle>{{ modalCarritoTitle }}</h5>
+  </c-modal-header>
+  <!-- Fin de titulo del modal -->
+
+  <!-- Cuerpo del modal -->
+  <c-modal-body>
+    <app-carrito-form #carritoFormComponent [catalogo]="catalogoSeleccionado" (close)="cerrarModalCarrito()"
+      (refresh)="cargarVinosParaCompraPaginado()">
+    </app-carrito-form>
+  </c-modal-body>
+
+  <!-- Pie del modal -->
+  <c-modal-footer>
+    <button cButton color="secondary" (click)="carritoFormComponent.continuarCompra()">Seguir comprando</button>
+    <button cButton color="primary" (click)="carritoFormComponent.agregarAlCarrito()">Agregar al carrito</button>
+  </c-modal-footer>
+  <!-- Fin de pie del modal -->
+
+</c-modal>
+<!-- Fin de modal de agregar al carrito de compra -->
+
+<div class="container-fluid">
   <!-- Barra superior de búsqueda -->
   <div class="row mb-3 align-items-center">
     <!-- Buscador -->
@@ -16,7 +41,8 @@
 
     <!-- Botón carrito -->
     <div class="col-md-2 col-1 text-end">
-      <button class="btn btn-primary position-relative w-100">
+      <button class="btn btn-primary text-white fw-bold px-3 py-2" (click)="irAlCarrito()"
+        cTooltip="Ir al carrito de compra" cTooltipPlacement="top">
         <svg cIcon name="cilCart" class="me-2"></svg>
         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
           3
@@ -136,7 +162,6 @@
                   </label>
                 </c-form-check>
 
-
               </div>
             </ng-template>
           </c-accordion-item>
@@ -203,7 +228,9 @@
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
           @for (vino of vinosParaCompra; track vino) {
           <div class="col">
-            <c-card class="h-100 shadow-sm border-0">
+
+
+            <c-card class="h-100 shadow-sm border-0 position-relative overflow-hidden card-hover">
 
               <!-- Header -->
               <c-card-header class="text-truncate border-bottom">
@@ -246,16 +273,19 @@
                   <small class="text-muted">Precio unitario</small>
                 </div>
 
-                <!-- Botón -->
-                <button class="btn btn-outline-primary btn-sm w-100">
-                  <i class="bi bi-cart-plus me-1"></i> Agregar a compra
-                </button>
-
-
               </c-card-body>
-            </c-card>
-          </div>
 
+              <!-- Overlay con botón -->
+              <div class="overlay d-flex justify-content-center align-items-center">
+                <button class="btn btn-dark" (click)="mostrarModalCarrito(vino)">
+                  <svg cIcon name="cilCart" class="me-2"></svg> Agregar al carrito
+                </button>
+              </div>
+
+            </c-card>
+
+
+          </div>
           }
         </div>
         }
