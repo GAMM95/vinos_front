@@ -1,127 +1,170 @@
+<!-- Confirmación de eliminar producto -->
+<app-confirm-dialog [visible]="mostrarConfirmEliminar" title="Eliminar producto"
+  [message]="'¿Desea eliminar el producto ' + productoAEliminar?.nombreVino + '?'" confirmText="Eliminar"
+  confirmColor="danger" [loading]="loadingEliminar" (confirm)="confirmarEliminarProducto()"
+  (cancel)="resetConfirmEliminar()">
+</app-confirm-dialog>
+<!-- Fin confirmación de eliminar producto -->
+
 <div class="container-fluid">
   <div class="row">
 
-    <!-- 🛒 Panel izquierdo: productos en el carrito -->
+    <!-- 🛒 Panel izquierdo -->
     <div class="col-md-8">
-      <h5 class="mb-3">Productos en el carrito</h5>
-
-      <!-- Item de producto (placeholder) -->
-      <div class="card mb-3 shadow-sm">
-        <div class="card-body d-flex justify-content-between align-items-center">
-
-          <!-- Info del producto -->
-          <div>
-            <h6 class="mb-1">🍷 Nombre del vino</h6>
-            <small class="text-muted">
-              Categoría · Presentación
-            </small>
-          </div>
-
-          <!-- Precio y acciones -->
-          <div class="text-end">
-            <div class="fw-bold text-success fs-5">
-              S/ 00.00
-            </div>
-
-            <div class="btn-group btn-group-sm mt-2">
-              <button class="btn btn-outline-secondary">−</button>
-              <button class="btn btn-outline-secondary">+</button>
-              <button class="btn btn-outline-danger">🗑</button>
-            </div>
-          </div>
-
-        </div>
+      <div class="container-fluid d-flex align-items-center justify-content-between mb-3">
+        <h5 class="m-0">Productos en el carrito</h5>
+        <button class="btn btn-secondary d-none d-md-block" (click)="seguirComprando()">
+          Seguir comprando
+        </button>
       </div>
 
-      <!-- Repetir visualmente si quieres -->
-      <div class="card mb-3 shadow-sm">
-        <div class="card-body d-flex justify-content-between align-items-center">
-          <div>
-            <h6 class="mb-1">🍷 Nombre del vino</h6>
-            <small class="text-muted">
-              Categoría · Presentación
-            </small>
-          </div>
-          <div class="text-end">
-            <div class="fw-bold text-success fs-5">
-              S/ 00.00
+
+
+      <!-- Carga con spinner -->
+      <app-loading-spinner [visible]="loading" text="Cargando vinos..."></app-loading-spinner>
+      <!-- Fin de la carga con spinner -->
+
+      <!-- Sin resultados -->
+      <app-empty-results [visible]="!loading && vinosSeleccionados.length === 0"
+        text="No se encontraron productos en el carrito.">
+      </app-empty-results>
+      <!-- Fin de sin resultados -->
+
+      <!-- Lista de productos en el carrito -->
+      <div class="card mb-3 shadow-sm" *ngFor="let vino of vinosSeleccionados">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <!-- 🧾 Info del producto -->
+            <div class="col-12 col-md-7 mb-3 mb-md-0">
+
+              <h5 class="mb-1 fw-bold">
+                🍷 {{ vino.nombreVino }}
+              </h5>
+
+              <div class="text-muted small mb-1">
+                {{ vino.categoria }}
+              </div>
+
+              <div class="text-muted small mb-2">
+                {{ vino.razonSocial }} · {{ vino.presentacion }}
+              </div>
+
+              <div class="small">
+                Precio unitario:
+                <strong class="text-dark">
+                  S/ {{ vino.precioUnidad | number:'1.2-2' }}
+                </strong>
+              </div>
+
             </div>
+
+            <!-- 💰 Precio + acciones -->
+            <div class="col-12 col-md-5 text-md-end">
+
+              <!-- Subtotal -->
+              <div class="fw-bold text-success fs-5 mb-2">
+                S/ {{ vino.cantidad * vino.precioUnidad | number:'1.2-2' }}
+              </div>
+
+              <!-- Controles -->
+              <div class="d-flex justify-content-md-end justify-content-start align-items-center gap-2">
+                <button class="btn btn-outline-secondary btn-sm" (click)="decrementarCantidad(vino)"
+                  [disabled]="vino.cantidad <= 1">
+                  −
+                </button>
+
+                <span class="fw-bold px-3 py-1 border rounded text-center" style="min-width: 42px;">
+                  {{ vino.cantidad }}
+                </span>
+
+                <button class="btn btn-outline-secondary btn-sm" (click)="incrementarCantidad(vino)">
+                  +
+                </button>
+
+                <!-- Boton eliminar -->
+                <button class="btn btn-outline-danger btn-sm ms-2" (click)="mostrarConfirmacionEliminar(vino)"
+                  title="Eliminar producto">
+                  <svg cIcon name="cilTrash"></svg>
+                </button>
+                <!-- Fin de boton eliminar -->
+              </div>
+
+            </div>
+
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 📦 Panel derecho: resumen -->
+    <!-- Fin de panel izquierdo -->
 
+    <!-- 📦 Panel derecho -->
     <div class="col-md-4">
-      <!-- 📦 Formulario de costos de envío -->
+
+      <!-- Costos envío -->
       <div class="card shadow-sm mb-3">
-        <div class="card-body">
+        <div class="card-body" [formGroup]="envioForm">
 
           <h6 class="mb-3">Costos de envío</h6>
 
-          <!-- Costo de embalaje -->
           <div class="mb-3">
             <label class="form-label">Costo de embalaje</label>
-            <input type="number" class="form-control" placeholder="S/ 0.00" />
+            <input type="number" class="form-control" formControlName="embalaje">
           </div>
 
-          <!-- Costo envío por agencia -->
           <div class="mb-3">
             <label class="form-label">Envío por agencia</label>
-            <input type="number" class="form-control" placeholder="S/ 0.00" />
+            <input type="number" class="form-control" formControlName="agencia">
           </div>
 
-          <!-- Costo de transporte -->
           <div class="mb-3">
             <label class="form-label">Costo de transporte</label>
-            <input type="number" class="form-control" placeholder="S/ 0.00" />
+            <input type="number" class="form-control" formControlName="transporte">
           </div>
 
-          <!-- Observaciones -->
           <div class="mb-2">
             <label class="form-label">Observaciones</label>
-            <textarea class="form-control" rows="3" placeholder="Indicaciones adicionales para la entrega"></textarea>
+            <textarea class="form-control" rows="3" formControlName="observaciones"></textarea>
           </div>
 
         </div>
       </div>
 
-
-      <h5 class="mb-3">Resumen de la compra</h5>
-
+      <!-- Resumen -->
       <div class="card shadow-sm">
         <div class="card-body">
 
           <div class="d-flex justify-content-between mb-2">
             <span>Productos</span>
-            <span>0</span>
+            <span>{{ vinosSeleccionados.length }}</span>
           </div>
 
           <div class="d-flex justify-content-between mb-2">
             <span>Subtotal</span>
-            <span>S/ 00.00</span>
+            <span>S/ {{ subtotal | number:'1.2-2' }}</span>
           </div>
 
           <div class="d-flex justify-content-between mb-2">
             <span>Envío</span>
-            <span>S/ 00.00</span>
+            <span>S/ {{ costoEnvio | number:'1.2-2' }}</span>
           </div>
 
-          <hr />
+          <hr>
 
           <div class="d-flex justify-content-between fs-5">
             <strong>Total</strong>
-            <strong class="text-success">S/ 00.00</strong>
+            <strong class="text-success">
+              S/ {{ total | number:'1.2-2' }}
+            </strong>
           </div>
 
-          <button class="btn btn-primary w-100 mt-3">
+          <button class="btn btn-primary w-100 mt-3" (click)="confirmarCompra()">
             Confirmar compra
           </button>
 
         </div>
       </div>
-    </div>
 
+    </div>
   </div>
 </div>
