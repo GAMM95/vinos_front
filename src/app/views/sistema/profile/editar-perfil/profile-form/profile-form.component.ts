@@ -21,16 +21,12 @@ import { UsuarioService } from '../../../../../services/sistema/usuario/usuario.
 import { LoggerService } from '../../../../../core/services/logger.service';
 import { Usuario } from '../../../../../models/usuario';
 import { catchError, debounceTime, first, map, of, switchMap } from 'rxjs';
+import { NotificationService } from '../../../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-profile-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    FormModule,
-    ButtonModule,
-    IconDirective
-],
+  imports: [ReactiveFormsModule, FormModule, ButtonModule, IconDirective],
   templateUrl: './profile-form.component.html',
   styleUrl: './profile-form.component.scss',
 })
@@ -64,7 +60,8 @@ export class ProfileFormComponent implements OnChanges {
   constructor(
     private perfilService: PerfilService,
     private usuarioService: UsuarioService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private notify: NotificationService,
   ) {}
 
   /** Se ejecuta cada vez que cambia el @Input perfil */
@@ -85,7 +82,7 @@ export class ProfileFormComponent implements OnChanges {
 
       this.logger.debug(
         '📝 Formulario cargado con datos del perfil',
-        this.form.value
+        this.form.value,
       );
     } else {
       // Seguridad por si se abre sin datos
@@ -129,9 +126,9 @@ export class ProfileFormComponent implements OnChanges {
                 this.usernameStatus = 'taken';
                 return of({ usernameTaken: true });
               }),
-              first()
-            )
-        )
+              first(),
+            ),
+        ),
       );
     };
   }
@@ -161,10 +158,12 @@ export class ProfileFormComponent implements OnChanges {
       .actualizarPerfil(this.perfil.idUsuario, payload)
       .subscribe({
         next: (res) => {
-          if (res.message) alert(res.message); // Mostrar mensaje de respuesta
+          if (res.message) this.logger.info(res.message); // Mostrar mensaje de respuesta
 
           // Si la actualización fue exitosa, actualizar BehaviorSubject
           if (res.success) {
+            this.notify.success(res.message);
+            this.logger.info(res.message);
             const usuarioActualizado = {
               ...this.perfil!,
               username: payload.username,
@@ -175,13 +174,16 @@ export class ProfileFormComponent implements OnChanges {
             // Cerrar modal y refrescar datos
             this.close.emit();
             this.refresh.emit();
+          } else {
+            this.notify.warning(res.message);
+            this.logger.warn('⚠️ Error al actualizar perfil');
           }
         },
         error: (err) => {
           // Mostrar mensaje de error del backend
           const mensajeError =
             err.error?.message || 'Error al actualizar perfil';
-          alert(mensajeError);
+          this.notify.error(mensajeError);
           this.logger.error('❌ Error al actualizar perfil:', err);
 
           // Restaurar valores originales en el formulario

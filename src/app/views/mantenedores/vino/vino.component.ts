@@ -28,6 +28,7 @@ import { VinoFormComponent } from './vino-form/vino-form.component';
 import { VinoView } from '../../../models/views/vinoView';
 import { LoggerService } from '../../../core/services/logger.service';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
+import { NotificationService } from '../../../core/services/notification/notification.service';
 @Component({
   selector: 'app-vino',
   standalone: true,
@@ -91,6 +92,7 @@ export class VinoComponent {
   constructor(
     private vinoService: VinoService,
     private logger: LoggerService,
+    private notify: NotificationService,
   ) {}
 
   /** Inicializar componente */
@@ -118,14 +120,15 @@ export class VinoComponent {
   }
 
   cambiarPagina(pagina: number) {
+    this.logger.debug(`Cambiando pagina a ${pagina}`);
     this.paginaActual = pagina;
     this.cargarVinos();
   }
 
   /** Listar vinos */
- cargarVinos(): void {
+  cargarVinos(): void {
     this.loading = true;
-    this.logger.debug(`🔄 Cargando vinos - página ${this.paginaActual}...`);  
+    this.logger.debug(`🔄 Cargando vinos - página ${this.paginaActual}...`);
     this.vinoService
       .listarVinosPaginados(this.paginaActual, this.limite)
       .subscribe({
@@ -147,6 +150,7 @@ export class VinoComponent {
             'No fue posible cargar la información de los vinos registrados en este momento. ' +
             'Verifica tu conexión o intenta nuevamente más tarde.';
           this.logger.error('❌ Error al cargar vinos paginados', err);
+          this.notify.error(err.error?.message || 'Error inesperado');
         },
       });
   }
@@ -167,6 +171,7 @@ export class VinoComponent {
         this.vinosView = [];
         this.loading = false;
         this.logger.error('❌ Error al filtrar vinos', err);
+        this.notify.error(err.error?.message || 'Error inesperado');
       },
     });
   }
@@ -216,14 +221,14 @@ export class VinoComponent {
 
   /** Cerrar formulario de vino */
   cerrarFormularioVino() {
-    console.log('Cerrando formulario de vino...');
+    this.logger.debug('Cerrando formulario de vino...');
     this.modalVisible = false;
     this.vinoSeleccionado = null;
   }
 
   /** Mostrar dialogo de confirmación para eliminar vino */
   mostrarConfirmacionEliminar(vino: VinoView) {
-    console.log('🧨 Solicitud de eliminación:', vino.idVino, vino.nombre);
+    this.logger.debug('🧨 Solicitud de eliminación:', vino.idVino, vino.nombre);
     // Fuerza cambio de estado siempre
     this.resetConfirmEliminar();
     setTimeout(() => {
@@ -234,7 +239,7 @@ export class VinoComponent {
 
   /** Resetear confirmacion de eliminar vino */
   resetConfirmEliminar(): void {
-    console.log('🔁 Reset confirm dialog');
+    this.logger.debug('🔁 Reset confirm dialog');
     this.mostrarConfirmEliminar = false;
     this.vinoAEliminar = null;
     this.loadingEliminar = false;
@@ -248,18 +253,21 @@ export class VinoComponent {
 
     this.vinoService.eliminarVino(this.vinoAEliminar.idVino).subscribe({
       next: (res) => {
+        this.logger.debug(`🔄 [Estado] ${res.message}`);
         if (res?.success) {
+          this.notify.success(res.message);
           this.resetConfirmEliminar();
           this.cargarVinos();
         } else {
           this.loadingEliminar = false;
-          alert(res?.message || 'No se pudo eliminar el vino');
+          this.notify.warning(res?.message || 'No se pudo eliminar el vino');
+          this.logger.warn(res?.message || 'No se pudo eliminar el vino');
         }
       },
       error: (err) => {
-        console.error('❌ Error al eliminar vino', err);
+        this.logger.error('❌ Error al eliminar vino', err);
         this.resetConfirmEliminar();
-        alert(err.error?.message || 'Error inesperado al eliminar');
+        this.notify.error(err.error?.message || 'Error inesperado al eliminar');
       },
     });
   }

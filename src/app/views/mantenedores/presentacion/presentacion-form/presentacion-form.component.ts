@@ -17,7 +17,8 @@ import { PresentacionService } from '../../../../services/mantenedores/presentac
 import { Presentacion } from '../../../../models/presentacion';
 import { ComboService } from '../../../../services/combos/combo.service';
 import { UnidadVolumenCbo } from '../../../../models/dropdowns/unidadVolumenCbo';
-
+import { LoggerService } from '../../../../core/services/logger.service';
+import { NotificationService } from '../../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-presentacion-form',
@@ -45,7 +46,9 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
   // Constructor
   constructor(
     private presentacionService: PresentacionService,
-    private comboService: ComboService
+    private comboService: ComboService,
+    private logger: LoggerService,
+    private notify: NotificationService,
   ) {}
 
   /** Inicializar componente */
@@ -55,8 +58,7 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
         this.unidadesVolumen = data;
       },
       error: (err) => {
-        alert('Error al cargar unidades de volumen.');
-        console.error(err);
+        this.logger.error('Error al cargar unidades de volumen.');
       },
     });
   }
@@ -91,13 +93,14 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
-      alert('Complete todos los campos.');
+      this.notify.warning('Complete todos los campos requeridos.');
+      this.logger.warn('⚠️ Formulario inválido', this.form.value);
       return;
     }
 
     const { descripcion, volumen, idUnidadVolumen } = this.form.value;
     const unidad = this.unidadesVolumen.find(
-      (u) => u.idUnidadVolumen === +idUnidadVolumen
+      (u) => u.idUnidadVolumen === +idUnidadVolumen,
     );
 
     // Datos a enviar al servidor
@@ -113,15 +116,22 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
     if (this.modo === 'crear') {
       this.presentacionService.registrarPresentacion(data).subscribe({
         next: (res) => {
-          console.log(`📥 [PresentacionFormComponent] ${res.message}`);
-          alert(res.message);
+          this.logger.debug(`📥 [PresentacionFormComponent] ${res.message}`);
+
           if (res.success) {
+            this.notify.success(res.message);
             this.refresh.emit();
             this.close.emit();
             this.limpiarFormulario();
+          } else {
+            this.notify.warning(res.message);
+            this.logger.warn('⚠️ Error al registrar presentación');
           }
         },
-        error: (err) => alert(err.error?.message || 'Error inesperado'),
+        error: (err) => {
+          this.notify.error(err.error?.message || 'Error inesperado');
+          this.logger.error(err.error?.message || 'Error inesperado');
+        },
       });
       // Actualizar presentación
     } else if (this.presentacion?.idPresentacion) {
@@ -129,21 +139,27 @@ export class PresentacionFormComponent implements OnChanges, OnInit {
         .actualizarPresentacion(this.presentacion.idPresentacion, data)
         .subscribe({
           next: (res) => {
-            console.log(`✏️ [PresentacionFormComponent] ${res.message}`);
-            alert(res.message);
+            this.logger.debug(`✏️ [PresentacionFormComponent] ${res.message}`);
             if (res.success) {
+              this.notify.success(res.message);
               this.refresh.emit();
               this.close.emit();
+            } else {
+              this.notify.warning(res.message);
+              this.logger.warn('⚠️ Error al actualizar presentación');
             }
           },
-          error: (err) => alert(err.error?.message || 'Error inesperado'),
+          error: (err) => {
+            (this.notify.error(err.error?.message || 'Error inesperado'),
+              this.logger.error(err.error?.message || 'Error inesperado'));
+          },
         });
     }
   }
 
   /** Cancelar formulario */
   cancelarFormulario() {
-    console.log('Cancelando formulario de presentación...');
+    this.logger.debug('Cancelando formulario de presentación...');
     this.close.emit();
     this.limpiarFormulario();
   }

@@ -30,67 +30,56 @@
                     </span>
                     <input #actualPasswordInput cFormControl type="password" formControlName="nuevaPassword"
                       placeholder="Nueva contraseña" />
-                      <span cInputGroupText style="width: 35px;">
-                        <app-eye-toggle [inputRef]="actualPasswordInput"></app-eye-toggle>
-                      </span>
-                    </c-input-group>
-
-                    <div class="mt-1">
-                      <app-password-strength [password]="passwordValue" [touched]="true"></app-password-strength>
-                    </div>
-                  </div>
-
-                  <!-- Confirmar contraseña -->
-                  <c-input-group class="mb-3">
-                    <span cInputGroupText>
-                      <svg cIcon name="cilLockLocked"></svg>
+                    <span cInputGroupText style="width: 35px;">
+                      <app-eye-toggle [inputRef]="actualPasswordInput"></app-eye-toggle>
                     </span>
-                    <input #confirmarPasswordInput cFormControl type="password" formControlName="confirmarPassword"
-                      placeholder="Confirmar contraseña" />
-                      <span cInputGroupText style="width: 35px;">
-                        <app-eye-toggle [inputRef]="confirmarPasswordInput"></app-eye-toggle>
-                      </span>
-                    </c-input-group>
+                  </c-input-group>
 
-                    <!-- Botón -->
-                    <div class="d-flex justify-content-center mt-3">
-                      <button cButton color="primary" type="submit" class="w-100" [disabled]="loading || form.invalid">
-                        {{ loading ? 'Procesando...' : 'Restablecer contraseña' }}
-                      </button>
-                    </div>
+                  <div class="mt-1">
+                    <app-password-strength [password]="passwordValue" [touched]="true"></app-password-strength>
+                  </div>
+                </div>
 
-                    <!-- Error: contraseñas no coinciden -->
-                    @if (passwordsMismatch) {
-                      <div class="text-danger text-center mt-2">
-                        Las contraseñas no coinciden
-                      </div>
-                    }
+                <!-- Confirmar contraseña -->
+                <c-input-group class="mb-3">
+                  <span cInputGroupText>
+                    <svg cIcon name="cilLockLocked"></svg>
+                  </span>
+                  <input #confirmarPasswordInput cFormControl type="password" formControlName="confirmarPassword"
+                    placeholder="Confirmar contraseña" />
+                  <span cInputGroupText style="width: 35px;">
+                    <app-eye-toggle [inputRef]="confirmarPasswordInput"></app-eye-toggle>
+                  </span>
+                </c-input-group>
 
-                    <!-- Mensajes backend -->
-                    @if (mensaje) {
-                      <div class="alert alert-success text-center mt-3">
-                        {{ mensaje }}
-                      </div>
-                    }
+                <!-- Botón -->
+                <div class="d-flex justify-content-center mt-3">
+                  <button cButton color="primary" type="submit" class="w-100" [disabled]="loading || form.invalid">
+                    {{ loading ? 'Procesando...' : 'Restablecer contraseña' }}
+                  </button>
+                </div>
 
-                    @if (error) {
-                      <div class="alert alert-danger text-center mt-3">
-                        {{ error }}
-                      </div>
-                    }
+                <!-- Error: contraseñas no coinciden -->
+                @if (passwordsMismatch) {
+                <div class="text-danger text-center mt-2">
+                  Las contraseñas no coinciden
+                </div>
+                }
 
-                    <!-- Volver -->
-                    <div class="text-center mt-3">
-                      <a routerLink="/login" class="text-decoration-none text-body-secondary">
-                        Volver al inicio de sesión
-                      </a>
-                    </div>
+                <!-- Volver -->
+                <div class="text-center mt-3" *ngIf="tokenInvalido">
+                  <a role="button" class="text-decoration-none text-primary fw-semibold"
+                    (click)="enviarAlInicioSesion()">
+                    Volver al inicio de sesión
+                  </a>
+                </div>
+                <!-- Fin dek volver al inicio de sesión -->
 
-                  </form>
-                </c-card-body>
-              </c-card>
-            </c-col>
-          </c-row>
-        </c-container>
-      </div>
-    </div>
+              </form>
+            </c-card-body>
+          </c-card>
+        </c-col>
+      </c-row>
+    </c-container>
+  </div>
+</div>

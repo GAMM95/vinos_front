@@ -28,6 +28,7 @@ import { Register } from '../../models/register.model';
 import { EyeToggleComponent } from '../../../shared/components/eye-toggle/eye-toggle.component';
 import { catchError, debounceTime, first, map, of, switchMap } from 'rxjs';
 import { UsuarioService } from '../../../services/sistema/usuario/usuario.service';
+import { NotificationService } from '../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-register',
@@ -47,8 +48,8 @@ import { UsuarioService } from '../../../services/sistema/usuario/usuario.servic
     ButtonDirective,
     RouterModule,
     ReactiveFormsModule,
-    EyeToggleComponent
-],
+    EyeToggleComponent,
+  ],
 })
 export class RegisterComponent {
   form;
@@ -63,7 +64,8 @@ export class RegisterComponent {
     private usuarioService: UsuarioService,
     private registerService: RegisterService,
     private router: Router,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private notify: NotificationService,
   ) {
     this.form = this.fb.group({
       nombres: ['', Validators.required],
@@ -106,9 +108,9 @@ export class RegisterComponent {
               this.usernameStatus = 'taken';
               return of({ usernameTaken: true });
             }),
-            first()
-          )
-        )
+            first(),
+          ),
+        ),
       );
     };
   }
@@ -134,35 +136,35 @@ export class RegisterComponent {
       !username &&
       !password
     ) {
-      window.alert('Por favor, complete todos los campos obligatorios.');
+      this.notify.warning('Por favor, complete todos los campos obligatorios.');
       return;
     }
     if (!nombres) {
-      window.alert('El campo "Nombres" es obligatorio.');
+      this.notify.warning('El campo "Nombres" es obligatorio.');
       return;
     }
     if (!apellidoPaterno) {
-      window.alert('El campo "Apellido Paterno" es obligatorio.');
+      this.notify.warning('El campo "Apellido Paterno" es obligatorio.');
       return;
     }
     if (!apellidoMaterno) {
-      window.alert('El campo "Apellido Materno" es obligatorio.');
+      this.notify.warning('El campo "Apellido Materno" es obligatorio.');
       return;
     }
     if (!email) {
-      window.alert('El campo "Email" es obligatorio.');
+      this.notify.warning('El campo "Email" es obligatorio.');
       return;
     }
     if (!username) {
-      window.alert('El campo "Usuario" es obligatorio.');
+      this.notify.warning('El campo "Usuario" es obligatorio.');
       return;
     }
     if (!password) {
-      window.alert('El campo "Contraseña" es obligatorio.');
+      this.notify.warning('El campo "Contraseña" es obligatorio.');
       return;
     }
     if (password.length < 5) {
-      window.alert('La contraseña debe tener al menos 5 caracteres.');
+      this.notify.warning('La contraseña debe tener al menos 5 caracteres.');
       return;
     }
 
@@ -185,16 +187,9 @@ export class RegisterComponent {
       next: (res: ResponseVO) => {
         this.loading = false;
 
-        // Mostrar mensaje del backend en alerta
-        window.alert(
-          res.message ||
-            (res.success
-              ? 'Registro exitoso'
-              : 'No se pudo registrar el usuario.')
-        );
-
         if (res.success) {
           this.logger.success(`✅ ${res.message}`);
+          this.notify.success(res.message);
           this.success = true;
 
           setTimeout(() => {
@@ -203,6 +198,7 @@ export class RegisterComponent {
           }, 2500);
         } else {
           this.logger.warn(`⚠️ ${res.message}`);
+          this.notify.error(res.message || 'No se pudo registrar el usuario');
           this.error = true;
         }
       },
@@ -215,7 +211,7 @@ export class RegisterComponent {
         this.logger.error('❌ Error en el servicio de registro:', mensaje);
 
         // Mostrar alerta de error
-        window.alert(mensaje);
+        this.notify.error(err?.error?.message || 'Error al registrar');
       },
     });
   }

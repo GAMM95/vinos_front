@@ -28,6 +28,7 @@ import { LoggerService } from '../../../../core/services/logger.service';
 import { ProfileFormComponent } from './profile-form/profile-form.component';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../../shared/components/empty-results/empty-results.component';
+import { NotificationService } from '../../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-profile',
@@ -77,7 +78,8 @@ export class ProfileComponent implements OnInit {
 
   constructor(
     private perfilService: PerfilService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private notify: NotificationService,
   ) {}
 
   /** Carga inicial del perfil */
@@ -125,7 +127,7 @@ export class ProfileComponent implements OnInit {
 
     if (!archivo || !this.usuario) {
       this.logger.warn('⚠️ No hay archivo o usuario no cargado');
-      alert('No se pudo cargar la imagen');
+      this.notify.warning('No se pudo cargar la imagen');
       return;
     }
 
@@ -158,12 +160,12 @@ export class ProfileComponent implements OnInit {
             this.actualizarFotoPerfil(); // Actualiza la imagen en el card
             this.refrescarCardFotoPerfil(); // Refresca todos los datos del card
           }
-          if (res.message) alert(res.message); // Mostrar mensaje de respuesta
+          if (res.message) this.notify.success(res.message); // Mostrar mensaje de respuesta
         },
 
         error: (err) => {
           const mensaje = err.error?.message || 'Error al actualizar la foto';
-          alert(mensaje);
+          this.notify.error(mensaje);
           this.logger.error('❌ Error al subir la foto');
         },
       });
@@ -178,7 +180,7 @@ export class ProfileComponent implements OnInit {
         if (!u) {
           this.cargando = false;
           this.logger.warn('⚠️ No se obtuvo perfil');
-          alert('No se pudo recargar el perfil');
+          this.notify.warning('No se pudo recargar el perfil');
           return;
         }
 
@@ -189,7 +191,7 @@ export class ProfileComponent implements OnInit {
       },
       error: () => {
         this.cargando = false;
-        alert('Error al recargar el perfil');
+        this.notify.error('Error al recargar el perfil');
         this.logger.error('❌ Error al recargar el perfil');
       },
     });
@@ -229,7 +231,7 @@ export class ProfileComponent implements OnInit {
       },
       error: () => {
         this.cargando = false;
-        alert('Error al refrescar perfil después de actualizarlo.');
+        this.notify.error('Error al refrescar perfil después de actualizarlo.');
       },
     });
   }

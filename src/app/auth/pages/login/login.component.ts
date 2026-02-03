@@ -33,6 +33,7 @@ import { LoginService } from '../../../auth/services/login/login.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { EyeToggleComponent } from '../../../shared/components/eye-toggle/eye-toggle.component';
 import { RecuperarPasswordComponent } from './recuperar-password/recuperar-password.component';
+import { NotificationService } from '../../../core/services/notification/notification.service';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -87,7 +88,8 @@ export class LoginComponent implements OnInit {
     private loginService: LoginService,
     private router: Router,
     private logger: LoggerService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private notify: NotificationService,
   ) {
     this.form = fb.group({
       username: ['', Validators.required],
@@ -97,17 +99,17 @@ export class LoginComponent implements OnInit {
 
   /** Inicializa el componente */
   ngOnInit() {
-     // El login SIEMPRE arranca con el modal cerrado
-  this.modalRecuperarContrasenaVisible = false;
+    // El login SIEMPRE arranca con el modal cerrado
+    this.modalRecuperarContrasenaVisible = false;
 
     // Limpieza mínima del backdrop
-  document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
-  document.body.classList.remove('modal-open');
-  
+    document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove());
+    document.body.classList.remove('modal-open');
+
     this.route.queryParams.subscribe((params) => {
       if (params['expired'] === '1') {
-        window.alert(
-          'Tu sesión ha expirado. Por favor vuelve a iniciar sesión.'
+        this.notify.warning(
+          'Tu sesión ha expirado. Por favor vuelve a iniciar sesión.',
         );
         console.warn('Sesión expirada detectada');
       }
@@ -118,7 +120,7 @@ export class LoginComponent implements OnInit {
   readonly logo = computed(() =>
     this.colorMode() === 'dark'
       ? 'assets/images/logo_viñaCascasDark.png'
-      : 'assets/images/logo_viñaCascas.png'
+      : 'assets/images/logo_viñaCascas.png',
   );
 
   /** Envía la solicitud de login */
@@ -129,15 +131,15 @@ export class LoginComponent implements OnInit {
     const password = this.form.get('password')?.value;
 
     if (!username && !password) {
-      window.alert('Por favor, ingrese su usuario y contraseña.');
+      this.notify.warning('Por favor, ingrese su usuario y contraseña.');
       return;
     }
     if (!username) {
-      window.alert('El campo "Usuario" es obligatorio.');
+      this.notify.warning('Ingrese su usuario.');
       return;
     }
     if (!password) {
-      window.alert('El campo "Contraseña" es obligatorio.');
+      this.notify.warning('Ingrese su contraseña.');
       return;
     }
 
@@ -163,17 +165,17 @@ export class LoginComponent implements OnInit {
     this.loginService.login(formData).subscribe({
       next: (res) => {
         this.loading = false;
-
-        window.alert(res.message);
-        console.log('Mensaje backend:', res.message);
+        this.logger.info('Mensaje backend:', res.message);
 
         if (res.success) {
+          this.notify.success(res.message);
           this.logger.success('✅ ', res.message);
           setTimeout(() => {
             this.logger.info('➡️ Redirigiendo al panel de control...');
             this.router.navigate(['/dashboard']);
           }, 1200);
         } else {
+          this.notify.warning(res.message);
           this.logger.warn('⚠️ ', res.message);
           this.error = true;
         }
@@ -181,10 +183,8 @@ export class LoginComponent implements OnInit {
       error: (err) => {
         this.loading = false;
         this.error = true;
-
-        window.alert('Error de conexión con el servidor.');
-        console.error('Error servicio login', err);
         this.logger.error('❌ Error en el servicio de login', err);
+        this.notify.error(err?.error?.message || 'Error inesperado');
       },
     });
   }

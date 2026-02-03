@@ -13,6 +13,8 @@ import { ColorModeService } from '@coreui/angular';
 import { IconSetService } from '@coreui/icons-angular';
 import { iconSubset } from '../assets/icons/icon-subset';
 import { IdleService } from './core/services/idle.service';
+import { ComprasService } from './services/compras/compras.service';
+import { LoginService } from './auth/services/login/login.service';
 
 @Component({
   selector: 'app-root',
@@ -30,20 +32,27 @@ export class AppComponent implements OnInit {
   readonly #colorModeService = inject(ColorModeService);
   readonly #iconSetService = inject(IconSetService);
 
+  readonly #comprasService = inject(ComprasService);
+  readonly #loginService = inject(LoginService);
+
   readonly #idleService = inject(IdleService);
 
   constructor() {
-    
     this.#titleService.setTitle(this.title);
     // iconSet singleton
     this.#iconSetService.icons = { ...iconSubset };
     this.#colorModeService.localStorageItemName.set(
-      'coreui-free-angular-admin-template-theme-default'
+      'coreui-free-angular-admin-template-theme-default',
     );
     this.#colorModeService.eventName.set('ColorSchemeChange');
   }
 
   ngOnInit(): void {
+    // 🔐 Si hay sesión válida, restaurar carrito
+    if (this.#loginService.estaLogeado()) {
+      this.#comprasService.actualizarCarrito();
+    }
+    
     this.#router.events
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe((evt) => {
@@ -60,7 +69,7 @@ export class AppComponent implements OnInit {
         tap((theme) => {
           this.#colorModeService.colorMode.set(theme);
         }),
-        takeUntilDestroyed(this.#destroyRef)
+        takeUntilDestroyed(this.#destroyRef),
       )
       .subscribe();
   }

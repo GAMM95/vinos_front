@@ -29,6 +29,7 @@ import { CatalogoListComponent } from './catalogo-list/catalogo-list.component';
 import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
 import { LoggerService } from '../../../core/services/logger.service';
 import { CatalogoService } from '../../../services/mantenedores/catalogo/catalogo.service';
+import { NotificationService } from '../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-proveedor',
@@ -87,8 +88,8 @@ export class ProveedorComponent {
 
   constructor(
     private proveedorService: ProveedorService,
-    private catalogoService: CatalogoService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private notify: NotificationService,
   ) {}
 
   ngOnInit(): void {
@@ -126,7 +127,9 @@ export class ProveedorComponent {
         this.errorMessage =
           'No fue posible cargar la información de los proveedores registrados en este momento. ' +
           'Verifica tu conexión o intenta nuevamente más tarde.';
-        alert('Error al cargar proveedores.');
+        this.notify.error(
+          'No fue posible cargar los proveedores. Intenta nuevamente más tarde.',
+        );
         this.logger.error('❌ Error al cargar proveedores', err);
       },
     });
@@ -144,7 +147,7 @@ export class ProveedorComponent {
         }));
         this.loading = false;
         this.logger.info(
-          `✅ Resultados encontrados: ${this.proveedores.length}`
+          `✅ Resultados encontrados: ${this.proveedores.length}`,
         );
       },
       error: (err) => {
@@ -167,24 +170,29 @@ export class ProveedorComponent {
     const nuevoEstado: EstadoProveedor =
       prov.estado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO';
     this.logger.info(
-      `🔄 Cambiando estado de categoría (ID: ${prov.idProveedor}) → ${nuevoEstado}`
+      `🔄 Cambiando estado de categoría (ID: ${prov.idProveedor}) → ${nuevoEstado}`,
     );
     this.proveedorService
       .cambiarEstado(prov.idProveedor, nuevoEstado === 'ACTIVO')
       .subscribe({
         next: (res) => {
           this.logger.info(`🔄 [Estado] ${res.message}`);
-          alert(res.message);
-          if (res.success) prov.estado = nuevoEstado;
-          this.loadingSwitch = null;
+          if (res.success) {
+            prov.estado = nuevoEstado;
+            this.notify.success(res.message);
+            this.loadingSwitch = null;
+          } else {
+            this.notify.warning(res.message);
+            this.logger.warn('⚠️ Error al cambiar estado');
+          }
         },
         error: (err) => {
           this.loadingSwitch = null;
           this.logger.error(
             `❌ Error al cambiar estado (ID: ${prov.idProveedor})`,
-            err
+            err,
           );
-          alert('Error al cambiar estado.');
+          this.notify.error(err.error?.message || 'Error inesperado');
         },
       });
   }
@@ -205,6 +213,7 @@ export class ProveedorComponent {
 
   /** Formulario Catálogo */
   mostrarFormularioCatalogo(prov: Proveedor) {
+    this.logger.debug('Abriendo formulario de catálogo...');
     this.proveedorCatalogo = prov;
 
     // Validar que el proveedor tenga id antes de cargar catálogos
@@ -216,13 +225,13 @@ export class ProveedorComponent {
         // 🔄 Cargar catálogos paginados desde el componente hijo (1ra página)
         this.formCatalogoComponent.cargarCatalogosProveedor(
           prov.idProveedor,
-          1
+          1,
         );
       }
     } else {
       this.logger.warn(
         '⚠️ El proveedor no tiene id, no se pueden cargar catálogos',
-        prov
+        prov,
       );
     }
 
@@ -238,7 +247,7 @@ export class ProveedorComponent {
   visualizarCatalogo(prov: Proveedor) {
     this.logger.debug(
       'Abriendo formulario de visualización de catálogo...',
-      prov
+      prov,
     );
     this.proveedorCatalogo = prov;
     this.modalCatalogoView = true;
@@ -250,7 +259,7 @@ export class ProveedorComponent {
   }
 
   refrescarCatalogoView() {
-    this.logger.info('🔄 Refrescando catálogo automáticamente...');
+    this.logger.debug('🔄 Refrescando catálogo automáticamente...');
     if (this.catalogoListComponent) {
       this.catalogoListComponent['cargarCatalogos']();
     }

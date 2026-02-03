@@ -37,6 +37,7 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
 import { SucursalCbo } from '../../../models/dropdowns/sucursalCbo';
 import { ComboService } from '../../../services/combos/combo.service';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
+import { NotificationService } from '../../../core/services/notification/notification.service';
 @Component({
   selector: 'app-usuario',
   standalone: true,
@@ -97,6 +98,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
     private usuarioService: UsuarioService,
     private comboService: ComboService,
     private logger: LoggerService,
+    private notify: NotificationService,
   ) {}
 
   /** Inicializa listeners y lógica reactiva */
@@ -129,9 +131,9 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       });
   }
 
+  /** Asignar sucursal a usuario */
   asignarSucursal(usuario: UsuarioView) {
     if (!usuario.idSucursal) return;
-
     this.usuarioService
       .activarUsuario(usuario.idUsuario, usuario.idSucursal)
       .subscribe((res) => {
@@ -139,10 +141,12 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
           this.logger.info(
             `Sucursal asignada a ${usuario.username}: ${res.message}`,
           );
+          this.notify.success(res.message);
         } else {
           this.logger.error(
             `Error asignando sucursal a ${usuario.username}: ${res.message}`,
           );
+          this.notify.error(res.message);
         }
         this.cargarUsuarios(); // opcional, refresca la tabla
       });
@@ -172,6 +176,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
           this.errorMessage =
             'No fue posible cargar la página de usuarios. Intenta nuevamente más tarde.'; // preservando errorMessage
           this.logger.error('❌ Error al cargar usuarios paginados', err);
+          this.notify.error(err.error?.message || 'Error inesperado');
         },
       });
   }
@@ -186,7 +191,9 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   /** Dar de alta a usuario por su ID */
   activar(usuario: UsuarioView) {
     if (!usuario.idUsuario || !usuario.idSucursal) {
-      alert('No se puede activar el usuario: falta información de Sucursal.');
+      this.notify.warning(
+        'No se puede activar el usuario: falta información de Sucursal.',
+      );
       return;
     }
 
@@ -198,8 +205,13 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
         next: (res) => {
           if (!res) return;
           this.logger.debug(`✅ [UsuarioComponent] ${res.message}`);
-          alert(res.message);
-          if (res.success) this.cargarUsuarios();
+          if (res.success) {
+            this.notify.success(res.message);
+            this.cargarUsuarios();
+          } else {
+            this.notify.warning(res.message);
+            this.logger.warn('⚠️ Error al activar usuario');
+          }
         },
         error: (err) => {
           const mensaje = err.error?.message || 'Error al activar usuario';
@@ -207,7 +219,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
             `❌ Error al activar usuario ${usuario.idUsuario}`,
             err,
           );
-          alert(mensaje);
+          this.notify.error(err.error?.message || 'Error inesperado');
         },
       });
   }
@@ -220,13 +232,19 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       next: (res) => {
         if (!res) return;
         this.logger.debug(`✅ [UsuarioComponent] ${res.message}`);
-        alert(res.message);
-        if (res.success) this.cargarUsuarios();
+
+        if (res.success) {
+          this.notify.success(res.message);
+          this.cargarUsuarios();
+        } else {
+          this.notify.warning(res.message);
+          this.logger.warn('⚠️ Error al inactivar usuario');
+        }
       },
       error: (err) => {
         const mensaje = err.error?.message || 'Error al inactivar usuario';
         this.logger.error(`❌ Error al inactivar usuario ${usuarioId}`, err);
-        alert(mensaje);
+        this.notify.error(err.error?.message || 'Error inesperado');
       },
     });
   }
@@ -247,7 +265,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       error: (err) => {
         this.loading = false;
         this.logger.error('❌ Error al filtrar usuarios', err);
-        alert('Error al filtrar usuarios');
+        this.notify.error(err.error?.message || 'Error inesperado');
       },
     });
   }
@@ -261,7 +279,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       .obtenerUsuarioPorId(usuario.idUsuario!)
       .subscribe((usuarioCompleto) => {
         if (!usuarioCompleto) {
-          alert('No se pudo cargar la información del usuario');
+          this.notify.warning('No se pudo cargar la información del usuario');
           return;
         }
 
@@ -293,7 +311,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
       .obtenerUsuarioPorId(usuario.idUsuario)
       .subscribe((usuarioCompleto) => {
         if (!usuarioCompleto) {
-          alert('No se pudo cargar la información del usuario');
+          this.notify.warning('No se pudo cargar la información del usuario');
           return;
         }
 

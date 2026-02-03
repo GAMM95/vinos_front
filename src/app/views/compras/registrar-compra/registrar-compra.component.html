@@ -9,10 +9,11 @@
 
   <!-- Cuerpo del modal -->
   <c-modal-body>
-    <app-carrito-form #carritoFormComponent [hidden]="!catalogoSeleccionado" [catalogo]="catalogoSeleccionado!"
-      (close)="cerrarModalCarrito()" (refresh)="onCarritoActualizado()">
+    <app-carrito-form *ngIf="catalogoSeleccionado" #carritoFormComponent [catalogo]="catalogoSeleccionado"
+      (close)="cerrarModalCarrito()">
     </app-carrito-form>
   </c-modal-body>
+
 
   <!-- Pie del modal -->
   <c-modal-footer>

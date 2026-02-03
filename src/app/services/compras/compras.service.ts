@@ -4,7 +4,7 @@ import { environment } from '../../../environments/environment';
 import { LoggerService } from '../../core/services/logger.service';
 import { Compra } from '../../models/compra';
 import { ResponseVO } from '../../core/models/response-vo.model';
-import { catchError, map, of, tap } from 'rxjs';
+import { BehaviorSubject, catchError, map, of, tap } from 'rxjs';
 import { ProductoCarritoView } from '../../models/views/productosCarritoView';
 
 @Injectable({
@@ -13,60 +13,121 @@ import { ProductoCarritoView } from '../../models/views/productosCarritoView';
 export class ComprasService {
   private baseUrl = `${environment.apiUrl}/api/compras`;
 
+  // 🔹 Cantidad de productos en el carrito (reactivo)
+  private carritoCountSubject = new BehaviorSubject<number>(0);
+  carritoCount$ = this.carritoCountSubject.asObservable();
+
+  // 🔹 Lista de productos del carrito (reactivo)
+  private carritoSubject = new BehaviorSubject<ProductoCarritoView[]>([]);
+  carrito$ = this.carritoSubject.asObservable();
+
   constructor(
     private http: HttpClient,
     private logger: LoggerService,
   ) {}
 
-  /** 🛒 Agregar producto al carrito */
+  // =========================================================
+  // 🔄 INICIALIZAR CARRITO DEL USUARIO LOGUEADO
+  // =========================================================
+  inicializarCarrito(): void {
+    this.logger.info('📦 Inicializando carrito desde backend');
+
+    this.http
+      .get<ResponseVO<ProductoCarritoView[]>>(`${this.baseUrl}/carrito`)
+      .subscribe({
+        next: (res) => {
+          const productos = res.data ?? [];
+
+          this.carritoSubject.next(productos);
+          this.carritoCountSubject.next(productos.length);
+
+          if (productos.length > 0) {
+            this.logger.info('🛒 Carrito restaurado', productos);
+          } else {
+            this.logger.info('🛒 Carrito vacío');
+          }
+        },
+        error: (err) => {
+          this.logger.error('❌ Error al inicializar carrito', err);
+          this.carritoSubject.next([]);
+          this.carritoCountSubject.next(0);
+        },
+      });
+  }
+
+  // =========================================================
+  // 🛒 OPERACIONES DEL CARRITO
+  // =========================================================
+
+  /** Agregar producto al carrito */
   agregarProductoAlCarrito(compra: Compra) {
     return this.http.post<ResponseVO>(`${this.baseUrl}/carrito`, compra).pipe(
-      tap((res) => this.logger.info(`📥 [ComprasService] ${res.message}`)),
-      catchError((err) => {
-        this.logger.error('❌ Error agregarProductoAlCarrito:', err);
-        return of(
-          this.buildErrorResponse(err, 'Error al agregar producto al carrito'),
-        );
+      tap((res) => {
+        this.logger.info(`📥 [ComprasService] ${res.message}`);
+        this.actualizarCarrito();
       }),
+      catchError((err) =>
+        of(
+          this.buildErrorResponse(err, 'Error al agregar producto al carrito'),
+        ),
+      ),
     );
   }
 
-  /** 🔄 Actualizar cantidad de producto en el carrito */
+  /** Actualizar cantidad de un producto */
   actualizarCantidadProducto(compra: Compra) {
     return this.http.put<ResponseVO>(`${this.baseUrl}/carrito`, compra).pipe(
-      tap((res) => this.logger.info(`📥 [ComprasService] ${res.message}`)),
-      catchError((err) => {
-        this.logger.error('❌ Error actualizarCantidadProducto:', err);
-        return of(
+      tap((res) => {
+        this.logger.info(`📥 [ComprasService] ${res.message}`);
+        this.actualizarCarrito();
+      }),
+      catchError((err) =>
+        of(
           this.buildErrorResponse(
             err,
-            'Error al actualizar cantidad del producto',
+            'Error al actualizar producto del carrito',
           ),
-        );
-      }),
+        ),
+      ),
     );
   }
 
-  /** ❌ Eliminar producto del carrito */
+  /** Eliminar producto del carrito */
   eliminarProductoDelCarrito(idDetCompra: number) {
     return this.http
       .delete<ResponseVO>(`${this.baseUrl}/carrito/${idDetCompra}`)
       .pipe(
-        tap((res) => this.logger.info(`📥 [ComprasService] ${res.message}`)),
-        catchError((err) => {
-          this.logger.error('❌ Error eliminarProductoDelCarrito:', err);
-          return of(
+        tap((res) => {
+          this.logger.info(`📥 [ComprasService] ${res.message}`);
+          this.actualizarCarrito();
+        }),
+        catchError((err) =>
+          of(
             this.buildErrorResponse(
               err,
               'Error al eliminar producto del carrito',
             ),
-          );
-        }),
+          ),
+        ),
       );
   }
 
-  // 🔢 Contar productos en el carrito
-  contarProductosCarrito() {
+  // =========================================================
+  // 🔢 CONTADOR Y LISTADO (SIN PARÁMETROS)
+  // =========================================================
+
+  /** Refresca contador y listado del carrito */
+  actualizarCarrito(): void {
+    this.contarProductosCarrito().subscribe({
+      next: (res) => this.carritoCountSubject.next(res.data ?? 0),
+      error: () => this.carritoCountSubject.next(0),
+    });
+
+    this.listarProductosCarrito().subscribe();
+  }
+
+  /** Contar productos del carrito */
+  private contarProductosCarrito() {
     return this.http
       .get<ResponseVO<number>>(`${this.baseUrl}/carrito/count`)
       .pipe(
@@ -75,36 +136,49 @@ export class ComprasService {
           this.logger.error('❌ Error contarProductosCarrito:', err);
           return of({
             success: false,
-            message: 'Error al obtener cantidad de productos en el carrito',
+            message: 'Error al obtener cantidad del carrito',
             data: 0,
           } as ResponseVO<number>);
         }),
       );
   }
 
-  /** Listar productos en el carrito */
+  /** Listar productos del carrito */
   listarProductosCarrito() {
     return this.http
       .get<ResponseVO<ProductoCarritoView[]>>(`${this.baseUrl}/carrito`)
       .pipe(
-        map((res) => res.data as ProductoCarritoView[]),
+        map((res) => res.data ?? []),
+        tap((productos) => this.carritoSubject.next(productos)),
         catchError((err) => {
           this.logger.error('❌ Error listarProductosCarrito:', err);
+          this.carritoSubject.next([]);
           return of([]);
         }),
       );
   }
 
-  /** ✅ Confirmar compra (cuando actives el endpoint) */
+  // =========================================================
+  // ✅ COMPRA
+  // =========================================================
+
+  /** Confirmar compra */
   confirmarCompra(compra: Compra) {
-    return this.http.post<ResponseVO>(this.baseUrl, compra);
+    return this.http
+      .post<ResponseVO>(this.baseUrl, compra)
+      .pipe(
+        tap((res) => this.logger.info(`🧾 Compra confirmada: ${res.message}`)),
+      );
   }
 
-  /** Helper privado */
+  // =========================================================
+  // 🧰 UTILIDADES
+  // =========================================================
+
   private buildErrorResponse(err: any, defaultMessage: string): ResponseVO {
     return {
       success: false,
-      message: err.error?.message || defaultMessage,
+      message: err?.error?.message || defaultMessage,
       data: null,
     };
   }

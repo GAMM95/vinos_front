@@ -18,6 +18,7 @@ import { UsuarioService } from '../../../../services/sistema/usuario/usuario.ser
 import { LoggerService } from '../../../../core/services/logger.service';
 import { Usuario } from '../../../../models/usuario';
 import { EyeToggleComponent } from '../../../../shared/components/eye-toggle/eye-toggle.component';
+import { NotificationService } from '../../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-restablecer-contrasena-form',
@@ -44,7 +45,8 @@ export class RestablecerContrasenaFormComponent implements OnInit, OnChanges {
 
   constructor(
     private usuarioService: UsuarioService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private notify: NotificationService,
   ) {}
 
   ngOnInit(): void {
@@ -72,7 +74,7 @@ export class RestablecerContrasenaFormComponent implements OnInit, OnChanges {
   private resetForm(): void {
     this.form.reset();
     this.passwordsMismatch = false;
-    // 🔹 Cierra los toggles si existen
+    // Cierra los toggles si existen
     this.newPasswordEye?.resetEye();
     this.confirmPasswordEye?.resetEye();
   }
@@ -101,25 +103,30 @@ export class RestablecerContrasenaFormComponent implements OnInit, OnChanges {
           this.loading = false;
 
           if (!res.success) {
-            alert(res.message);
+            this.logger.warn('⚠️ Error al restablecer contraseña');
+            this.notify.warning(res.message);
             return;
+          } else {
+            this.logger.info(res.message);
+            this.notify.success(res.message);
+            this.refresh.emit();
+            this.close.emit();
+            this.resetForm();
           }
-
-          alert(res.data || 'Contraseña restablecida correctamente.');
-          this.refresh.emit();
-          this.close.emit();
-          this.resetForm();
         },
-        error: () => {
+        error: (res) => {
           this.loading = false;
-          alert('Ocurrió un error al restablecer la contraseña.');
+          this.logger.error(res.message || 'Error al restablecer contraseña');
+          this.notify.error(res.message || 'Error al restablecer contraseña');
         },
       });
   }
 
   /** Cancelar formulario */
   cancelarFormulario(): void {
-    this.logger.debug('Cancelando formulario de restablecimiento de contraseña...');
+    this.logger.debug(
+      'Cancelando formulario de restablecimiento de contraseña...',
+    );
     this.resetForm();
     this.close.emit();
   }

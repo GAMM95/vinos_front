@@ -14,6 +14,7 @@ import { LoggerService } from '../../../../core/services/logger.service';
 import { passwordFuerte } from '../../../../shared/utils/validators/password-fuerte.validator';
 import { PasswordStrengthComponent } from '../../../../shared/components/password-strength/password-strength.component';
 import { EyeToggleComponent } from '../../../../shared/components/eye-toggle/eye-toggle.component';
+import { NotificationService } from '../../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-cambiar-contrasena',
@@ -22,8 +23,8 @@ import { EyeToggleComponent } from '../../../../shared/components/eye-toggle/eye
     ReactiveFormsModule,
     DataStatePanelComponent,
     PasswordStrengthComponent,
-    EyeToggleComponent
-],
+    EyeToggleComponent,
+  ],
   templateUrl: './cambiar-contrasena.component.html',
   styleUrls: ['./cambiar-contrasena.component.scss'],
 })
@@ -38,12 +39,13 @@ export class CambiarContrasenaComponent {
       password: new FormControl('', [Validators.required, passwordFuerte]),
       passwordConfirm: new FormControl('', Validators.required),
     },
-    { validators: this.passwordsMatch }
+    { validators: this.passwordsMatch },
   );
 
   constructor(
     private usuarioService: UsuarioService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private notify: NotificationService,
   ) {}
 
   /** Valida que las contraseñas coincidan */
@@ -88,19 +90,25 @@ export class CambiarContrasenaComponent {
         if (!res.success) {
           this.logger.warn('❌ Cambio rechazado:', res.message);
           this.errorMessage = res.message;
-          alert(res.message || 'No se pudo cambiar la contraseña.');
+          this.notify.warning(
+            res.message || 'No se pudo cambiar la contraseña.',
+          );
           return;
+        } else {
+          this.logger.info('✅ Contraseña cambiada correctamente');
+          this.notify.success(
+            res.message || 'Contraseña cambiada correctamente',
+          );
+          this.form.reset();
         }
-
-        this.logger.info('✅ Contraseña cambiada correctamente');
-        alert('Contraseña actualizada correctamente.');
-        this.form.reset();
       },
       error: (err) => {
         this.loading = false;
         this.errorMessage = 'Error al cambiar la contraseña';
         this.logger.error('❌ Error:', err);
-        alert('Ocurrió un error al cambiar la contraseña.');
+        this.notify.error(
+          err.error?.message || 'Error al cambiar la contraseña',
+        );
       },
     });
   }

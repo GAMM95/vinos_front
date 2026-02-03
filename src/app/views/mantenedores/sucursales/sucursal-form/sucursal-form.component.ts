@@ -14,10 +14,11 @@ import {
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FormModule, ButtonModule } from '@coreui/angular';
-import { Sucursal, EstadoSucursal } from '../../../../models/sucursal';
+import { Sucursal } from '../../../../models/sucursal';
 import { SucursalService } from '../../../../services/mantenedores/sucursal/sucursal.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { NotificationService } from '../../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-sucursal-form',
@@ -49,7 +50,8 @@ export class SucursalFormComponent implements OnInit, OnChanges {
   constructor(
     private sucursalService: SucursalService,
     private logger: LoggerService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private notify: NotificationService,
   ) {}
 
   // Inicializar componente
@@ -126,7 +128,7 @@ export class SucursalFormComponent implements OnInit, OnChanges {
     const nuevoEstadoTexto = abrir ? 'ABIERTO' : 'CERRADO';
 
     this.logger.debug(
-      `🔄 Cambiando estado de la sucursal ${this.sucursal.nombre} a ${nuevoEstadoTexto}`
+      `🔄 Cambiando estado de la sucursal ${this.sucursal.nombre} a ${nuevoEstadoTexto}`,
     );
 
     this.sucursalService
@@ -134,10 +136,9 @@ export class SucursalFormComponent implements OnInit, OnChanges {
       .subscribe({
         next: (res) => {
           if (!res) return;
-
-          alert(res.message);
-
+          this.logger.debug(`🔄 [Estado] ${res.message}`);
           if (res.success) {
+            this.notify.success(res.message);
             // Actualiza localmente
             this.sucursal!.estado = nuevoEstadoTexto;
             this.form.get('estado')?.setValue(nuevoEstadoTexto);
@@ -147,6 +148,9 @@ export class SucursalFormComponent implements OnInit, OnChanges {
 
             // Refresca la lista en el padre
             this.refresh.emit();
+          } else {
+            this.notify.warning(res.message);
+            this.logger.warn('⚠️ Error al cambiar estado');
           }
         },
         error: (err) => {
@@ -154,9 +158,9 @@ export class SucursalFormComponent implements OnInit, OnChanges {
             err.error?.message || 'Error al cambiar estado de la sucursal';
           this.logger.error(
             `❌ Error al cambiar estado sucursal ${this.sucursal?.idSucursal}`,
-            err
+            err,
           );
-          alert(mensaje);
+          this.notify.error(err.error?.message || 'Error inesperado');
         },
       });
   }
@@ -165,7 +169,7 @@ export class SucursalFormComponent implements OnInit, OnChanges {
   guardarSucursal(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) {
-      alert('Complete los campos requeridos.');
+      this.notify.warning('Complete los campos requeridos.', 'Validación');
       return;
     }
 
@@ -186,12 +190,21 @@ export class SucursalFormComponent implements OnInit, OnChanges {
         } as Sucursal)
         .subscribe({
           next: (res) => {
-            alert(res.message);
-            this.refresh.emit();
-            this.close.emit();
-            this.limpiarFormulario();
+            this.logger.debug(`📥 [SucursalFormComponent] ${res.message}`);
+            if (res.success) {
+              this.notify.success(res.message);
+              this.refresh.emit();
+              this.close.emit();
+              this.limpiarFormulario();
+            } else {
+              this.notify.warning(res.message);
+              this.logger.warn('⚠️ Error al registrar sucursal');
+            }
           },
-          error: (err) => alert(err.error?.message || 'Error inesperado'),
+          error: (err) => {
+            (this.logger.error('❌ Error al registrar sucursal', err),
+              this.notify.error(err.error?.message || 'Error inesperado'));
+          },
         });
     } else if (this.sucursal?.idSucursal) {
       // Actualizar sin estado
@@ -199,14 +212,23 @@ export class SucursalFormComponent implements OnInit, OnChanges {
         .actualizarSucursal(this.sucursal.idSucursal, data as Sucursal)
         .subscribe({
           next: (res) => {
-            alert(res.message);
-            this.refresh.emit();
-            this.close.emit();
-            // opcional: actualizar formulario local con los nuevos datos
-            this.form.patchValue(data);
-            this.updateMapFromForm();
+            this.logger.debug(`✏️ [SucursalFormComponent] ${res.message}`);
+            if (res.success) {
+              this.notify.success(res.message);
+              this.refresh.emit();
+              this.close.emit();
+              // opcional: actualizar formulario local con los nuevos datos
+              this.form.patchValue(data);
+              this.updateMapFromForm();
+            } else {
+              this.notify.warning(res.message);
+              this.logger.warn('⚠️ Error al actualizar sucursal');
+            }
           },
-          error: (err) => alert(err.error?.message || 'Error inesperado'),
+          error: (err) => {
+            (this.logger.error(err.error?.message || 'Error inesperado'),
+              this.notify.error(err.error?.message || 'Error inesperado'));
+          },
         });
     }
   }

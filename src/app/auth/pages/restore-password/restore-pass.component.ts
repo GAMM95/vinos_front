@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-
+import { CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import {
   ButtonDirective,
@@ -25,11 +25,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LoggerService } from '../../../core/services/logger.service';
 import { EyeToggleComponent } from '../../../shared/components/eye-toggle/eye-toggle.component';
 import { PasswordStrengthComponent } from '../../../shared/components/password-strength/password-strength.component';
+import { NotificationService } from '../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-restore-pass',
   standalone: true,
   imports: [
+    CommonModule,
     ReactiveFormsModule,
     IconDirective,
     ButtonDirective,
@@ -42,8 +44,8 @@ import { PasswordStrengthComponent } from '../../../shared/components/password-s
     InputGroupTextDirective,
     RowComponent,
     EyeToggleComponent,
-    PasswordStrengthComponent
-],
+    PasswordStrengthComponent,
+  ],
   templateUrl: './restore-pass.component.html',
   styleUrl: './restore-pass.component.scss',
 })
@@ -52,30 +54,31 @@ export class RestorePassComponent {
 
   token = '';
   loading = false;
-
-  mensaje: string | null = null; // éxito
-  error: string | null = null; // error backend
+  tokenInvalido = false;
 
   constructor(
     private fb: FormBuilder,
     private restorePassService: RestorePassService,
     private route: ActivatedRoute,
     private router: Router,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private notify: NotificationService,
   ) {
     this.form = this.fb.group(
       {
         nuevaPassword: ['', [Validators.required, Validators.minLength(8)]],
         confirmarPassword: ['', Validators.required],
       },
-      { validators: this.passwordsMatch }
+      { validators: this.passwordsMatch },
     );
 
     this.route.queryParams.subscribe((params) => {
       this.token = params['token'] || '';
 
       if (!this.token) {
-        this.error = 'Token inválido o no proporcionado';
+        this.tokenInvalido = true;
+        this.logger.warn('[RestorePass] Token no proporcionado o inválido');
+        this.notify.error('Token inválido o no proporcionado');
       }
     });
   }
@@ -104,44 +107,75 @@ export class RestorePassComponent {
 
   /** Enviar nueva contraseña */
   restablecerPassword() {
+    // 1. Bloqueo inmediato si el token ya fue marcado como inválido
+    if (this.tokenInvalido) {
+      this.logger.warn('[RestorePass] Intento de uso con token inválido');
+      return;
+    }
+
+    // 2. Validación del formulario
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
+    // 3. Validación defensiva del token
     if (!this.token) {
-      this.error = 'Token inválido o expirado';
+      this.tokenInvalido = true;
+      this.logger.warn('[RestorePass] Token inválido o expirado');
+      this.notify.error('Token inválido o expirado');
       return;
     }
 
+    // 4. Inicio de carga
     this.loading = true;
-    this.error = null;
-    this.mensaje = null;
 
     const nuevaPassword = this.form.value.nuevaPassword.trim();
 
+    // 5. Llamada al backend
     this.restorePassService
       .restaurarPassword(this.token, nuevaPassword)
       .subscribe({
         next: (res) => {
           this.loading = false;
 
-          if (res.success) {
-            this.mensaje =
-              res.message ||
-              'Contraseña cambiada con éxito. Redirigiendo al login...';
+          // 6. Caso éxito
+          if (res?.success === true) {
+            this.notify.success(
+              res.message || 'Contraseña actualizada correctamente',
+            );
+            this.logger.success('[RestorePass] Contraseña actualizada');
 
             setTimeout(() => {
               this.router.navigate(['/login']);
             }, 3000);
-          } else {
-            this.error = res.message || 'Error al restablecer la contraseña';
+
+            return;
           }
+
+          // 7. Token inválido / lógica de negocio fallida
+          this.tokenInvalido = true;
+          this.notify.warning(res?.message || 'El enlace ya no es válido');
+          this.logger.warn('[RestorePass] Token inválido o expirado');
         },
-        error: () => {
+
+        // 8. Error técnico / HTTP
+        error: (err) => {
           this.loading = false;
-          this.error = 'Error al restablecer la contraseña';
+          this.tokenInvalido = true;
+
+          this.logger.error('[RestorePass] Error en restablecer contraseña');
+          this.notify.error(
+            err?.error?.message ||
+              'El enlace de recuperación no es válido o ha expirado',
+          );
         },
       });
+  }
+
+  /** Enviar al inicion de sesion */
+  enviarAlInicioSesion() {
+    this.logger.info('[RestorePass] Enviando al inicio de sesión...');
+    this.router.navigate(['/login']);
   }
 }

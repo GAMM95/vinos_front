@@ -14,6 +14,9 @@ import {
 import { FormModule, ButtonModule } from '@coreui/angular';
 import { CategoriaService } from '../../../../services/mantenedores/categoria/categoria.service';
 import { Categoria } from '../../../../models/categoria';
+import { LoggerService } from '../../../../core/services/logger.service';
+import { NotificationService } from '../../../../core/services/notification/notification.service';
+
 @Component({
   selector: 'app-categoria-form',
   standalone: true,
@@ -35,7 +38,11 @@ export class CategoriaFormComponent implements OnChanges {
   });
 
   /** Constructor */
-  constructor(private categoriaService: CategoriaService) {}
+  constructor(
+    private categoriaService: CategoriaService,
+    private logger: LoggerService,
+    private notify: NotificationService,
+  ) {}
 
   /** Inicializar componente */
   ngOnChanges(): void {
@@ -70,7 +77,7 @@ export class CategoriaFormComponent implements OnChanges {
 
     // Validacion de campos vacios
     if (!nombre && !descripcion) {
-      alert('Por favor, complete todos los campos requeridos.');
+      this.notify.warning('Por favor, complete todos los campos requeridos.');
       return;
     }
 
@@ -79,29 +86,30 @@ export class CategoriaFormComponent implements OnChanges {
     if (!descripcion) errores.push('El campo "Descripción" es obligatorio.');
 
     if (errores.length > 0) {
-      alert(errores.join('\n'));
+      this.notify.warning(errores.join('\n'));
       return;
     }
 
     /** Datos a enviar al servidor */
     const data = { nombre, descripcion };
-    console.log('Datos a enviar:', data);
+    this.logger.debug('Datos a enviar:', data);
 
     // Registrar categoria
     if (this.modo === 'crear') {
       this.categoriaService.registrarCategoria(data).subscribe({
         next: (res) => {
-          console.log(`📥 [CategoriaFormComponent] ${res.message}`);
-          alert(res.message);
-
+          this.logger.debug(`📥 [CategoriaFormComponent] ${res.message}`);
           if (res.success) {
+            this.notify.success(res.message);
+            this.logger.info('✅ Categoria registrada correctamente');
             this.refresh.emit();
             this.close.emit();
             this.limpiarFormulario();
           }
         },
         error: (err) => {
-          alert(err.error?.message || 'Error inesperado');
+          this.logger.error('❌ Error al registrar categoria', err);
+          this.notify.error(err.error?.message || 'Error inesperado');
         },
       });
 
@@ -111,16 +119,20 @@ export class CategoriaFormComponent implements OnChanges {
         .actualizarCategoria(this.categoria.idCategoria!, data)
         .subscribe({
           next: (res) => {
-            console.log(`✏️ [CategoriaFormComponent] ${res.message}`);
-            alert(res.message);
+            this.logger.debug(`✏️ [CategoriaFormComponent] ${res.message}`);
 
             if (res.success) {
+              this.notify.success(res.message);
               this.refresh.emit();
               this.close.emit();
+            } else {
+              this.notify.warning(res.message);
+              this.logger.warn('⚠️ Error al actualizar categoria');
             }
           },
           error: (err) => {
-            alert(err.error?.message || 'Error inesperado');
+            this.logger.error('❌ Error al actualizar categoria', err);
+            this.notify.error(err.error?.message || 'Error inesperado');
           },
         });
     }
@@ -128,7 +140,7 @@ export class CategoriaFormComponent implements OnChanges {
 
   /** Cancelar formulario */
   cancelarFormulario() {
-    console.log('Cancelando formulario de categoría...');
+    this.logger.debug('Cancelando formulario de categoría...');
     this.close.emit();
     this.limpiarFormulario();
   }

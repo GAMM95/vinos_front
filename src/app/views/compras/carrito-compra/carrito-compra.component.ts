@@ -1,15 +1,18 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { IconDirective } from '@coreui/icons-angular';
+import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
+import { IconDirective } from '@coreui/icons-angular';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { LoggerService } from '../../../core/services/logger.service';
 import { ProductoCarritoView } from '../../../models/views/productosCarritoView';
 import { ComprasService } from '../../../services/compras/compras.service';
+
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
-import { Router } from '@angular/router';
+import { NotificationService } from 'src/app/core/services/notification/notification.service';
 
 @Component({
   selector: 'app-carrito-compra',
@@ -26,34 +29,81 @@ import { Router } from '@angular/router';
   styleUrls: ['./carrito-compra.component.scss'],
 })
 export class CarritoCompraComponent implements OnInit {
-  /** Productos del carrito */
-  @Input() vinosSeleccionados: ProductoCarritoView[] = [];
-
-  /** Estados UI */
-  loading = false;
-  errorMessage: string | null = null;
-
-  // Estados del componente confirm dialog
-  mostrarConfirmEliminar = false;
-  productoAEliminar: ProductoCarritoView | null = null;
-  loadingEliminar = false; // Indica si se está eliminando un producto
-
-  /** Formulario de costos de envío */
-  envioForm!: FormGroup;
+  // =========================
+  // 🔗 INYECCIONES
+  // =========================
+  private destroyRef = inject(DestroyRef);
 
   constructor(
     private logger: LoggerService,
     private compraService: ComprasService,
     private router: Router,
+    private notify: NotificationService,
     private fb: FormBuilder,
   ) {}
 
+  // =========================
+  // 📦 ESTADO
+  // =========================
+  vinosSeleccionados: ProductoCarritoView[] = [];
+  loading = false;
+  errorMessage: string | null = null;
+
+  // Modal eliminar
+  mostrarConfirmEliminar = false;
+  productoAEliminar: ProductoCarritoView | null = null;
+  loadingEliminar = false;
+
+  // Form envío
+  envioForm!: FormGroup;
+
+  // =========================
+  // 🔄 CICLO DE VIDA
+  // =========================
   ngOnInit(): void {
+    this.logger.info('🚀 [CarritoCompraComponent] Init');
     this.initEnvioForm();
-    this.cargarProductosCarrito();
+    this.suscribirseAlCarrito();
+
+    // 🔥 fuerza primera carga (por si se entra directo a la vista)
+    this.compraService.actualizarCarrito();
   }
 
-  /** Formulario de envío */
+  // =========================
+  // 📡 SUBSCRIPCIÓN CARRITO
+  // =========================
+  private suscribirseAlCarrito(): void {
+    this.loading = true;
+    this.logger.info('📦 [CarritoCompraComponent] Suscribiéndose al carrito');
+
+    this.compraService.carrito$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (productos) => {
+          this.logger.info(
+            '🧾 [CarritoCompraComponent] Carrito actualizado',
+            productos,
+          );
+
+          this.vinosSeleccionados = productos ?? [];
+          this.loading = false;
+
+          if (this.vinosSeleccionados.length === 0) {
+            this.logger.info('🛒 [CarritoCompraComponent] Carrito vacío');
+          }
+        },
+        error: (err) => {
+          this.logger.error('❌ [CarritoCompraComponent] Error carrito', err);
+          this.vinosSeleccionados = [];
+          this.loading = false;
+          this.errorMessage = 'No fue posible cargar el carrito.';
+        },
+      });
+  }
+
+  // =========================
+  // 🧾 FORMULARIO ENVÍO
+  // =========================
   private initEnvioForm(): void {
     this.envioForm = this.fb.group({
       embalaje: [0],
@@ -63,29 +113,9 @@ export class CarritoCompraComponent implements OnInit {
     });
   }
 
-  /** Listar productos del carrito */
-  cargarProductosCarrito(): void {
-    this.loading = true;
-    this.logger.info('📄 Cargando productos del carrito');
-
-    this.compraService.listarProductosCarrito().subscribe({
-      next: (data) => {
-        this.vinosSeleccionados = data ?? [];
-        this.loading = false;
-        this.logger.info(
-          `✅ ${this.vinosSeleccionados.length} productos cargados`,
-        );
-      },
-      error: (err) => {
-        this.vinosSeleccionados = [];
-        this.loading = false;
-        this.errorMessage = 'No fue posible cargar el carrito.';
-        this.logger.error('❌ Error carrito', err);
-      },
-    });
-  }
-
-  /** Subtotal de productos */
+  // =========================
+  // 💰 CÁLCULOS
+  // =========================
   get subtotal(): number {
     return this.vinosSeleccionados.reduce(
       (acc, v) => acc + v.cantidad * v.precioUnidad,
@@ -104,37 +134,73 @@ export class CarritoCompraComponent implements OnInit {
     return this.subtotal + this.costoEnvio;
   }
 
-  /** Actualizar cantidad de producto en el carrito */
+  // =========================
+  // ➕➖ CANTIDAD
+  // =========================
   incrementarCantidad(vino: ProductoCarritoView): void {
     vino.cantidad++;
-    this.actualizarCantidadBackend(vino);
+    this.actualizarCantidad(vino);
   }
 
   decrementarCantidad(vino: ProductoCarritoView): void {
     if (vino.cantidad > 1) {
       vino.cantidad--;
-      this.actualizarCantidadBackend(vino);
+      this.actualizarCantidad(vino);
     }
   }
 
-  private actualizarCantidadBackend(vino: ProductoCarritoView): void {
-    // this.compraService
-    //   .actualizarCantidadProducto(vino.idCatalogo, vino.cantidad)
-    //   .subscribe({
-    //     next: (res) => {
-    //       if (!res.success)
-    //         alert(res.message || 'No se pudo actualizar la cantidad');
-    //     },
-    //     error: (err) => {
-    //       console.error('❌ Error al actualizar cantidad', err);
-    //       alert('Error al actualizar cantidad');
-    //     },
-    //   });
+  private actualizarCantidad(vino: ProductoCarritoView): void {
+    const payload = {
+      detalles: [
+        {
+          idCatalogo: vino.idCatalogo,
+          cantidad: vino.cantidad,
+        },
+      ],
+    };
+
+    this.logger.debug(
+      '✏️ [CarritoCompraComponent] Actualizando cantidad',
+      payload,
+    );
+
+    this.compraService.actualizarCantidadProducto(payload).subscribe({
+      next: (res) => {
+        if (!res.success) {
+          this.logger.warn('⚠️ No se pudo actualizar cantidad', res);
+          this.notify.warning(
+            res.message || 'No se pudo actualizar la cantidad',
+          );
+        } else {
+          this.compraService.actualizarCarrito();
+        }
+      },
+      error: (err) => {
+        this.logger.error('❌ Error actualizar cantidad', err);
+        this.notify.error('Error al actualizar cantidad');
+      },
+    });
   }
 
-  /** Eliminar producto */
+  // =========================
+  // ❌ ELIMINAR PRODUCTO
+  // =========================
+  mostrarConfirmacionEliminar(producto: ProductoCarritoView): void {
+    this.logger.debug(
+      '🗑️ [CarritoCompraComponent] Mostrar confirm eliminar',
+      producto,
+    );
+    this.productoAEliminar = producto;
+    this.mostrarConfirmEliminar = true;
+  }
+
   confirmarEliminarProducto(): void {
     if (!this.productoAEliminar) return;
+
+    this.logger.warn(
+      '🧨 [CarritoCompraComponent] Eliminando producto',
+      this.productoAEliminar,
+    );
 
     this.loadingEliminar = true;
 
@@ -142,41 +208,40 @@ export class CarritoCompraComponent implements OnInit {
       .eliminarProductoDelCarrito(this.productoAEliminar.idDetCompra)
       .subscribe({
         next: (res) => {
-          if (res?.success) {
-            this.logger.info('🧨 Eliminado producto del carrito');
-            this.resetConfirmEliminar();
-            this.cargarProductosCarrito();
-            alert('Producto eliminado del carrito');
+          this.logger.info(
+            '📨 [CarritoCompraComponent] Respuesta eliminar',
+            res,
+          );
+
+          // 🔴 cerrar modal primero
+          this.resetConfirmEliminar();
+
+          if (res.success) {
+            this.compraService.actualizarCarrito();
+            this.logger.info('✅ Producto eliminado y carrito refrescado');
+            this.notify.success(res.message);
           } else {
-            alert(res?.message || 'No se pudo eliminar el producto');
+            this.notify.error(res.message || 'No se pudo eliminar');
           }
         },
         error: (err) => {
-          console.error('❌ Error al eliminar producto', err);
+          this.logger.error('❌ Error eliminar producto', err);
           this.resetConfirmEliminar();
-          alert(err.error?.message || 'Error inesperado al eliminar');
+          alert('Error al eliminar producto');
         },
       });
   }
 
-  /** Mostrar dialogo de confirmación para eliminar producto */
-  mostrarConfirmacionEliminar(producto: ProductoCarritoView): void {
-    this.resetConfirmEliminar();
-    setTimeout(() => {
-      this.productoAEliminar = producto;
-      this.mostrarConfirmEliminar = true;
-    });
-  }
-
-  /** Resetear confirmacion de eliminar producto */
   resetConfirmEliminar(): void {
-    this.logger.debug('🔁 Reset confirm dialog');
+    this.logger.debug('♻️ [CarritoCompraComponent] Reset confirm eliminar');
     this.mostrarConfirmEliminar = false;
     this.productoAEliminar = null;
     this.loadingEliminar = false;
   }
 
-  /** Confirmar compra */
+  // =========================
+  // ✅ CONFIRMAR COMPRA
+  // =========================
   confirmarCompra(): void {
     const payload = {
       detalles: this.vinosSeleccionados.map((v) => ({
@@ -191,9 +256,22 @@ export class CarritoCompraComponent implements OnInit {
       total: this.total,
     };
 
-    this.logger.info('🧾 Confirmando compra', payload);
+    this.logger.info('🧾 [CarritoCompraComponent] Confirmando compra', payload);
 
-    // this.compraService.confirmarCompra(payload).subscribe(...)
+    this.compraService.confirmarCompra(payload).subscribe({
+      next: (res) => {
+        if (res.success) {
+          alert(res.message || 'Compra confirmada');
+          this.router.navigate(['/compras/registrar-compra']);
+        } else {
+          alert(res.message || 'No se pudo confirmar la compra');
+        }
+      },
+      error: (err) => {
+        this.logger.error('❌ Error confirmar compra', err);
+        alert('Error inesperado al confirmar compra');
+      },
+    });
   }
 
   seguirComprando(): void {

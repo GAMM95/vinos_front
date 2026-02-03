@@ -21,16 +21,12 @@ import { catchError, debounceTime, first, map, of, switchMap } from 'rxjs';
 import { Usuario } from '../../../../models/usuario';
 import { UsuarioService } from '../../../../services/sistema/usuario/usuario.service';
 import { LoggerService } from '../../../../core/services/logger.service';
+import { NotificationService } from '../../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-usuario-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    FormModule,
-    ButtonModule,
-    IconDirective
-],
+  imports: [ReactiveFormsModule, FormModule, ButtonModule, IconDirective],
   templateUrl: './usuario-form.component.html',
   styleUrl: './usuario-form.component.scss',
 })
@@ -60,7 +56,8 @@ export class UsuarioFormComponent implements OnChanges {
 
   constructor(
     private usuarioService: UsuarioService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private notify: NotificationService,
   ) {}
 
   /* Inicio del componente */
@@ -71,7 +68,7 @@ export class UsuarioFormComponent implements OnChanges {
 
     this.logger.debug(
       '📝 Formulario cargado con datos del usuario',
-      this.form.value
+      this.form.value,
     );
   }
 
@@ -104,9 +101,9 @@ export class UsuarioFormComponent implements OnChanges {
                 this.usernameStatus = 'taken';
                 return of({ usernameTaken: true });
               }),
-              first()
-            )
-        )
+              first(),
+            ),
+        ),
       );
     };
   }
@@ -137,7 +134,7 @@ export class UsuarioFormComponent implements OnChanges {
 
     this.logger.debug(
       '🔄 Enviando actualización de usuario',
-      usuarioActualizado
+      usuarioActualizado,
     );
 
     this.usuarioService
@@ -145,16 +142,18 @@ export class UsuarioFormComponent implements OnChanges {
       .subscribe({
         next: (res) => {
           if (!res.success) {
-            alert(res.message);
+            this.notify.warning(res.message);
+            this.logger.warn('⚠️ Error al actualizar usuario');
             return;
+          } else {
+            this.logger.info(res.message);
+            this.notify.success(res.message);
+            this.refresh.emit();
+            this.close.emit();
           }
-
-          alert(res.message);
-          this.refresh.emit();
-          this.close.emit();
         },
         error: (err) => {
-          alert('Error al actualizar usuario');
+          this.notify.error('Error al actualizar usuario');
           this.logger.error('❌ Error al actualizar usuario', err);
 
           if (this.usuario) {

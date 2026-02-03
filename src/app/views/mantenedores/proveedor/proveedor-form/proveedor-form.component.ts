@@ -1,4 +1,3 @@
-
 import {
   Component,
   Input,
@@ -12,23 +11,18 @@ import {
   Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
-import {
-  FormModule,
-  ButtonModule,
-} from '@coreui/angular';
+import { FormModule, ButtonModule } from '@coreui/angular';
 import { ProveedorService } from '../../../../services/mantenedores/proveedor/proveedor.service';
 import { Proveedor } from '../../../../models/proveedor';
 import { OrigenVino } from '../../../../models/enum/origenVino';
 import { soloDigitos } from '../../../../shared/utils/validators/solo-digitos.validator';
+import { LoggerService } from '../../../../core/services/logger.service';
+import { NotificationService } from '../../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-proveedor-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    FormModule,
-    ButtonModule
-],
+  imports: [ReactiveFormsModule, FormModule, ButtonModule],
   templateUrl: './proveedor-form.component.html',
   styleUrls: ['./proveedor-form.component.scss'],
 })
@@ -65,7 +59,11 @@ export class ProveedorFormComponent implements OnChanges {
   });
 
   // Constructor
-  constructor(private proveedorService: ProveedorService) {}
+  constructor(
+    private proveedorService: ProveedorService,
+    private logger: LoggerService,
+    private notify: NotificationService,
+  ) {}
 
   /** Inicializar componente */
   ngOnChanges(): void {
@@ -120,7 +118,10 @@ export class ProveedorFormComponent implements OnChanges {
 
     // Si todos los campos están vacíos
     if (!razonSocial && !ruc && !contacto && !origen && !ubicacion) {
-      alert('Por favor, complete todos los campos requeridos.');
+      this.notify.warning(
+        'Por favor, complete todos los campos requeridos',
+        'Validación',
+      );
       return;
     }
 
@@ -133,28 +134,35 @@ export class ProveedorFormComponent implements OnChanges {
     if (!origen) errores.push('El campo "Origen" es obligatorio.');
     if (!ubicacion) errores.push('El campo "Dirección" es obligatorio.');
     if (errores.length > 0) {
-      alert(errores.join('\n'));
+      this.notify.warning(errores.join('\n'), 'Validación');
       return;
     }
 
     // Datos a enviar al servidor
     const data = { razonSocial, ruc, contacto, origen, ubicacion };
-    console.log('Datos a enviar:', data);
+    this.logger.debug('Datos a enviar:', data);
 
     // Registrar proveedor
     if (this.modo === 'crear') {
       this.proveedorService.registrarProveedor(data).subscribe({
         next: (res) => {
-          console.log(`📥 [ProveedorFormComponent] ${res.message}`);
-          alert(res.message);
+          this.logger.debug(`📥 [ProveedorFormComponent] ${res.message}`);
           if (res.success) {
+            this.notify.success(res.message);
+            this.logger.info('✅ Proveedor registrado correctamente');
             this.refresh.emit();
             this.close.emit();
             this.limpiarFormulario();
+          } else {
+            this.notify.warning(res.message);
+            this.logger.warn('⚠️ Error al registrar proveedor');
           }
         },
         error: (err) => {
-          alert(err.error?.message || 'Error inesperado');
+          this.notify.error(
+            err.error?.message ||
+              'Ocurrió un error inesperado al registrar el proveedor',
+          );
         },
       });
 
@@ -164,15 +172,24 @@ export class ProveedorFormComponent implements OnChanges {
         .actualizarProveedor(this.proveedor.idProveedor!, data)
         .subscribe({
           next: (res) => {
-            console.log(`✏️ [ProveedorFormComponent] ${res.message}`);
-            alert(res.message);
+            this.logger.debug(`✏️ [ProveedorFormComponent] ${res.message}`);
+
             if (res.success) {
+              this.notify.success(res.message);
+              this.logger.info('✅ Proveedor actualizado correctamente');
               this.refresh.emit();
               this.close.emit();
+            } else {
+              this.notify.warning(res.message);
+              this.logger.warn('⚠️ No se pudo actualizar el proveedor');
             }
           },
           error: (err) => {
-            alert(err.error?.message || 'Error inesperado');
+            this.notify.error(
+              err.error?.message ||
+                'Ocurrió un error inesperado al actualizar el proveedor',
+            );
+            this.logger.error('❌ Error al actualizar proveedor', err);
           },
         });
     }
@@ -180,6 +197,7 @@ export class ProveedorFormComponent implements OnChanges {
 
   /** Cancelar formulario */
   cancelarFormulario() {
+    this.logger.debug('Cancelando formulario de proveedor...');
     this.limpiarFormulario();
     this.close.emit();
   }

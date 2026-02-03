@@ -26,7 +26,8 @@ import { PresentacionFormComponent } from './presentacion-form/presentacion-form
 import { PresentacionView } from '../../../models/views/presentacionView';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
-
+import { LoggerService } from '../../../core/services/logger.service';
+import { NotificationService } from '../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-presentacion',
@@ -75,7 +76,11 @@ export class PresentacionComponent {
 
   @ViewChild('modalPresentacion') modalPresentacion!: ModalComponent;
 
-  constructor(private presentacionService: PresentacionService) {}
+  constructor(
+    private presentacionService: PresentacionService,
+    private logger: LoggerService,
+    private notify: NotificationService,
+  ) {}
 
   ngOnInit(): void {
     this.setupSearch();
@@ -105,7 +110,7 @@ export class PresentacionComponent {
       next: (data: PresentacionView[]) => {
         this.presentaciones = this.normalizarEstado(data);
         this.loading = false;
-        console.log(`✅ Se cargaron ${data.length} presentaciones`);
+        this.logger.debug(`✅ Se cargaron ${data.length} presentaciones`);
       },
       error: (err) => {
         this.presentaciones = [];
@@ -113,8 +118,8 @@ export class PresentacionComponent {
         this.errorMessage =
           'No fue posible cargar la información de las presentaciones de vinos en este momento. ' +
           'Verifica tu conexión o intenta nuevamente más tarde.';
-        console.error('❌ Error al cargar presentaciones', err);
-        alert('Error al cargar presentaciones.');
+        this.logger.error('❌ Error al cargar presentaciones', err);
+        this.notify.error('Error al cargar presentaciones.');
       },
     });
   }
@@ -129,12 +134,15 @@ export class PresentacionComponent {
       next: (data: PresentacionView[]) => {
         this.presentaciones = this.normalizarEstado(data);
         this.loading = false;
-        console.log(`✅ Resultados encontrados: ${this.presentaciones.length}`);
+        this.logger.debug(
+          `✅ Resultados encontrados: ${this.presentaciones.length}`,
+        );
       },
       error: (err) => {
         this.presentaciones = [];
         this.loading = false;
-        console.error('❌ Error al filtrar presentaciones', err);
+        this.logger.error('❌ Error al filtrar presentaciones', err);
+        this.notify.error('Error al filtrar presentaciones.');
       },
     });
   }
@@ -163,31 +171,37 @@ export class PresentacionComponent {
     const nuevoEstado: EstadoPresentacion =
       p.estado === 'DISPONIBLE' ? 'DESCONTINUADO' : 'DISPONIBLE';
     console.info(
-      `🔄 Cambiando estado de presentación (ID: ${p.idPresentacion}) → ${nuevoEstado}`
+      `🔄 Cambiando estado de presentación (ID: ${p.idPresentacion}) → ${nuevoEstado}`,
     );
 
     this.presentacionService
       .cambiarEstado(p.idPresentacion, nuevoEstado === 'DISPONIBLE')
       .subscribe({
         next: (res) => {
-          alert(res.message);
-          if (res.success) p.estado = nuevoEstado;
-          this.loadingSwitch = null;
+          this.logger.debug(`🔄 [Estado] ${res.message}`);
+          if (res.success) {
+            this.notify.success(res.message);
+            p.estado = nuevoEstado;
+            this.loadingSwitch = null;
+          } else {
+            this.notify.warning(res.message);
+            this.logger.warn(res.message);
+          }
         },
         error: (err) => {
           this.loadingSwitch = null;
-          console.error(
+          this.logger.error(
             `❌ Error al cambiar estado (ID: ${p.idPresentacion})`,
-            err
+            err,
           );
-          alert('Error al cambiar el estado.');
+          this.notify.error(err.error?.message || 'Error al cambiar estado');
         },
       });
   }
 
   /** Abrir formulario de presentación */
   mostrarFormularioPresentacion(p?: PresentacionView) {
-    console.log('Abriendo formulario de presentación...');
+    this.logger.debug('Abriendo formulario de presentación...');
     this.presentacionSeleccionada = p
       ? {
           idPresentacion: p.idPresentacion,
@@ -207,7 +221,7 @@ export class PresentacionComponent {
 
   /** Cerrar formulario de presentación */
   cerrarFormularioPresentacion() {
-    console.log('Cerrando formulario de presentación...');
+    this.logger.debug('Cerrando formulario de presentación...');
     this.modalVisible = false;
     this.presentacionSeleccionada = null;
   }

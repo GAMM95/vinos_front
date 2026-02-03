@@ -22,6 +22,8 @@ import { Categoria, EstadoCategoria } from '../../../models/categoria';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
+import { LoggerService } from '../../../core/services/logger.service';
+import { NotificationService } from '../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-categoria',
@@ -46,8 +48,8 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
     CategoriaFormComponent,
     DataStatePanelComponent,
     LoadingSpinnerComponent,
-    EmptyResultsComponent
-],
+    EmptyResultsComponent,
+  ],
 })
 export class CategoriaComponent {
   categorias: Categoria[] = [];
@@ -63,7 +65,11 @@ export class CategoriaComponent {
 
   @ViewChild('modalCategoria') modalCategoria!: ModalComponent;
 
-  constructor(private categoriaService: CategoriaService) {}
+  constructor(
+    private categoriaService: CategoriaService,
+    private logger: LoggerService,
+    private notify: NotificationService,
+  ) {}
 
   ngOnInit(): void {
     this.setupSearch();
@@ -95,7 +101,7 @@ export class CategoriaComponent {
           estado: c.estado?.toUpperCase() === 'ACTIVO' ? 'ACTIVO' : 'INACTIVO',
         }));
         this.loading = false;
-        console.log(`✅ Se cargaron ${data.length} categorías`);
+        this.logger.debug(`✅ Se cargaron ${data.length} categorías`);
       },
       error: (err) => {
         this.categorias = [];
@@ -103,8 +109,8 @@ export class CategoriaComponent {
         this.errorMessage =
           'No fue posible cargar la información de las categorías en este momento. ' +
           'Verifica tu conexión o intenta nuevamente más tarde.';
-        alert('Error al cargar categorías.');
-        console.error('❌ Error al cargar categorías', err);
+        this.notify.error('Error al cargar categorías.');
+        this.logger.error('❌ Error al cargar categorías', err);
       },
     });
   }
@@ -112,18 +118,21 @@ export class CategoriaComponent {
   /** Filtrado de categorías */
   filtrarCategorias(termino: string) {
     this.loading = true;
-    console.info(`🔎 Filtrando categorías por: "${termino}"`);
+    this.logger.info(`🔎 Filtrando categorías por: "${termino}"`);
     this.categoriaService.listarCategorias().subscribe({
       next: (data: Categoria[]) => {
         this.categorias = data.filter((c: any) =>
-          c.nombre?.toLowerCase().includes(termino.toLowerCase())
+          c.nombre?.toLowerCase().includes(termino.toLowerCase()),
         );
         this.loading = false;
-        console.log(`✅ Resultados encontrados: ${this.categorias.length}`);
+        this.logger.debug(
+          `✅ Resultados encontrados: ${this.categorias.length}`,
+        );
       },
       error: (err) => {
         this.loading = false;
-        console.error('❌ Error al filtrar categorías', err);
+        this.logger.error('❌ Error al filtrar categorías', err);
+        this.notify.error('Error al filtrar categorías.');
       },
     });
   }
@@ -140,33 +149,33 @@ export class CategoriaComponent {
     this.loadingSwitch = cat.idCategoria;
     const nuevoEstado: EstadoCategoria =
       cat.estado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO';
-    console.info(
-      `🔄 Cambiando estado de categoría (ID: ${cat.idCategoria}) → ${nuevoEstado}`
+    this.logger.info(
+      `🔄 Cambiando estado de categoría (ID: ${cat.idCategoria}) → ${nuevoEstado}`,
     );
 
     this.categoriaService
       .cambiarEstado(cat.idCategoria, nuevoEstado === 'ACTIVO')
       .subscribe({
         next: (res) => {
-          console.log(`🔄 [Estado] ${res.message}`);
-          alert(res.message);
+          this.logger.debug(`🔄 [Estado] ${res.message}`);
           if (res.success) cat.estado = nuevoEstado;
+          this.notify.success(res.message);
           this.loadingSwitch = null;
         },
         error: (err) => {
           this.loadingSwitch = null;
-          console.error(
+          this.logger.error(
             `❌ Error al cambiar estado (ID: ${cat.idCategoria})`,
-            err
+            err,
           );
-          alert('Error al cambiar el estado.');
+          this.notify.error('Error al cambiar el estado.');
         },
       });
   }
 
   /** Abrir formulario de categoria */
   mostrarFormularioCategoria(cat?: Categoria) {
-    console.log('Abriendo formulario de categoria...');
+    this.logger.debug('Abriendo formulario de categoria...');
     this.categoriaSeleccionada = cat || null;
     this.modo = cat ? 'editar' : 'crear';
     this.modalVisible = true;
@@ -174,7 +183,7 @@ export class CategoriaComponent {
 
   /** Cerrar formulario de categoria */
   cerrarFormularioCategoria() {
-    console.log('Cerrando formulario de categoria...');
+    this.logger.debug('Cerrando formulario de categoria...');
     this.modalVisible = false;
     this.categoriaSeleccionada = null;
   }

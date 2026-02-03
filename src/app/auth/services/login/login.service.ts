@@ -11,6 +11,7 @@ import { IdleService } from '../../../core/services/idle.service';
 import { jwtDecode } from 'jwt-decode';
 import { Rol } from '../../../models/enum/rol';
 import { PerfilService } from '../../../services/sistema/perfil/perfil.service';
+import { ComprasService } from '../../../services/compras/compras.service';
 interface JwtPayload {
   exp: number; // fecha de expiración en segundos desde epoch
 }
@@ -29,7 +30,8 @@ export class LoginService {
     private router: Router,
     private logger: LoggerService,
     private idl: IdleService,
-    private perfilService: PerfilService
+    private perfilService: PerfilService,
+    private comprasService: ComprasService,
   ) {
     this.loggedIn$.next(this.validarToken());
   }
@@ -52,6 +54,9 @@ export class LoginService {
           // Estado en memoria
           this.perfilService.setUsuario(res.data.usuario);
           this.loggedIn$.next(true);
+
+          // 🔥 INICIALIZAR CARRITO DEL USUARIO
+          this.comprasService.inicializarCarrito();
 
           // Iniciar control de inactividad
           this.idl.start(() => {
@@ -81,7 +86,7 @@ export class LoginService {
           success: false,
           message: 'Error de conexión con el servidor',
         });
-      })
+      }),
     );
   }
 
@@ -158,13 +163,13 @@ export class LoginService {
   solicitarRecuperacion(email: string) {
     this.logger.debug(
       '📩 [LoginService] Solicitando recuperación de contraseña...',
-      { email }
+      { email },
     );
     return this.http
       .post<ResponseVO>(`${this.baseUrl}/password/recuperar`, { email })
       .pipe(
         tap((res) =>
-          this.logger.info('📨 Mensaje backend recuperación:', res.message)
+          this.logger.info('📨 Mensaje backend recuperación:', res.message),
         ),
         map((res) => ({
           success: res.success,
@@ -176,7 +181,7 @@ export class LoginService {
             success: false,
             message: err.error?.message || 'Error de conexión con el servidor',
           });
-        })
+        }),
       );
   }
 }

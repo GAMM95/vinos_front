@@ -21,6 +21,7 @@ import { SucursalService } from '../../../services/mantenedores/sucursal/sucursa
 import { EstadoSucursal, Sucursal } from '../../../models/sucursal';
 import { LoggerService } from '../../../core/services/logger.service';
 import { SucursalView } from '../../../models/views/sucursalView';
+import { NotificationService } from '../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-sucursales',
@@ -62,7 +63,8 @@ export class SucursalesComponent {
   constructor(
     private sucursalService: SucursalService,
     private logger: LoggerService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private notify: NotificationService,
   ) {}
 
   ngOnInit(): void {
@@ -101,7 +103,8 @@ export class SucursalesComponent {
         this.loading = false;
         this.errorMessage =
           'No fue posible cargar las sucursales. Verifica tu conexión o intenta nuevamente.';
-        console.error('❌ Error al cargar sucursales', err);
+        this.logger.error('❌ Error al cargar sucursales', err);
+        this.notify.error(err.error?.message || 'Error inesperado');
       },
     });
   }
@@ -127,12 +130,14 @@ export class SucursalesComponent {
         this.sucursales = [];
         this.loading = false;
         this.logger.error('❌ Error al filtrar sucursales', err);
+        this.notify.error(err.error?.message || 'Error inesperado');
       },
     });
   }
 
   /** Mapear SucursalView a Sucursal */
   private mapSucursalViewToSucursal(sucView: SucursalView): Sucursal {
+    this.logger.debug('📥 Mapeando SucursalView a Sucursal...');
     const suc: Sucursal = {
       idSucursal: sucView.idSucursal,
       nombre: sucView.nombreSucursal,

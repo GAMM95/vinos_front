@@ -17,6 +17,7 @@ import { VinoCompraView } from '../../../../models/views/vinoCompraView';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { ComprasService } from '../../../../services/compras/compras.service';
 import { Compra } from '../../../../models/compra';
+import { NotificationService } from 'src/app/core/services/notification/notification.service';
 
 @Component({
   selector: 'app-carrito-form',
@@ -37,31 +38,13 @@ export class CarritoFormComponent implements OnChanges {
   constructor(
     private logger: LoggerService,
     private compraService: ComprasService,
+    private notify: NotificationService,
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['catalogo'] && this.catalogo) {
       this.form.reset({ cantidad: 1 });
     }
-  }
-
-  incrementar() {
-    this.logger.info('Incrementando cantidad');
-    const valor = this.form.value.cantidad ?? 1;
-    this.form.patchValue({ cantidad: valor + 1 });
-  }
-
-  decrementar() {
-    this.logger.info('Decrementando cantidad');
-    const valor = this.form.value.cantidad ?? 1;
-    if (valor > 1) {
-      this.form.patchValue({ cantidad: valor - 1 });
-    }
-  }
-
-  get subtotal(): number {
-    if (!this.catalogo) return 0;
-    return (this.form.value.cantidad ?? 1) * this.catalogo.precioUnidad;
   }
 
   /** Agregar al carrito */
@@ -88,23 +71,40 @@ export class CarritoFormComponent implements OnChanges {
             '✅ [CarritoFormComponent] Agregado al carrito:',
             res.message,
           );
-          alert(res.message);
-          // Ver de resetear pero con los filtros
-          // 🔔 Avisamos al padre
-          this.refresh.emit();
-          // opcional
+          this.notify.success(res.message);
+          this.compraService.actualizarCarrito();
           this.form.reset({ cantidad: 1 });
-          this.close.emit();
+          this.close.emit(); // cerramos modal
         } else {
           this.logger.warn('⚠️ No se pudo agregar:', res.message);
-          alert(res.message);
+          this.notify.warning(res.message);
         }
       },
       error: (err) => {
         this.logger.error('❌ Error al agregar al carrito', err);
-        alert(err.error?.message || 'Error al agregar al carrito');
+        this.notify.error(err.error?.message || 'Error al agregar al carrito');
       },
     });
+  }
+
+  /** Incrementar cantidad en el modal */
+  incrementar() {
+    const valor = this.form.value.cantidad ?? 1;
+    this.form.patchValue({ cantidad: valor + 1 });
+  }
+
+  /** Decrementar cantidad en el modal */
+  decrementar() {
+    const valor = this.form.value.cantidad ?? 1;
+    if (valor > 1) {
+      this.form.patchValue({ cantidad: valor - 1 });
+    }
+  }
+
+  /** Calcular subtotal del producto seleccionado */
+  get subtotal(): number {
+    if (!this.catalogo) return 0;
+    return (this.form.value.cantidad ?? 1) * this.catalogo.precioUnidad;
   }
 
   /** Continuar compra */

@@ -12,10 +12,7 @@ import {
   Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
-import {
-  FormModule,
-  ButtonModule,
-} from '@coreui/angular';
+import { FormModule, ButtonModule } from '@coreui/angular';
 import { IconDirective } from '@coreui/icons-angular';
 import { CommonModule } from '@angular/common';
 import { CatalogoService } from '../../../../services/mantenedores/catalogo/catalogo.service';
@@ -29,6 +26,7 @@ import { PresentacionCbo } from '../../../../models/dropdowns/presentacionCbo';
 import { TipoVino } from '../../../../models/enum/tipoVino';
 import { CatalogoView } from '../../../../models/views/catalogoView';
 import { AppPaginationComponent } from '../../../../shared/components/pagination/pagination.component';
+import { NotificationService } from '../../../../core/services/notification/notification.service';
 @Component({
   selector: 'app-catalogo-form',
   standalone: true,
@@ -87,6 +85,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
     private catalogoService: CatalogoService,
     private comboService: ComboService,
     private logger: LoggerService,
+    private notify: NotificationService,
   ) {}
 
   ngOnInit(): void {
@@ -242,6 +241,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
             `❌ Error al cargar catálogos proveedor ${idProveedor}`,
             err,
           );
+          this.notify.error('Error al cargar catálogos');
         },
       });
   }
@@ -257,7 +257,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
-      alert('Complete todos los campos requeridos.');
+      this.notify.warning('Complete todos los campos requeridos.');
       this.logger.warn('⚠️ Formulario inválido', this.form.value);
       return;
     }
@@ -284,22 +284,26 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
 
     request$.subscribe({
       next: (res) => {
-        alert(res.message);
         this.logger.info(`✅ Resultado ${this.modo}:`, res);
         if (res.success) {
+          this.notify.success(res.message);
           this.refresh.emit();
           // this.close.emit();
           this.limpiarFormulario();
+        } else {
+          this.notify.warning(res.message);
+          this.logger.warn('⚠️ Error al guardar catálogo');
         }
       },
       error: (err) => {
-        alert(err.error?.message || 'Error inesperado');
+        this.notify.error(err.error?.message || 'Error inesperado');
         this.logger.error(`❌ Error al ${this.modo} catálogo`, err);
       },
     });
   }
 
   cancelarFormulario(): void {
+    this.logger.debug('Cancelando formulario de catálogo...');  
     this.close.emit();
     this.limpiarFormulario();
   }

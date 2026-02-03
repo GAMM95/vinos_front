@@ -39,7 +39,8 @@ import { AppPaginationComponent } from '../../../shared/components/pagination/pa
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { Router } from '@angular/router';
 import { CarritoFormComponent } from './carrito-form/carrito-form.component';
-import { ComprasService } from '../../../services/compras/compras.service';
+import { ComprasService } from '../../../services/compras/compras.service'
+import { NotificationService } from '../../../core/services/notification/notification.service';
 @Component({
   selector: 'app-registrar-compra',
   standalone: true,
@@ -81,19 +82,19 @@ export class RegistrarCompraComponent implements OnInit {
   tiposVino: TipoVino[] = [];
   origenesVino: OrigenVino[] = [];
 
-  // Estados UI
+  // Filtros
   categoriasSeleccionadas = new Set<number>();
   presentacionesSeleccionadas = new Set<number>();
   proveedoresSeleccionados = new Set<number>();
   tiposVinoSeleccionados = new Set<TipoVino>();
   origenesVinoSeleccionados = new Set<OrigenVino>();
+  searchControl: FormControl = new FormControl('');
 
   // Resultados
   vinosParaCompra: VinoCompraView[] = [];
 
   loading = false;
   errorMessage: string | null = null;
-  searchControl: FormControl = new FormControl('');
   cantidadCarrito = 0;
 
   // Paginación
@@ -124,7 +125,7 @@ export class RegistrarCompraComponent implements OnInit {
   ngOnInit(): void {
     this.cargarFiltros();
     this.cargarVinosParaCompraPaginado();
-    this.cargarCantidadCarrito();
+    this.suscribirseCarrito();
 
     // Auto-filtrado al escribir
     this.searchControl.valueChanges
@@ -134,6 +135,13 @@ export class RegistrarCompraComponent implements OnInit {
         this.logEstadoFiltros('searchControl');
         this.filtrar();
       });
+  }
+
+  /** Suscribirse a cambios en carrito en tiempo real */
+  private suscribirseCarrito() {
+    this.compraService.carritoCount$.subscribe((count) => {
+      this.cantidadCarrito = count;
+    });
   }
 
   /** Log estado de filtros */
@@ -147,57 +155,30 @@ export class RegistrarCompraComponent implements OnInit {
       origenVino: Array.from(this.origenesVinoSeleccionados),
     };
 
-    this.logger.info(`🧩 Estado actual de filtros (${origen})`, estado);
+    this.logger.debug(`🧩 Estado actual de filtros (${origen})`, estado);
   }
 
   /** Cargar filtros */
   private cargarFiltros() {
-    this.comboService.listarCboCategoria().subscribe({
-      next: (data) => {
-        this.categorias = data;
-        this.logger.info('📦 Categorías cargadas', data);
-      },
-      error: (err) => {
-        this.logger.error('❌ Error categorías', err);
-        this.categorias = [];
-      },
-    });
+    this.comboService
+      .listarCboCategoria()
+      .subscribe({ next: (data) => (this.categorias = data) });
+    this.comboService
+      .listarChkPresentacion()
+      .subscribe({ next: (data) => (this.presentaciones = data) });
+    this.comboService
+      .listarCboProveedor()
+      .subscribe({ next: (data) => (this.proveedores = data) });
 
-    this.comboService.listarChkPresentacion().subscribe({
-      next: (data) => {
-        this.presentaciones = data;
-        this.logger.info('📦 Presentaciones cargadas', data);
-      },
-      error: (err) => {
-        this.logger.error('❌ Error presentaciones', err);
-        this.presentaciones = [];
-      },
-    });
-
-    this.comboService.listarCboProveedor().subscribe({
-      next: (data) => {
-        this.proveedores = data;
-        this.logger.info('📦 Proveedores cargados', data);
-      },
-      error: (err) => {
-        this.logger.error('❌ Error proveedores', err);
-        this.proveedores = [];
-      },
-    });
-
-    // Enums
     this.tiposVino = Object.values(TipoVino);
     this.origenesVino = Object.values(OrigenVino);
-
-    this.logger.info('📚 Tipos de vino', this.tiposVino);
-    this.logger.info('🌍 Orígenes de vino', this.origenesVino);
   }
 
   /** Listar vinos para compra paginado */
   public cargarVinosParaCompraPaginado(): void {
     this.loading = true;
     this.logger.info(`📄 Cargando página ${this.paginaActual}`);
-
+    console.table(this.paginaActual);
     this.vinoService
       .listarVinosParaCompraPaginados(this.paginaActual, this.limite)
       .subscribe({
@@ -216,94 +197,6 @@ export class RegistrarCompraComponent implements OnInit {
           this.logger.error('❌ Error paginación compra', err);
         },
       });
-  }
-
-  /** Cargar cantidad de productos en el carrito */
-  private cargarCantidadCarrito(): void {
-    this.compraService.contarProductosCarrito().subscribe({
-      next: (res) => {
-        if (res.success && typeof res.data === 'number') {
-          this.cantidadCarrito = res.data;
-        } else {
-          this.cantidadCarrito = 0;
-        }
-
-        this.logger.info(
-          '🧮 cantidadCarrito actualizada:',
-          this.cantidadCarrito,
-        );
-      },
-      error: () => (this.cantidadCarrito = 0),
-    });
-  }
-
-  /** Cambiar página */
-  cambiarPagina(pagina: number) {
-    this.logger.info(`➡️ Cambio de página: ${pagina}`);
-    this.paginaActual = pagina;
-
-    const filtros = this.construirFiltros();
-    const hayFiltros =
-      filtros.nombre ||
-      filtros.categorias ||
-      filtros.presentaciones ||
-      filtros.proveedores ||
-      filtros.tiposVino ||
-      filtros.origenVino;
-
-    if (hayFiltros) {
-      // Paginar resultados filtrados
-      this.filtrar();
-    } else {
-      // Paginar lista completa
-      this.cargarVinosParaCompraPaginado();
-    }
-  }
-
-  /** Filtros de checkbox */
-  toggleCategoria(id: number, checked: boolean) {
-    checked
-      ? this.categoriasSeleccionadas.add(id)
-      : this.categoriasSeleccionadas.delete(id);
-
-    this.logEstadoFiltros('categorias');
-    this.filtrar();
-  }
-
-  togglePresentacion(id: number, checked: boolean) {
-    checked
-      ? this.presentacionesSeleccionadas.add(id)
-      : this.presentacionesSeleccionadas.delete(id);
-
-    this.logEstadoFiltros('presentaciones');
-    this.filtrar();
-  }
-
-  toggleProveedor(id: number, checked: boolean) {
-    checked
-      ? this.proveedoresSeleccionados.add(id)
-      : this.proveedoresSeleccionados.delete(id);
-
-    this.logEstadoFiltros('proveedores');
-    this.filtrar();
-  }
-
-  toggleTipoVino(tipo: TipoVino, checked: boolean) {
-    checked
-      ? this.tiposVinoSeleccionados.add(tipo)
-      : this.tiposVinoSeleccionados.delete(tipo);
-
-    this.logEstadoFiltros('tiposVino');
-    this.filtrar();
-  }
-
-  toggleOrigenVino(origen: OrigenVino, checked: boolean) {
-    checked
-      ? this.origenesVinoSeleccionados.add(origen)
-      : this.origenesVinoSeleccionados.delete(origen);
-
-    this.logEstadoFiltros('origenVino');
-    this.filtrar();
   }
 
   /** metodo para filtrar con paginación */
@@ -378,6 +271,75 @@ export class RegistrarCompraComponent implements OnInit {
     };
   }
 
+  /** Cambiar página */
+  cambiarPagina(pagina: number) {
+    this.logger.info(`➡️ Cambio de página: ${pagina}`);
+    this.paginaActual = pagina;
+
+    const filtros = this.construirFiltros();
+    const hayFiltros =
+      filtros.nombre ||
+      filtros.categorias ||
+      filtros.presentaciones ||
+      filtros.proveedores ||
+      filtros.tiposVino ||
+      filtros.origenVino;
+
+    if (hayFiltros) {
+      // Paginar resultados filtrados
+      this.filtrar();
+    } else {
+      // Paginar lista completa
+      this.cargarVinosParaCompraPaginado();
+    }
+  }
+
+  /** Filtros de checkbox */
+  toggleCategoria(id: number, checked: boolean) {
+    checked
+      ? this.categoriasSeleccionadas.add(id)
+      : this.categoriasSeleccionadas.delete(id);
+
+    this.logEstadoFiltros('categorias');
+    this.filtrar();
+  }
+
+  togglePresentacion(id: number, checked: boolean) {
+    checked
+      ? this.presentacionesSeleccionadas.add(id)
+      : this.presentacionesSeleccionadas.delete(id);
+
+    this.logEstadoFiltros('presentaciones');
+    this.filtrar();
+  }
+
+  toggleProveedor(id: number, checked: boolean) {
+    checked
+      ? this.proveedoresSeleccionados.add(id)
+      : this.proveedoresSeleccionados.delete(id);
+
+    this.logEstadoFiltros('proveedores');
+    this.filtrar();
+  }
+
+  toggleTipoVino(tipo: TipoVino, checked: boolean) {
+    checked
+      ? this.tiposVinoSeleccionados.add(tipo)
+      : this.tiposVinoSeleccionados.delete(tipo);
+
+    this.logEstadoFiltros('tiposVino');
+    this.filtrar();
+  }
+
+  toggleOrigenVino(origen: OrigenVino, checked: boolean) {
+    checked
+      ? this.origenesVinoSeleccionados.add(origen)
+      : this.origenesVinoSeleccionados.delete(origen);
+
+    this.logEstadoFiltros('origenVino');
+    this.filtrar();
+  }
+
   // Mapper para enviar al backend
   private mapTipoVinoParaBackend(tipo: TipoVino): string {
     const map: Record<TipoVino, string> = {
@@ -448,7 +410,12 @@ export class RegistrarCompraComponent implements OnInit {
   }
 
   onCarritoActualizado(): void {
-    this.logger.info('🔄 Carrito actualizado, recalculando cantidad');
-    this.cargarCantidadCarrito();
+    this.logger.info('🔄 Carrito actualizado');
+    this.compraService.actualizarCarrito();
+  }
+
+  /** Cargar cantidad de productos en el carrito */
+  private cargarCantidadCarrito(): void {
+    this.compraService.actualizarCarrito();
   }
 }
