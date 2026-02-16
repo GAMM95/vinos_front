@@ -1,0 +1,305 @@
+<!-- Modal de detalle de compra -->
+<c-modal
+  size="lg"
+  [(visible)]="modalVisible"
+  alignment="center"
+  id="modalCompra"
+>
+  <!-- Titulo del modal -->
+  <c-modal-header>
+    <h5 cModalTitle>
+      <strong>Detalle de compra</strong>
+    </h5>
+  </c-modal-header>
+  <!-- Fin del titulo -->
+
+  <!-- Cuerpo del modal -->
+  <c-modal-body>
+    <app-compras-detalle
+      #modalCompraDetalle
+      [detalleCompra]="detalleCompra"
+      [loading]="loadingDetalle"
+      (close)="cerrarModalCompra()"
+    ></app-compras-detalle>
+    <!-- <app-compra-detalle [compra]="compraSeleccionada"></app-compra-detalle> -->
+  </c-modal-body>
+  <!-- Fin del cuerpo -->
+
+  <!-- Footer del modal -->
+  <c-modal-footer>
+    <!-- Boton reporte -->
+    <button (click)="mostrarReporte()" cButton color="secondary" class="ms-2">
+      <svg cIcon name="cilDescription"></svg>
+      Reporte
+    </button>
+    <!-- Fin de boton reporte -->
+
+    <!-- Boton cerrar -->
+    <button (click)="cerrarModalCompra()" cButton color="secondary">
+      Cerrar
+    </button>
+    <!-- Fin de boton cerrar -->
+  </c-modal-footer>
+  <!-- Fin del footer -->
+</c-modal>
+<!-- Fin de modal de detalle de compra -->
+
+<!-- Confirmación de anular compra -->
+<app-confirm-dialog
+  [visible]="mostrarConfirmAnular"
+  title="Anular compra"
+  [message]="'¿Desea anular la compra ' + compraAEliminar?.codCompra + '?'"
+  confirmText="Anular"
+  confirmColor="danger"
+  [loading]="loadingAnular"
+  (confirm)="confirmarAnularCompra()"
+  (cancel)="resetConfirmAnular()"
+>
+</app-confirm-dialog>
+<!-- Fin confirmación de anular compra -->
+
+<!-- Confirmación de revertir compra -->
+<app-confirm-dialog
+  [visible]="mostrarConfirmRevertir"
+  title="Revertir compra"
+  [message]="'¿Desea revertir la compra ' + compraAEliminar?.codCompra + '?'"
+  confirmText="Revertir"
+  confirmColor="danger"
+  [loading]="loadingRevertir"
+  (confirm)="confirmarRevertirCompra()"
+  (cancel)="resetConfirmRevertir()"
+>
+</app-confirm-dialog>
+<!-- Fin confirmación de revertir compra -->
+
+<!-- Informativo -->
+<app-data-state-panel
+  [loading]="loading"
+  [totalItems]="totalRegistros"
+  [error]="errorMessage"
+  infoText="Aquí podrás ver todas las compras realizadas por ti. Puedes ver el detalle de compra o anular cualquier compra desde la columna de acciones."
+  emptyText="No existen compras realizadas por ti."
+  emptyImage="./assets/images/warn.png"
+>
+</app-data-state-panel>
+
+<div class="container-fluid">
+  <!-- Filtro por fechas -->
+  <div class="row justify-content-center mb-4">
+    <div class="col-md-8 col-lg-6">
+      <form
+        [formGroup]="filtroFechasForm"
+        class="row g-3 align-items-end justify-content-center"
+      >
+        <!-- Fecha de inicio -->
+        <div class="col-md-4">
+          <div class="form-floating">
+            <input
+              type="date"
+              class="form-control"
+              id="fechaInicio"
+              formControlName="fechaInicio"
+              placeholder="Desde"
+            />
+            <label for="fechaInicio">Desde</label>
+          </div>
+        </div>
+        <!-- Fin de fecha de inicio -->
+
+        <!-- Fecha fin -->
+        <div class="col-md-4">
+          <div class="form-floating">
+            <input
+              type="date"
+              class="form-control"
+              id="fechaFin"
+              formControlName="fechaFin"
+              placeholder="Hasta"
+            />
+            <label for="fechaFin">Hasta</label>
+          </div>
+        </div>
+        <!-- Fin de fecha fin -->
+
+        <div class="col-md-2">
+          <button
+            type="button"
+            class="btn btn-outline-secondary w-100 rotate-hover"
+            cTooltip="Recargar tabla"
+            cTooltipPlacement="bottom"
+            (click)="limpiarFiltros()"
+          >
+            <svg cIcon name="cil-reload" class="icon-rotate"></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- Fin de filtro por fechas -->
+
+  <!-- Contnido de la tabla -->
+  <c-card class="mb-4 shadow-sm border-0 rounded-4">
+    <!-- Titulo de cabecera del card -->
+    <c-card-header>
+      <div class="d-flex align-items-center justify-content-between">
+        <small> <strong>Tus compras realizadas</strong></small>
+        <!-- Paginacion -->
+        <app-pagination
+          [paginaActual]="paginaActual"
+          [totalPaginas]="totalPaginas"
+          [maxPaginasVisibles]="maxPaginasVisibles"
+          align="end"
+          (paginaChange)="cambiarPagina($event)"
+        >
+        </app-pagination>
+        <!-- Fin de paginacion -->
+      </div>
+    </c-card-header>
+
+    <!-- Cuerpo del card -->
+    <c-card-body>
+      <!-- Tabla de compras para desktop -->
+      <div class="d-none d-md-block">
+        <table
+          cTable
+          [hover]="true"
+          [striped]="true"
+          [responsive]="true"
+          class="mb-0 align-middle"
+        >
+          <!-- Cabecera de la tabla -->
+          <thead class="text-muted text-uppercase small">
+            <tr>
+              <th class="bg-body-tertiary text-center d-none">ID</th>
+              <th class="bg-body-tertiary text-center">Código</th>
+              <th class="bg-body-tertiary text-center">Fecha y Hora</th>
+              <th class="bg-body-tertiary text-center">Estado</th>
+              <th class="bg-body-tertiary text-end">Subtotal</th>
+              <th class="bg-body-tertiary text-end">Costo Logístico</th>
+              <th class="bg-body-tertiary text-end">Total</th>
+              <th class="bg-body-tertiary text-center">Acciones</th>
+            </tr>
+          </thead>
+          <!-- Fin de la cabecera de la tabla -->
+
+          <!-- Cuerpo de la tabla -->
+          <tbody>
+            <!-- Carga con spinner -->
+            @if (loading) {
+              <tr>
+                <td colspan="8">
+                  <app-loading-spinner
+                    [visible]="true"
+                    text="Cargando compras..."
+                  >
+                  </app-loading-spinner>
+                </td>
+              </tr>
+            }
+            <!-- Fin de la carga con spinner -->
+
+            <!-- Tabla con resultados -->
+            @else if (compras.length > 0) {
+              @for (compra of compras; track compra.idCompra) {
+                <tr>
+                  <td class="text-center d-none">{{ compra.idCompra }}</td>
+                  <td class="text-center">{{ compra.codCompra }}</td>
+                  <td class="text-center">
+                    {{ compra.fechaCompra | date: "dd/MM/yyyy HH:mm:ss" }}
+                  </td>
+
+                  <td class="text-center">
+                    <span
+                      class="badge rounded-pill fw-semibold px-3"
+                      [ngClass]="
+                        estadoBadgeClass[normalizarEstado(compra.estado)]
+                      "
+                    >
+                      {{ compra.estado }}
+                    </span>
+                  </td>
+
+                  <td class="text-end text-muted small">
+                    {{ compra.subtotalCalculado | currency: "S/. " : "symbol" }}
+                  </td>
+                  <td class="text-end text-muted small">
+                    {{ compra.costoLogistico | currency: "S/. " : "symbol" }}
+                  </td>
+                  <td class="text-end fw-bold text-danger">
+                    {{ compra.totalCompra | currency: "S/. " : "symbol" }}
+                  </td>
+                  <td class="text-center">
+                    <div
+                      class="d-flex justify-content-center align-items-center gap-2"
+                    >
+                      <!-- Botón de ver detalles -->
+                      <button
+                        class="btn btn-light btn-sm"
+                        cTooltip="Ver detalles de compra"
+                        cTooltipPlacement="bottom"
+                        (click)="mostrarModalCompra(compra)"
+                      >
+                        <img
+                          src="assets/icons/eye-open.svg"
+                          alt="Ver"
+                          width="20"
+                          height="20"
+                        />
+                      </button>
+                      <!-- Fin de botón ver detalle -->
+
+                      <!-- Botón ANULAR (solo si está CONFIRMADA) -->
+                      @if (
+                        normalizarEstado(compra.estado) ===
+                        EstadoCompra.CONFIRMADA
+                      ) {
+                        <button
+                          class="btn btn-outline-danger btn-sm"
+                          cTooltip="Anular compra"
+                          cTooltipPlacement="bottom"
+                          (click)="mostrarConfirmacionAnular(compra)"
+                        >
+                          <svg cIcon name="cilTrash"></svg>
+                        </button>
+                      }
+
+                      <!-- Botón REVERTIR (solo si está ANULADA) -->
+                      @if (
+                        normalizarEstado(compra.estado) === EstadoCompra.ANULADA
+                      ) {
+                        <button
+                          class="btn btn-outline-warning btn-sm"
+                          cTooltip="Revertir compra"
+                          cTooltipPlacement="bottom"
+                          (click)="mostrarConfirmacionRevertir(compra)"
+                        >
+                          <svg cIcon name="cilReload"></svg>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+              <!-- Fin de contenido de la tabla -->
+            }
+
+            <!-- Sin resultados -->
+            @else {
+              <tr>
+                <td colspan="8">
+                  <app-empty-results
+                    [visible]="true"
+                    text="No se encontraron compras disponibles."
+                  >
+                  </app-empty-results>
+                </td>
+              </tr>
+            }
+            <!-- Fin de sin resultados -->
+          </tbody>
+          <!-- Fin del cuerpo de la tabla -->
+        </table>
+      </div>
+    </c-card-body>
+  </c-card>
+</div>

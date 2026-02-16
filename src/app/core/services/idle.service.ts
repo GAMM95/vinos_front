@@ -1,20 +1,23 @@
 import { Injectable, NgZone } from '@angular/core';
+import { NotificationService } from './notification/notification.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class IdleService {
-
   private logoutTimeout: any;
   private warningTimeout: any;
   private listenersInicializados = false;
 
   private tiempoInactivo = 30 * 60 * 1000; // 30m
-  private tiempoWarning = 28 * 60 * 1000;  // 28m
+  private tiempoWarning = 28 * 60 * 1000; // 28m
 
   private onLogout!: () => void;
 
-  constructor(private ngZone: NgZone) {}
+  constructor(
+    private ngZone: NgZone,
+    private notify: NotificationService,
+  ) {}
 
   /** Inicia el control de inactividad */
   start(onLogout: () => void): void {
@@ -25,8 +28,8 @@ export class IdleService {
     this.resetTimer();
 
     const eventos = ['mousemove', 'keypress', 'click', 'scroll'];
-    eventos.forEach(evento =>
-      window.addEventListener(evento, this.resetTimer)
+    eventos.forEach((evento) =>
+      window.addEventListener(evento, this.resetTimer),
     );
   }
 
@@ -36,8 +39,8 @@ export class IdleService {
     clearTimeout(this.warningTimeout);
 
     const eventos = ['mousemove', 'keypress', 'click', 'scroll'];
-    eventos.forEach(evento =>
-      window.removeEventListener(evento, this.resetTimer)
+    eventos.forEach((evento) =>
+      window.removeEventListener(evento, this.resetTimer),
     );
 
     this.listenersInicializados = false;
@@ -61,6 +64,6 @@ export class IdleService {
 
   /** Aviso previo */
   private mostrarWarning(): void {
-    alert('Tu sesión está por expirar por inactividad');
+    this.notify.warning('Tu sesión está por expirar por inactividad');
   }
 }

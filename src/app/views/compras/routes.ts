@@ -4,9 +4,14 @@ export const routes: Routes = [
   {
     path: '',
     data: {
-      title: 'Compras',
+      title: 'Logística',
     },
     children: [
+      {
+        path: '',
+        redirectTo: 'registrar-compra',
+        pathMatch: 'full',
+      },
       {
         path: 'registrar-compra',
         loadComponent: () =>
@@ -18,13 +23,23 @@ export const routes: Routes = [
         },
       },
       {
+        path: 'mis-compras',
+        loadComponent: () =>
+          import('./mis-compras/mis-compras.component').then(
+            (m) => m.MisComprasComponent,
+          ),
+          data: {
+            title: 'Mis compras',
+          },
+      },
+      {
         path: 'consultar-compra',
         loadComponent: () =>
           import('./consultar-compra/consultar-compra.component').then(
             (m) => m.ConsultarCompraComponent,
           ),
         data: {
-          title: 'Consultar compra',
+          title: 'Consultar compras',
         },
       },
       {
@@ -34,7 +49,7 @@ export const routes: Routes = [
             (m) => m.CarritoCompraComponent,
           ),
         data: {
-          title: 'Carrito de compra',
+          title: 'Carrito de compras',
         },
       },
     ],

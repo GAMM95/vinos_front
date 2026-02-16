@@ -35,6 +35,10 @@ import {
   cilCheck,
   cilChevronLeft,
   cilChevronRight,
+  cilChevronTop,
+  cilChevronBottom,
+  cilChevronCircleUpAlt,
+  cilChevronCircleDownAlt,
   cilCloudDownload,
   cilCode,
   cilCommentSquare,
@@ -77,6 +81,7 @@ import {
   cilPrint,
   cilPuzzle,
   cilReportSlash,
+  cilReload,
   cilSave,
   cilSettings,
   cilShare,
@@ -102,6 +107,8 @@ import {
   cilGradient,
   cilCamera,
   cilCart,
+  cilMoney,
+  cilWallet,
 } from '@coreui/icons';
 
 import { signet } from './signet';
@@ -144,6 +151,10 @@ export const iconSubset = {
   cilCheck,
   cilChevronLeft,
   cilChevronRight,
+  cilChevronTop,
+  cilChevronBottom,
+  cilChevronCircleUpAlt,
+  cilChevronCircleDownAlt,
   cilCloudDownload,
   cilCode,
   cilCommentSquare,
@@ -186,6 +197,7 @@ export const iconSubset = {
   cilPrint,
   cilPuzzle,
   cilReportSlash,
+  cilReload,
   cilSave,
   cilSettings,
   cilShare,
@@ -213,6 +225,8 @@ export const iconSubset = {
   cilGradient,
   cilCamera,
   cilCart,
+  cilMoney,
+  cilWallet,
 };
 
 export enum IconSubset {
@@ -252,6 +266,10 @@ export enum IconSubset {
   cilCheck = 'cilCheck',
   cilChevronLeft = 'cilChevronLeft',
   cilChevronRight = 'cilChevronRight',
+  cilChevronTop = 'cilChevronTop',
+  cilChevronBottom = 'cilChevronBottom',
+  cilChevronCircleUpAlt = 'cilChevronCircleUpAlt',
+  cilChevronCircleDownAlt = 'cilChevronCircleDownAlt',
   cilCloudDownload = 'cilCloudDownload',
   cilCode = 'cilCode',
   cilCommentSquare = 'cilCommentSquare',
@@ -294,6 +312,7 @@ export enum IconSubset {
   cilPrint = 'cilPrint',
   cilPuzzle = 'cilPuzzle',
   cilReportSlash = 'cilReportSlash',
+  cilReload = 'cilReload',
   cilSave = 'cilSave',
   cilSettings = 'cilSettings',
   cilShare = 'cilShare',
@@ -321,4 +340,7 @@ export enum IconSubset {
   cilGradient = 'cilGradient',
   cilCamera = 'cilCamera',
   cilCart = 'cilCart',
+  cilUserPlus = 'cilUserPlus',
+  cilMoney = 'cilMoney',
+  cilWallet = 'cilWallet',
 }

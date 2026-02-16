@@ -12,8 +12,7 @@ import { ComprasService } from '../../../services/compras/compras.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
-import { NotificationService } from 'src/app/core/services/notification/notification.service';
-
+import { NotificationService } from '../../../core/services/notification/notification.service';
 @Component({
   selector: 'app-carrito-compra',
   standalone: true,
@@ -42,9 +41,12 @@ export class CarritoCompraComponent implements OnInit {
     private fb: FormBuilder,
   ) {}
 
-  // =========================
+  get mostrarResumen(): boolean {
+    return (document.getElementById('toggleResumen') as HTMLInputElement)
+      ?.checked;
+  }
+
   // 📦 ESTADO
-  // =========================
   vinosSeleccionados: ProductoCarritoView[] = [];
   loading = false;
   errorMessage: string | null = null;
@@ -57,9 +59,7 @@ export class CarritoCompraComponent implements OnInit {
   // Form envío
   envioForm!: FormGroup;
 
-  // =========================
   // 🔄 CICLO DE VIDA
-  // =========================
   ngOnInit(): void {
     this.logger.info('🚀 [CarritoCompraComponent] Init');
     this.initEnvioForm();
@@ -69,9 +69,7 @@ export class CarritoCompraComponent implements OnInit {
     this.compraService.actualizarCarrito();
   }
 
-  // =========================
   // 📡 SUBSCRIPCIÓN CARRITO
-  // =========================
   private suscribirseAlCarrito(): void {
     this.loading = true;
     this.logger.info('📦 [CarritoCompraComponent] Suscribiéndose al carrito');
@@ -101,9 +99,7 @@ export class CarritoCompraComponent implements OnInit {
       });
   }
 
-  // =========================
   // 🧾 FORMULARIO ENVÍO
-  // =========================
   private initEnvioForm(): void {
     this.envioForm = this.fb.group({
       embalaje: [0],
@@ -113,9 +109,7 @@ export class CarritoCompraComponent implements OnInit {
     });
   }
 
-  // =========================
   // 💰 CÁLCULOS
-  // =========================
   get subtotal(): number {
     return this.vinosSeleccionados.reduce(
       (acc, v) => acc + v.cantidad * v.precioUnidad,
@@ -134,57 +128,80 @@ export class CarritoCompraComponent implements OnInit {
     return this.subtotal + this.costoEnvio;
   }
 
-  // =========================
   // ➕➖ CANTIDAD
-  // =========================
   incrementarCantidad(vino: ProductoCarritoView): void {
-    vino.cantidad++;
-    this.actualizarCantidad(vino);
+    this.cambiarCantidad(vino, +1);
   }
 
   decrementarCantidad(vino: ProductoCarritoView): void {
-    if (vino.cantidad > 1) {
-      vino.cantidad--;
-      this.actualizarCantidad(vino);
-    }
+    this.cambiarCantidad(vino, -1);
   }
 
-  private actualizarCantidad(vino: ProductoCarritoView): void {
-    const payload = {
-      detalles: [
+  private cambiarCantidad(vino: ProductoCarritoView, delta: number): void {
+    const cantidadAnterior = vino.cantidad;
+    const nuevaCantidad = vino.cantidad + delta;
+
+    if (nuevaCantidad < 1) {
+      this.logger.warn(
+        '⛔ [CarritoCompraComponent] Cantidad mínima alcanzada',
         {
-          idCatalogo: vino.idCatalogo,
+          producto: vino.nombreVino,
           cantidad: vino.cantidad,
         },
-      ],
-    };
+      );
+      return;
+    }
 
-    this.logger.debug(
-      '✏️ [CarritoCompraComponent] Actualizando cantidad',
-      payload,
+    // 🔁 Optimistic update
+    vino.cantidad = nuevaCantidad;
+
+    this.logger.info(
+      delta > 0
+        ? '➕ [CarritoCompraComponent] Cantidad incrementada'
+        : '➖ [CarritoCompraComponent] Cantidad decrementada',
+      {
+        producto: vino.nombreVino,
+        idCatalogo: vino.idCatalogo,
+        antes: cantidadAnterior,
+        ahora: vino.cantidad,
+      },
     );
 
-    this.compraService.actualizarCantidadProducto(payload).subscribe({
-      next: (res) => {
-        if (!res.success) {
-          this.logger.warn('⚠️ No se pudo actualizar cantidad', res);
-          this.notify.warning(
-            res.message || 'No se pudo actualizar la cantidad',
+    this.compraService
+      .actualizarCantidadProducto(vino.idCatalogo, vino.cantidad)
+      .subscribe({
+        next: (res) => {
+          if (!res.success) {
+            // 🔙 rollback
+            vino.cantidad = cantidadAnterior;
+
+            this.logger.warn(
+              '⚠️ [CarritoCompraComponent] Backend rechazó actualización, rollback',
+              res,
+            );
+          } else {
+            this.logger.info(
+              '📡 [CarritoCompraComponent] Cantidad sincronizada',
+              {
+                producto: vino.nombreVino,
+                cantidad: vino.cantidad,
+              },
+            );
+          }
+        },
+        error: (err) => {
+          // 🔙 rollback
+          vino.cantidad = cantidadAnterior;
+
+          this.logger.error(
+            '❌ [CarritoCompraComponent] Error backend, rollback aplicado',
+            err,
           );
-        } else {
-          this.compraService.actualizarCarrito();
-        }
-      },
-      error: (err) => {
-        this.logger.error('❌ Error actualizar cantidad', err);
-        this.notify.error('Error al actualizar cantidad');
-      },
-    });
+        },
+      });
   }
 
-  // =========================
   // ❌ ELIMINAR PRODUCTO
-  // =========================
   mostrarConfirmacionEliminar(producto: ProductoCarritoView): void {
     this.logger.debug(
       '🗑️ [CarritoCompraComponent] Mostrar confirm eliminar',
@@ -239,37 +256,30 @@ export class CarritoCompraComponent implements OnInit {
     this.loadingEliminar = false;
   }
 
-  // =========================
   // ✅ CONFIRMAR COMPRA
-  // =========================
   confirmarCompra(): void {
     const payload = {
-      detalles: this.vinosSeleccionados.map((v) => ({
-        idCatalogo: v.idCatalogo,
-        cantidad: v.cantidad,
-      })),
-      costosEnvio: {
-        ...this.envioForm.value,
-        totalEnvio: this.costoEnvio,
-      },
-      subtotal: this.subtotal,
-      total: this.total,
+      idCompra: this.vinosSeleccionados[0]?.idCompra,
+      costoEmbalaje: Number(this.envioForm.value.embalaje || 0),
+      costoEnvioAgencia: Number(this.envioForm.value.agencia || 0),
+      costoTransporte: Number(this.envioForm.value.transporte || 0),
+      observaciones: this.envioForm.value.observaciones
     };
 
-    this.logger.info('🧾 [CarritoCompraComponent] Confirmando compra', payload);
+    this.logger.info('🧾 Confirmando compra', payload);
 
     this.compraService.confirmarCompra(payload).subscribe({
       next: (res) => {
         if (res.success) {
-          alert(res.message || 'Compra confirmada');
+          this.notify.success(res.message || 'Compra confirmada');
           this.router.navigate(['/compras/registrar-compra']);
         } else {
-          alert(res.message || 'No se pudo confirmar la compra');
+          this.notify.error(res.message || 'No se pudo confirmar la compra');
         }
       },
       error: (err) => {
         this.logger.error('❌ Error confirmar compra', err);
-        alert('Error inesperado al confirmar compra');
+        this.notify.error('Error inesperado al confirmar compra');
       },
     });
   }

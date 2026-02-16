@@ -6,6 +6,7 @@ import { Compra } from '../../models/compra';
 import { ResponseVO } from '../../core/models/response-vo.model';
 import { BehaviorSubject, catchError, map, of, tap } from 'rxjs';
 import { ProductoCarritoView } from '../../models/views/productosCarritoView';
+import { compraView } from '../../models/views/compraView';
 
 @Injectable({
   providedIn: 'root',
@@ -26,9 +27,7 @@ export class ComprasService {
     private logger: LoggerService,
   ) {}
 
-  // =========================================================
   // 🔄 INICIALIZAR CARRITO DEL USUARIO LOGUEADO
-  // =========================================================
   inicializarCarrito(): void {
     this.logger.info('📦 Inicializando carrito desde backend');
 
@@ -55,10 +54,6 @@ export class ComprasService {
       });
   }
 
-  // =========================================================
-  // 🛒 OPERACIONES DEL CARRITO
-  // =========================================================
-
   /** Agregar producto al carrito */
   agregarProductoAlCarrito(compra: Compra) {
     return this.http.post<ResponseVO>(`${this.baseUrl}/carrito`, compra).pipe(
@@ -75,17 +70,23 @@ export class ComprasService {
   }
 
   /** Actualizar cantidad de un producto */
-  actualizarCantidadProducto(compra: Compra) {
-    return this.http.put<ResponseVO>(`${this.baseUrl}/carrito`, compra).pipe(
-      tap((res) => {
-        this.logger.info(`📥 [ComprasService] ${res.message}`);
-        this.actualizarCarrito();
-      }),
+  actualizarCantidadProducto(idCatalogo: number, cantidad: number) {
+    const body = {
+      detalles: [
+        {
+          idCatalogo,
+          cantidad,
+        },
+      ],
+    };
+
+    return this.http.put<ResponseVO>(`${this.baseUrl}/carrito`, body).pipe(
+      tap((res) => this.logger.info(`📥 [ComprasService] ${res.message}`)),
       catchError((err) =>
         of(
           this.buildErrorResponse(
             err,
-            'Error al actualizar producto del carrito',
+            'Error al actualizar cantidad del producto',
           ),
         ),
       ),
@@ -111,10 +112,6 @@ export class ComprasService {
         ),
       );
   }
-
-  // =========================================================
-  // 🔢 CONTADOR Y LISTADO (SIN PARÁMETROS)
-  // =========================================================
 
   /** Refresca contador y listado del carrito */
   actualizarCarrito(): void {
@@ -158,23 +155,258 @@ export class ComprasService {
       );
   }
 
-  // =========================================================
-  // ✅ COMPRA
-  // =========================================================
-
   /** Confirmar compra */
-  confirmarCompra(compra: Compra) {
+  confirmarCompra(payload: {
+    idCompra: number;
+    costoEmbalaje: number;
+    costoEnvioAgencia: number;
+    costoTransporte: number;
+    observaciones?: string;
+  }) {
+    return this.http.post<ResponseVO>(this.baseUrl, payload).pipe(
+      tap((res) => {
+        this.logger.info(`🧾 [ComprasService] ${res.message}`);
+        if (res.success) {
+          this.actualizarCarrito(); // limpia contador y lista
+        }
+      }),
+      catchError((err) =>
+        of({
+          success: false,
+          message: err?.error?.message || 'Error al confirmar compra',
+          data: null,
+        }),
+      ),
+    );
+  }
+
+  /* Listar compras del usuario logueado */
+  listarComprasUsuario(pagina = 1, limite = 5) {
+    const params = { pagina, limite };
+
     return this.http
-      .post<ResponseVO>(this.baseUrl, compra)
+      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/compras-user`, { params })
       .pipe(
-        tap((res) => this.logger.info(`🧾 Compra confirmada: ${res.message}`)),
+        catchError((err) => {
+          this.logger.error('❌ Error listarComprasUsuario:', err);
+          return of({
+            success: false,
+            message: err?.error?.message || 'Error al listar compras',
+            data: [],
+            pagina,
+            limite,
+            totalPaginas: 1,
+            totalRegistros: 0,
+          } as ResponseVO<compraView[]>);
+        }),
       );
   }
 
-  // =========================================================
-  // 🧰 UTILIDADES
-  // =========================================================
+  /** Anular compra */
+  anularCompra(idCompra: number) {
+    return this.http
+      .put<ResponseVO>(`${this.baseUrl}/${idCompra}/anular`, null)
+      .pipe(
+        tap((res) => this.logger.info(`🛑 [ComprasService] ${res.message}`)),
+        catchError((err) =>
+          of(this.buildErrorResponse(err, 'Error al anular la compra')),
+        ),
+      );
+  }
 
+  /** Revertir compra */
+  revertirCompra(idCompra: number) {
+    return this.http
+      .put<ResponseVO>(`${this.baseUrl}/${idCompra}/revertir`, null)
+      .pipe(
+        tap((res) => this.logger.info(`🔄 [ComprasService] ${res.message}`)),
+        catchError((err) =>
+          of(this.buildErrorResponse(err, 'Error al revertir la compra')),
+        ),
+      );
+  }
+
+  /** Filtrar mis compras por fechas */
+  filtrarMisComprasPorFechas(
+    fechaInicio: string,
+    fechaFin: string,
+    pagina = 1,
+    limite = 5,
+  ) {
+    const params = {
+      fechaInicio,
+      fechaFin,
+      pagina,
+      limite,
+    };
+
+    return this.http
+      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/user/filtrar`, { params })
+      .pipe(
+        catchError((err) => {
+          this.logger.error('❌ Error filtrarMisComprasPorFechas:', err);
+          return of({
+            success: false,
+            message: err?.error?.message || 'Error al filtrar compras',
+            data: [],
+            pagina,
+            limite,
+            totalPaginas: 1,
+            totalRegistros: 0,
+          } as ResponseVO<compraView[]>);
+        }),
+      );
+  }
+
+  filtrarComprasPorUsuarioYFechas(
+    idUsuario?: number,
+    fechaInicio?: string,
+    fechaFin?: string,
+  ) {
+    const params: any = {};
+    if (idUsuario) params.idUsuario = idUsuario;
+    if (fechaInicio) params.fechaInicio = fechaInicio;
+    if (fechaFin) params.fechaFin = fechaFin;
+
+    return this.http
+      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/filtrar`, { params })
+      .pipe(
+        map((res) => res.data ?? []),
+        tap((res) =>
+          this.logger.info(`📄 Compras filtradas admin: ${res.length}`),
+        ),
+        catchError((err) => {
+          this.logger.error('❌ Error filtrarComprasPorUsuarioYFechas:', err);
+          return of([]);
+        }),
+      );
+  }
+
+  /** Listar los detalles de las compras de cada usuario logueado */
+  obtenerDetalleCompraUsuario(idCompra: number) {
+    return this.http
+      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/${idCompra}/detalle-user`)
+      .pipe(map((res) => res.data ?? []));
+  }
+
+  /** Listar detalle de una compra (ADMIN) */
+  obtenerDetalleCompraAdmin(idCompra: number) {
+    return this.http
+      .get<
+        ResponseVO<compraView[]>
+      >(`${this.baseUrl}/${idCompra}/detalle-admin`)
+      .pipe(
+        map((res) => res.data ?? []),
+
+        tap((detalles) =>
+          this.logger.info(
+            `🧾 [ADMIN] Detalle compra ${idCompra} · Items: ${detalles.length}`,
+          ),
+        ),
+
+        catchError((err) => {
+          this.logger.error(
+            `❌ [ADMIN] Error obtenerDetalleCompraAdmin (idCompra=${idCompra})`,
+            err,
+          );
+          return of([]);
+        }),
+      );
+  }
+
+  /** Listar todas las compras confirmadas  */
+  listarComprasConfirmadas(pagina = 1, limite = 5) {
+    const params = {
+      pagina: pagina.toString(),
+      limite: limite.toString(),
+    };
+
+    return this.http
+      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/confirmadas`, { params })
+      .pipe(
+        map((res) => {
+          const compras = res.data ?? [];
+
+          return {
+            compras,
+            total: res.totalRegistros ?? compras.length,
+            totalPaginas: res.totalPaginas ?? 1,
+            paginaActual: res.pagina ?? pagina,
+            message: res.message,
+          };
+        }),
+        tap((res) =>
+          this.logger.info(
+            `📦 Compras confirmadas · Página ${res.paginaActual}/${res.totalPaginas}`,
+          ),
+        ),
+        catchError((err) => {
+          this.logger.error('❌ Error listarComprasConfirmadas:', err);
+          return of({
+            compras: [],
+            total: 0,
+            totalPaginas: 1,
+            paginaActual: pagina,
+            message: 'Error al cargar compras confirmadas',
+          });
+        }),
+      );
+  }
+
+  /** Listar todas las compras pendientes  */
+  listarComprasPendientes() {
+    return this.http
+      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/pendientes`)
+      .pipe(
+        map((res) => res.data ?? []),
+        tap((res) => this.logger.info(`🛒 Compras pendientes: ${res.length}`)),
+        catchError((err) => {
+          this.logger.error('❌ Error listarComprasPendientes:', err);
+          return of([]);
+        }),
+      );
+  }
+
+  /** Listar todas las compras anuladas  */
+  listarComprasAnuladas(pagina = 1, limite = 5) {
+    const params = {
+      pagina: pagina.toString(),
+      limite: limite.toString(),
+    };
+
+    return this.http
+      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/anuladas`, { params })
+      .pipe(
+        map((res) => {
+          const compras = res.data ?? [];
+
+          return {
+            compras,
+            total: res.totalRegistros ?? compras.length,
+            totalPaginas: res.totalPaginas ?? 1,
+            paginaActual: res.pagina ?? pagina,
+            message: res.message,
+          };
+        }),
+        tap((res) =>
+          this.logger.info(
+            `🛑 Compras anuladas · Página ${res.paginaActual}/${res.totalPaginas}`,
+          ),
+        ),
+        catchError((err) => {
+          this.logger.error('❌ Error listarComprasAnuladas:', err);
+          return of({
+            compras: [],
+            total: 0,
+            totalPaginas: 1,
+            paginaActual: pagina,
+            message: 'Error al cargar compras anuladas',
+          });
+        }),
+      );
+  }
+
+  // UTILIDADES
   private buildErrorResponse(err: any, defaultMessage: string): ResponseVO {
     return {
       success: false,

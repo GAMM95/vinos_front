@@ -28,7 +28,6 @@ import { CatalogoFormComponent } from './catalogo-form/catalogo-form.component';
 import { CatalogoListComponent } from './catalogo-list/catalogo-list.component';
 import { Proveedor, EstadoProveedor } from '../../../models/proveedor';
 import { LoggerService } from '../../../core/services/logger.service';
-import { CatalogoService } from '../../../services/mantenedores/catalogo/catalogo.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 
 @Component({

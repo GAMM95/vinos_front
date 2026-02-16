@@ -1,0 +1,133 @@
+<!-- Cargar loading -->
+<app-loading-spinner
+  [visible]="loading"
+  text="Cargando detalle de compra..."
+></app-loading-spinner>
+<!-- Fin del loading -->
+
+<!-- Contenido de la tabla -->
+<div *ngIf="!loading && detalleCompra">
+  <!-- ========= CABECERA ========= -->
+  <div class="mb-4 border-bottom pb-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <h5 class="fw-bold mb-0">
+        🧾 Compra
+        <span class="text-muted ms-2">
+          {{ detalleCompra.cabecera?.codCompra }}
+        </span>
+      </h5>
+
+      <span
+        class="badge fw-semibold px-3"
+        [ngClass]="
+          estadoBadgeClass[normalizarEstado(detalleCompra.cabecera?.estado!)]
+        "
+      >
+        {{ detalleCompra.cabecera?.estado }}
+      </span>
+    </div>
+
+    <div
+      class="row small text-muted mt-3 g-3 d-flex flex-row flex-nowrap justify-content-center text-center"
+    >
+      <div class="col-auto d-flex flex-column align-items-center px-4">
+        <div class="fw-semibold">Fecha</div>
+        {{ detalleCompra.cabecera?.fechaCompra | date: "dd/MM/yyyy HH:mm:ss" }}
+      </div>
+
+      <div class="col-auto d-flex flex-column align-items-center px-4">
+        <div class="fw-semibold">Comprador</div>
+        {{ detalleCompra.cabecera?.usuario }}
+      </div>
+    </div>
+  </div>
+  <!-- ========= FIN CABECERA ========= -->
+
+  <!-- ========= TABLA PRODUCTOS ========= -->
+  <h6 class="fw-bold mb-3">📦 Productos adquiridos</h6>
+
+  <table cTable hover striped class="table table-hover align-middle mb-4">
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Presentación</th>
+        <th class="text-center">Cantidad</th>
+        <th class="text-end">Subtotal</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let item of detalleCompra.items">
+        <td class="fw-semibold">{{ item.nombreVino }}</td>
+        <td class="text-muted">{{ item.presentacion }}</td>
+        <td class="text-center">{{ item.cantidad }}</td>
+        <td class="text-end fw-semibold">
+          {{ item.subtotal | currency: "S/. " }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <!-- ========= FIN PRODUCTOS ========= -->
+
+  <!-- ========= COSTOS + RESUMEN ========= -->
+  <div class="row mt-4">
+    <!-- ===== COSTOS LOGÍSTICOS (IZQUIERDA) ===== -->
+    <div class="col-md-6">
+      <h6 class="fw-bold mb-3">🚚 Costos logísticos</h6>
+
+      <div class="border rounded-3 p-3">
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Transporte</span>
+          <span class="fw-semibold">
+            {{ detalleCompra.cabecera?.costoTransporte | currency: "S/. " }}
+          </span>
+        </div>
+
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Embalaje</span>
+          <span class="fw-semibold">
+            {{ detalleCompra.cabecera?.costoEmbalaje | currency: "S/. " }}
+          </span>
+        </div>
+
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Envío a agencia</span>
+          <span class="fw-semibold">
+            {{ detalleCompra.cabecera?.costoEnvioAgencia | currency: "S/. " }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESUMEN FINAL (DERECHA) ===== -->
+    <div class="col-md-6">
+      <h6 class="fw-bold mb-3">💰 Resumen final</h6>
+
+      <div class="border-top pt-3">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Subtotal productos</span>
+          <span class="fw-semibold">
+            {{ detalleCompra.cabecera?.subtotalCalculado | currency: "S/. " }}
+          </span>
+        </div>
+
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Costo logístico</span>
+          <span class="fw-semibold">
+            {{ detalleCompra.cabecera?.costoLogistico | currency: "S/. " }}
+          </span>
+        </div>
+
+        <div
+          class="d-flex justify-content-between align-items-center border-top pt-3 mt-3"
+        >
+          <span class="fw-bold fs-6">TOTAL PAGADO</span>
+          <span class="fw-bold fs-4 text-success">
+            {{ detalleCompra.cabecera?.totalCompra | currency: "S/. " }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ========= FIN COSTOS + RESUMEN ========= -->
+</div>

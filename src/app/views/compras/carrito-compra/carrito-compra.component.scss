@@ -1,0 +1,53 @@
+.toggle-resumen {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .resumen-compra {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.18);
+    z-index: 1090;
+  }
+
+  /* botón visual */
+  .resumen-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    margin-bottom: 6px;
+  }
+
+  .flecha {
+    transition: transform 0.3s ease;
+  }
+
+  /* OCULTO por defecto */
+  .resumen-detalle {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+
+  /* DESPLEGADO */
+  .toggle-resumen:checked ~ .resumen-compra .resumen-toggle .flecha {
+    transform: rotate(180deg);
+  }
+
+  .toggle-resumen:checked ~ .resumen-compra .resumen-detalle {
+    max-height: 200px;
+  }
+
+  .resumen-compra .card-body {
+    padding: 12px 16px;
+  }
+
+  .container-fluid {
+    padding-bottom: 110px;
+  }
+}

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../../../environments/environment'; 
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -24,7 +24,12 @@ export class LoggerService {
     if (this.isProd && method !== 'error') return;
 
     const css = `color: ${color}; font-weight: bold;`;
-    console[method](this.format(label, color, icon), css, message, ...optionalParams);
+    console[method](
+      this.format(label, color, icon),
+      css,
+      message,
+      ...optionalParams,
+    );
   }
 
   info(message: string, ...optionalParams: any[]): void {
@@ -45,5 +50,21 @@ export class LoggerService {
 
   debug(message: string, ...optionalParams: any[]): void {
     this.print('debug', 'DEBUG', 'Gray', '🧩', message, ...optionalParams);
+  }
+
+  table(label: string, data: any[]): void {
+    if (this.isProd) return;
+
+    console.groupCollapsed(`📊 ${label}`);
+    console.table(data);
+    console.groupEnd();
+  }
+  
+  group(label: string, callback: () => void): void {
+    if (this.isProd) return;
+
+    console.group(label);
+    callback();
+    console.groupEnd();
   }
 }

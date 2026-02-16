@@ -45,26 +45,83 @@ export const navItems: NavItem[] = [
   // Seccion de compras
   {
     title: true,
-    name: 'Finanzas',
+    name: 'Logística',
   },
+  // Items
   {
     name: 'Compras',
-    url: '/compras/',
-    iconComponent: { name: 'cil-drop' },
+    url: '/compras',
+    iconComponent: { name: 'cil-cart' },
     children: [
       {
-        name: 'Registrar compras',
+        name: 'Realizar compra',
         url: '/compras/registrar-compra',
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Mis compras',
+        url: '/compras/mis-compras',
         icon: 'nav-icon-bullet',
       },
       {
         name: 'Consultar compras',
         url: '/compras/consultar-compra',
+        roles: [Rol.Administrador],
+        icon: 'nav-icon-bullet',
+      },
+    ],
+  },
+  {
+    name: 'Ventas',
+    url: '/ventas',
+    iconComponent: { name: 'cil-tags' },
+    children: [
+      {
+        name: 'Registrar venta',
         icon: 'nav-icon-bullet',
       },
       {
-        name: 'Consultar stock',
-        url: '/compras/stock',
+        name: 'Mis ventas',
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Consultar ventas',
+        roles: [Rol.Administrador],
+        icon: 'nav-icon-bullet',
+      },
+    ],
+  },
+  {
+    name: 'Distribución',
+    url: 'distribucion',
+    iconComponent: { name: 'cil-location-pin' },
+    children: [
+      {
+        name: 'Gestionar almacén',
+        roles: [Rol.Administrador],
+        icon: 'nav-icon-bullet',
+      },
+    ],
+  },
+  // Seccion de finanzas
+  {
+    title: true,
+    name: 'Finanzas',
+  },
+  // Items
+  {
+    name: 'Detalles',
+    url: '/detalles',
+    iconComponent: { name: 'cil-wallet' },
+    children: [
+      {
+        name: 'Realizar compra',
+        url: '/compras/registrar-compra',
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Reportes',
+        url: '/compras/registrar-compra',
         icon: 'nav-icon-bullet',
       },
     ],
@@ -117,7 +174,7 @@ export const navItems: NavItem[] = [
   {
     name: 'Usuarios',
     url: '/sistema/usuarios',
-    iconComponent: { name: 'cil-user-follow' },
+    iconComponent: { name: 'cil-address-book' },
     roles: [Rol.Administrador],
   },
   {

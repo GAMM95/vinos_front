@@ -17,7 +17,7 @@ import { VinoCompraView } from '../../../../models/views/vinoCompraView';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { ComprasService } from '../../../../services/compras/compras.service';
 import { Compra } from '../../../../models/compra';
-import { NotificationService } from 'src/app/core/services/notification/notification.service';
+import { NotificationService } from '../../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-carrito-form',

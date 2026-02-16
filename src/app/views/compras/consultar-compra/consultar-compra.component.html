@@ -1,1 +1,379 @@
-<p>consultar-compra works!</p>
+<!-- Modal de detalle de compra -->
+<c-modal
+  size="lg"
+  [(visible)]="modalVisible"
+  alignment="center"
+  id="modalCompra"
+>
+  <!-- Titulo del modal -->
+  <c-modal-header>
+    <h5 cModalTitle>
+      <strong>Detalle de compra</strong>
+    </h5>
+  </c-modal-header>
+  <!-- Fin del titulo -->
+
+  <!-- Cuerpo del modal -->
+  <c-modal-body>
+    <app-compras-detalle
+      #modalCompraDetalle
+      [detalleCompra]="detalleCompra"
+      [loading]="loadingDetalle"
+      (close)="cerrarModalCompra()"
+    ></app-compras-detalle>
+    <!-- <app-compra-detalle [compra]="compraSeleccionada"></app-compra-detalle> -->
+  </c-modal-body>
+  <!-- Fin del cuerpo -->
+
+  <!-- Footer del modal -->
+  <c-modal-footer>
+    <!-- Boton reporte -->
+    <button (click)="mostrarReporte()" cButton color="secondary" class="ms-2">
+      <svg cIcon name="cilDescription"></svg>
+      Reporte
+    </button>
+    <!-- Fin de boton reporte -->
+
+    <!-- Boton cerrar -->
+    <button (click)="cerrarModalCompra()" cButton color="secondary">
+      Cerrar
+    </button>
+    <!-- Fin de boton cerrar -->
+  </c-modal-footer>
+  <!-- Fin del footer -->
+</c-modal>
+<!-- Fin de modal de detalle de compra -->
+
+<!-- Informativo -->
+<app-data-state-panel
+  [loading]="loading"
+  [totalItems]="totalRegistros"
+  [error]="errorMessage"
+  infoText="Aquí podrás ver todas las compras realizadas por los usuarios del sistema. Puedes consultar el detalle de cada compra desde la columna de acciones."
+  emptyText="No existen compras registradas en el sistema."
+  emptyImage="./assets/images/warn.png"
+>
+</app-data-state-panel>
+<!-- Fin de informativo -->
+<c-tabs
+  [activeItemKey]="'confirmadas'"
+  (activeItemKeyChange)="handleChange($event)"
+>
+  <!-- Tabs -->
+  <c-tabs-list variant="tabs">
+    <button cTab itemKey="confirmadas">📦 Compras confirmadas</button>
+    <button cTab itemKey="pendientes">🛒 Compras pendientes</button>
+    <button cTab itemKey="anuladas">❌ Compras anuladas</button>
+  </c-tabs-list>
+
+  <!-- Contenido -->
+  <c-tabs-content>
+    <!-- Tabla de compras confirmadas -->
+    <c-tab-panel class="p-3" itemKey="confirmadas">
+      <c-card class="mb-4 shadow-sm border-0 rounded-4">
+        <!-- Titulo del card -->
+        <c-card-header>
+          <!-- TODO: Aqui colocar un filtro -->
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-none d-md-block">
+              <!-- paginacion -->
+              <app-pagination
+                [paginaActual]="paginaActual"
+                [totalPaginas]="totalPaginas"
+                [maxPaginasVisibles]="maxPaginasVisibles"
+                align="end"
+                (paginaChange)="cambiarPagina($event)"
+              >
+              </app-pagination>
+            </div>
+          </div>
+        </c-card-header>
+        <!-- Fin de titulo del card -->
+
+        <!-- Cuerpo del card -->
+        <c-card-body>
+          <!-- Tabla de compras confirmadas -->
+          <table
+            cTable
+            [hover]="true"
+            [striped]="true"
+            [responsive]="true"
+            class="mb-0 align-middle"
+          >
+            <!-- Cabecera de la tabla -->
+            <thead class="text-muted text-uppercase small">
+              <tr>
+                <th class="text-center">Acciones</th>
+                <th class="text-center">Código</th>
+                <th class="text-center">Fecha</th>
+                <th class="text-center">Usuario</th>
+                <th class="text-end">Total</th>
+                <th class="text-center">Estado</th>
+              </tr>
+            </thead>
+            <!-- Fin de cabecera de la tabla -->
+
+            <!-- Cuerpo de la tabla -->
+            <tbody>
+              @if (loading) {
+                <tr>
+                  <td colspan="6">
+                    <app-loading-spinner
+                      [visible]="true"
+                      text="Cargando compras..."
+                    />
+                  </td>
+                </tr>
+              } @else if (comprasRealizadas.length > 0) {
+                @for (compra of comprasRealizadas; track compra.idCompra) {
+                  <tr>
+                    <td class="text-center">
+                      <div
+                        class="d-flex justify-content-center align-items-center gap-2"
+                      >
+                        <!-- Botón ver detalle -->
+                        <button
+                          class="btn btn-light btn-sm"
+                          cTooltip="Ver detalle"
+                          (click)="mostrarModalCompra(compra)"
+                        >
+                          <img src="assets/icons/eye-open.svg" width="20" />
+                        </button>
+
+                        <!-- Checkbox cerrar compra -->
+                        <c-form-check class="mb-0">
+                          <input
+                            cFormCheckInput
+                            type="checkbox"
+                            [id]="'cerrarCompra-' + compra.idCompra"
+                          />
+                          <label
+                            cFormCheckLabel
+                            [for]="'cerrarCompra-' + compra.idCompra"
+                            class="mb-0"
+                            class="text-muted"
+                          >
+                            Cerrar compra
+                          </label>
+                        </c-form-check>
+                      </div>
+                    </td>
+
+                    <td class="text-center">{{ compra.codCompra }}</td>
+                    <td class="text-center">
+                      {{ compra.fechaCompra | date: "dd/MM/yyyy HH:mm" }}
+                    </td>
+                    <td class="text-center">{{ compra.usuario }}</td>
+                    <td class="text-end fw-bold text-danger">
+                      {{ compra.totalCompra | currency: "S/. " }}
+                    </td>
+                    <td class="text-center">
+                      <span
+                        class="badge rounded-pill fw-semibold px-3"
+                        [ngClass]="
+                          estadoBadgeClass[normalizarEstado(compra.estado)]
+                        "
+                      >
+                        {{ compra.estado }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              } @else {
+                <tr>
+                  <td colspan="7">
+                    <app-empty-results
+                      [visible]="true"
+                      text="No se encontraron compras confirmadas."
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </c-card-body>
+      </c-card>
+    </c-tab-panel>
+    <!-- Fin de panel de compras confirmadas -->
+
+    <!-- Tabla de compras pendientes -->
+    <c-tab-panel class="p-3" itemKey="pendientes">
+      <c-card class="mb-4 shadow-sm border-0 rounded-4">
+        <c-card-header>
+          <small><strong>🛒 Compras pendientes</strong></small>
+        </c-card-header>
+
+        <c-card-body>
+          <table
+            cTable
+            [hover]="true"
+            [striped]="true"
+            [responsive]="true"
+            class="mb-0 align-middle"
+          >
+            <thead class="text-muted text-uppercase small">
+              <tr>
+                <th class="text-center">Código</th>
+                <th class="text-center">Fecha</th>
+                <th class="text-center">Usuario</th>
+                <th class="text-center">Estado</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @if (loading) {
+                <tr>
+                  <td colspan="6">
+                    <app-loading-spinner
+                      [visible]="true"
+                      text="Cargando compras..."
+                    >
+                    </app-loading-spinner>
+                  </td>
+                </tr>
+              } @else if (comprasPendientes.length > 0) {
+                @for (compra of comprasPendientes; track compra.idCompra) {
+                  <tr>
+                    <td class="text-center">{{ compra.codCompra }}</td>
+                    <td class="text-center">
+                      {{ compra.fechaCarrito | date: "dd/MM/yyyy HH:mm" }}
+                    </td>
+                    <td class="text-center">{{ compra.usuario }}</td>
+                    <td class="text-center">
+                      <span
+                        class="badge rounded-pill fw-semibold px-3"
+                        [ngClass]="
+                          estadoBadgeClass[normalizarEstado(compra.estado)]
+                        "
+                      >
+                        {{ compra.estado }}
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      <button
+                        class="btn btn-light btn-sm"
+                        cTooltip="Ver detalle"
+                        (click)="mostrarModalCompra(compra)"
+                      >
+                        <img src="assets/icons/eye-open.svg" width="20" />
+                      </button>
+                    </td>
+                  </tr>
+                }
+              } @else {
+                <tr>
+                  <td colspan="7">
+                    <app-empty-results
+                      [visible]="true"
+                      text="No se encontraron compras pendientes."
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </c-card-body>
+      </c-card>
+    </c-tab-panel>
+
+    <!-- Tabla de compras anuladas -->
+    <c-tab-panel class="p-3" itemKey="anuladas">
+      <c-card class="mb-4 shadow-sm border-0 rounded-4">
+        <!-- Titulo del card -->
+        <c-card-header>
+          <!-- TODO: Aqui colocar un filtro -->
+          <small><strong>📦 Compras anuladas</strong></small>
+        </c-card-header>
+        <!-- Fin de titulo del card -->
+
+        <!-- Cuerpo del card -->
+        <c-card-body>
+          <!-- Tabla de compras anuladas -->
+          <table
+            cTable
+            [hover]="true"
+            [striped]="true"
+            [responsive]="true"
+            class="mb-0 align-middle"
+          >
+            <!-- Cabecera de la tabla -->
+            <thead class="text-muted text-uppercase small">
+              <tr>
+                <th class="text-center">Acciones</th>
+                <th class="text-center">Código</th>
+                <th class="text-center">Fecha</th>
+                <th class="text-center">Usuario</th>
+                <th class="text-end">Total</th>
+                <th class="text-center">Estado</th>
+              </tr>
+            </thead>
+            <!-- Fin de cabecera de la tabla -->
+
+            <!-- Cuerpo de la tabla -->
+            <tbody>
+              @if (loading) {
+                <tr>
+                  <td colspan="6">
+                    <app-loading-spinner
+                      [visible]="true"
+                      text="Cargando compras..."
+                    />
+                  </td>
+                </tr>
+              } @else if (comprasRealizadas.length > 0) {
+                @for (compra of comprasRealizadas; track compra.idCompra) {
+                  <tr>
+                    <td class="text-center">
+                      <div
+                        class="d-flex justify-content-center align-items-center gap-2"
+                      >
+                        <!-- Botón ver detalle -->
+                        <button
+                          class="btn btn-light btn-sm"
+                          cTooltip="Ver detalle"
+                          (click)="mostrarModalCompra(compra)"
+                        >
+                          <img src="assets/icons/eye-open.svg" width="20" />
+                        </button>
+                      </div>
+                    </td>
+
+                    <td class="text-center">{{ compra.codCompra }}</td>
+                    <td class="text-center">
+                      {{ compra.fechaCompra | date: "dd/MM/yyyy HH:mm" }}
+                    </td>
+                    <td class="text-center">{{ compra.usuario }}</td>
+                    <td class="text-end fw-bold text-danger">
+                      {{ compra.totalCompra | currency: "S/. " }}
+                    </td>
+                    <td class="text-center">
+                      <span
+                        class="badge rounded-pill fw-semibold px-3"
+                        [ngClass]="
+                          estadoBadgeClass[normalizarEstado(compra.estado)]
+                        "
+                      >
+                        {{ compra.estado }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              } @else {
+                <tr>
+                  <td colspan="7">
+                    <app-empty-results
+                      [visible]="true"
+                      text="No se encontraron compras anuladas."
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </c-card-body>
+      </c-card>
+    </c-tab-panel>
+    <!-- Fin de tabla de compras anuladas -->
+  </c-tabs-content>
+</c-tabs>

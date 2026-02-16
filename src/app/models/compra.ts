@@ -19,3 +19,6 @@ export interface Compra {
 
   detalles: DetalleCompra[];
 }
+
+ export type TabCompra = 'confirmadas' | 'pendientes' | 'anuladas';
+

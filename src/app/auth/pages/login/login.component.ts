@@ -111,7 +111,7 @@ export class LoginComponent implements OnInit {
         this.notify.warning(
           'Tu sesión ha expirado. Por favor vuelve a iniciar sesión.',
         );
-        console.warn('Sesión expirada detectada');
+        this.logger.warn('Sesión expirada detectada');
       }
     });
   }
