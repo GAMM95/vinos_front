@@ -11,19 +11,20 @@ import { IdleService } from '../../../core/services/idle.service';
 import { jwtDecode } from 'jwt-decode';
 import { Rol } from '../../../models/enum/rol';
 import { PerfilService } from '../../../services/sistema/perfil/perfil.service';
-import { ComprasService } from '../../../services/compras/compras.service';
+import { ComprasService } from '../../../services/logistica/compras/compras.service';
 interface JwtPayload {
   exp: number; // fecha de expiración en segundos desde epoch
 }
-
 @Injectable({
   providedIn: 'root',
 })
 export class LoginService {
+
   private baseUrl = `${environment.apiUrl}/auth`;
   private tokenKey = 'token';
   private userKey = 'usuario';
   private loggedIn$ = new BehaviorSubject<boolean>(false);
+  private loginInProgress = false;
 
   constructor(
     private http: HttpClient,
@@ -33,80 +34,79 @@ export class LoginService {
     private perfilService: PerfilService,
     private comprasService: ComprasService,
   ) {
-    this.loggedIn$.next(this.validarToken());
+    const valido = this.validarToken();
+    this.loggedIn$.next(valido);
+
+    if (valido) {
+      // Si refrescan la página con sesión activa
+      this.idl.start(() => this.logout());
+    }
   }
 
-  // Login
+  // --------------------
+  // LOGIN
+  // --------------------
   login(data: Login) {
-    this.logger.debug('📩 [LoginService] Intentando autenticación...', data);
+    this.loginInProgress = true;
+    this.loggedIn$.next(false);
 
     return this.http.post<ResponseVO>(`${this.baseUrl}/login`, data).pipe(
-      tap((res) => {
-        // Mostrar siempre el mensaje del backend
-        this.logger.info('📨 Mensaje backend: ', res.message);
-      }),
-      map((res) => {
+      tap(res => this.logger.info('📨 Backend:', res.message)),
+      map(res => {
         if (res.success && res.data?.accessToken) {
-          // Persistencia minima
+
           localStorage.setItem(this.tokenKey, res.data.accessToken);
           localStorage.setItem(this.userKey, JSON.stringify(res.data.usuario));
 
-          // Estado en memoria
           this.perfilService.setUsuario(res.data.usuario);
+          this.comprasService.inicializarCarrito();
           this.loggedIn$.next(true);
 
-          // 🔥 INICIALIZAR CARRITO DEL USUARIO
-          this.comprasService.inicializarCarrito();
+          // INICIAR CONTROL DE INACTIVIDAD
+          this.idl.start(() => this.logout());
 
-          // Iniciar control de inactividad
-          this.idl.start(() => {
-            this.logout();
-          });
+          this.loginInProgress = false;
           return { success: true, message: res.message };
-        } else {
-          return {
-            success: false,
-            message: res.message || 'Credenciales incorrectas',
-          };
         }
+
+        this.loginInProgress = false;
+        return { success: false, message: res.message || 'Credenciales incorrectas' };
       }),
-      catchError((err) => {
-        this.logger.error('❌ [LoginService] Error en el login:', err);
-
-        // Si el backend envía una respuesta con mensaje, la usamos
-        if (err.error && err.error.message) {
-          return of({
-            success: false,
-            message: err.error.message,
-          });
-        }
-
-        // Si no hay mensaje del backend, es un error real de conexión
+      catchError(err => {
+        this.loginInProgress = false;
+        this.logger.error('❌ Login error:', err);
         return of({
           success: false,
-          message: 'Error de conexión con el servidor',
+          message: err.error?.message || 'Error de conexión',
         });
-      }),
+      })
     );
   }
 
-  // Logout
-  logout() {
-    this.logger.info('🚪 [LoginService] Cerrando sesión...');
-    this.idl.stop(); // Detiene el control de inactividad
-    // Limpieza de memoria
+  get isLoginInProgress(): boolean {
+    return this.loginInProgress;
+  }
+
+  // --------------------
+  // LOGOUT
+  // --------------------
+  logout(): void {
+    this.logger.info('🚪 Cerrando sesión');
+
+    this.idl.stop();
+
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
 
-    // Limpiar de estado  memoria
     this.perfilService.limpiarUsuario();
     this.loggedIn$.next(false);
 
-    // Navegar a la página de login
     this.router.navigate(['/login']);
   }
 
-  // Obtener token
+  // --------------------
+  // TOKEN
+  // --------------------
   obtenerToken(): string | null {
     return localStorage.getItem(this.tokenKey);
   }
@@ -123,65 +123,54 @@ export class LoginService {
     }
   }
 
-  // Estado de sesión
+  // --------------------
+  // ESTADO
+  // --------------------
   estaLogeado(): boolean {
     const estado = this.validarToken();
+
+    if (!estado) {
+      this.idl.stop(); 
+    }
+
     this.loggedIn$.next(estado);
-    this.logger.debug('🔎 [LoginService] Estado de sesión:', estado);
     return estado;
   }
 
-  // Obtener usuario
-  obtenerUsuario(): Usuario | null {
-    const user = localStorage.getItem(this.userKey);
-    const usuario = user ? (JSON.parse(user) as Usuario) : null;
-    this.logger.debug('👤 [LoginService] Usuario actual:', usuario);
-    return usuario;
-  }
-
-  // Observable para otros componentes
   getLoggedIn$() {
     return this.loggedIn$.asObservable();
   }
 
-  // Obtener rol del usuario
-  obtenerRol(): Rol | null {
+  // --------------------
+  // USUARIO / ROL
+  // --------------------
+  obtenerUsuario(): Usuario | null {
     const user = localStorage.getItem(this.userKey);
-    const usuario = user ? (JSON.parse(user) as Usuario) : null;
-    return usuario?.rol ?? null;
+    return user ? JSON.parse(user) as Usuario : null;
   }
 
-  // Validar si es administrador
+  obtenerRol(): Rol | null {
+    return this.obtenerUsuario()?.rol ?? null;
+  }
+
   esAdministrador(): boolean {
     return this.obtenerRol() === Rol.Administrador;
   }
 
-  // login.service.ts
-  // -----------------
-
-  // Solicitar recuperación de contraseña (envía email)
+  // --------------------
+  // RECUPERACIÓN PASSWORD
+  // --------------------
   solicitarRecuperacion(email: string) {
-    this.logger.debug(
-      '📩 [LoginService] Solicitando recuperación de contraseña...',
-      { email },
-    );
     return this.http
       .post<ResponseVO>(`${this.baseUrl}/password/recuperar`, { email })
       .pipe(
-        tap((res) =>
-          this.logger.info('📨 Mensaje backend recuperación:', res.message),
-        ),
-        map((res) => ({
-          success: res.success,
-          message: res.message,
-        })),
-        catchError((err) => {
-          this.logger.error('❌ Error en solicitarRecuperacion', err);
-          return of({
+        map(res => ({ success: res.success, message: res.message })),
+        catchError(err =>
+          of({
             success: false,
-            message: err.error?.message || 'Error de conexión con el servidor',
-          });
-        }),
+            message: err.error?.message || 'Error de conexión',
+          })
+        )
       );
   }
 }

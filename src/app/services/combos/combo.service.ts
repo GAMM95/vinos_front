@@ -11,6 +11,7 @@ import { VinoCbo } from '../../models/dropdowns/vinoCbo';
 import { PresentacionCbo } from '../../models/dropdowns/presentacionCbo';
 import { PresentacionChk } from '../../models/dropdowns/presentacionChk';
 import { ProveedorCbo } from '../../models/dropdowns/ProveedorCbo';
+import { UsuarioCbo } from '../../models/dropdowns/usuarioCbo';
 
 @Injectable({
   providedIn: 'root',
@@ -133,5 +134,18 @@ export class ComboService {
         return of([]);
       }),
     );
+  }
+
+  /** Combo de usuarios */
+  listarComboUsuarios() {
+    return this.http
+      .get<ResponseVO<UsuarioCbo[]>>(`${this.baseUrl}/usuario`)
+      .pipe(
+        map((res) => res.data as UsuarioCbo[]),
+        catchError((err) => {
+          this.logger.error('❌ [ComboService] listarComboUsuarios:', err);
+          return of([]);
+        }),
+      );
   }
 }

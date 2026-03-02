@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from '../../../environments/environment';
-import { LoggerService } from '../../core/services/logger.service';
-import { Compra } from '../../models/compra';
-import { ResponseVO } from '../../core/models/response-vo.model';
+import { environment } from '../../../../environments/environment';
+import { LoggerService } from '../../../core/services/logger.service';
+import { Compra } from '../../../models/compra';
+import { ResponseVO } from '../../../core/models/response-vo.model';
 import { BehaviorSubject, catchError, map, of, tap } from 'rxjs';
-import { ProductoCarritoView } from '../../models/views/productosCarritoView';
-import { compraView } from '../../models/views/compraView';
+import { ProductoCarritoView } from '../../../models/views/productosCarritoView';
+import { compraView } from '../../../models/views/compraView';
 
 @Injectable({
   providedIn: 'root',
@@ -25,7 +25,7 @@ export class ComprasService {
   constructor(
     private http: HttpClient,
     private logger: LoggerService,
-  ) {}
+  ) { }
 
   // 🔄 INICIALIZAR CARRITO DEL USUARIO LOGUEADO
   inicializarCarrito(): void {
@@ -123,6 +123,24 @@ export class ComprasService {
     this.listarProductosCarrito().subscribe();
   }
 
+
+  /** Cambiar estado: cerrar o reconfirmar compra */
+  cambiarEstadoCompra(idCompra: number, cerrada: boolean) {
+    return this.http
+      .patch<ResponseVO>(`${this.baseUrl}/${idCompra}/estado?cerrada=${cerrada}`, {})
+      .pipe(
+        tap((res) => this.logger.info(`🔄 [ComprasService] ${res.message}`)),
+        catchError((err) => {
+          this.logger.error('❌ [ComprasService] cambiarEstadoCompra:', err);
+          return of({
+            success: false,
+            message: err.error?.message || 'Error al cambiar estado',
+            data: null,
+          });
+        })
+      );
+  }
+
   /** Contar productos del carrito */
   private contarProductosCarrito() {
     return this.http
@@ -162,6 +180,7 @@ export class ComprasService {
     costoEnvioAgencia: number;
     costoTransporte: number;
     observaciones?: string;
+    metodoPago: string;
   }) {
     return this.http.post<ResponseVO>(this.baseUrl, payload).pipe(
       tap((res) => {
@@ -233,12 +252,7 @@ export class ComprasService {
     pagina = 1,
     limite = 5,
   ) {
-    const params = {
-      fechaInicio,
-      fechaFin,
-      pagina,
-      limite,
-    };
+    const params = { fechaInicio, fechaFin, pagina, limite };
 
     return this.http
       .get<ResponseVO<compraView[]>>(`${this.baseUrl}/user/filtrar`, { params })
@@ -258,12 +272,19 @@ export class ComprasService {
       );
   }
 
+  /** Filtrar compras por usuario y fechas */
   filtrarComprasPorUsuarioYFechas(
     idUsuario?: number,
     fechaInicio?: string,
     fechaFin?: string,
+    pagina = 1,
+    limite = 5,
   ) {
-    const params: any = {};
+    const params: any = {
+      pagina,
+      limite,
+    };
+
     if (idUsuario) params.idUsuario = idUsuario;
     if (fechaInicio) params.fechaInicio = fechaInicio;
     if (fechaFin) params.fechaFin = fechaFin;
@@ -271,16 +292,22 @@ export class ComprasService {
     return this.http
       .get<ResponseVO<compraView[]>>(`${this.baseUrl}/filtrar`, { params })
       .pipe(
-        map((res) => res.data ?? []),
-        tap((res) =>
-          this.logger.info(`📄 Compras filtradas admin: ${res.length}`),
-        ),
         catchError((err) => {
           this.logger.error('❌ Error filtrarComprasPorUsuarioYFechas:', err);
-          return of([]);
+
+          return of({
+            success: false,
+            message: err?.error?.message || 'Error al filtrar compras',
+            data: [],
+            pagina,
+            limite,
+            totalPaginas: 1,
+            totalRegistros: 0,
+          } as ResponseVO<compraView[]>);
         }),
       );
   }
+
 
   /** Listar los detalles de las compras de cada usuario logueado */
   obtenerDetalleCompraUsuario(idCompra: number) {

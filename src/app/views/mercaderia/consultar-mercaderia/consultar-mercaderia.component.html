@@ -1,0 +1,150 @@
+<!-- Panel informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="stockDetallado.length" [error]="errorMessage"
+  infoText="Consulta los stocks ingresados al almacén tras cerrar una compra. Puedes ver el detalle de cada producto, así como los resúmenes por vino y por origen."
+  emptyText="No hay stocks registrados actualmente. Comienza cerrando una compra para registrar productos."
+  emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de panel informativo- -->
+
+<div class="container mt-4">
+  <h2 class="mb-4 text-center">Stock del Almacén</h2>
+
+  <!-- Card de stock detallado -->
+  <c-card class="mb-4 shadow-sm border-0 rounded-4">
+    <c-card-header class="d-flex align-items-center justify-content-between">
+      <small>Detalle de productos en el almacén</small>
+    </c-card-header>
+
+    <c-card-body>
+      <!-- Tabla desktop -->
+      <div class="d-none d-md-block">
+        <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+          <thead class="text-muted small">
+            <tr>
+              <th class="text-center">Origen</th>
+              <th class="text-center">Vino</th>
+              <th class="text-center">Presentación</th>
+              <th class="text-end">Cantidad</th>
+              <th class="text-end">Total Litros</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="loading">
+              <td colspan="5">
+                <app-loading-spinner [visible]="true" text="Cargando stock..."></app-loading-spinner>
+              </td>
+            </tr>
+
+            <tr *ngFor="let item of stockDetallado">
+              <td class="text-center">
+                <span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[item.origen]">
+                  {{ origenVinoLabel[item.origen] }}
+                </span>
+              </td>
+              <td class="text-center">{{ item.nombreVino }}</td>
+              <td class="text-center">{{ item.presentacion }}</td>
+              <td class="text-end">{{ item.totalUnidades }} u.</td>
+              <td class="text-end">{{ item.totalLitros }} litros</td>
+            </tr>
+
+            <tr *ngIf="!loading && stockDetallado.length === 0">
+              <td colspan="5">
+                <app-empty-results [visible]="true"
+                  text="No han llegado nuevos productos al almacén."></app-empty-results>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cards responsive mobile -->
+      <div class="d-md-none">
+
+        <!-- Si hay productos -->
+        <ng-container *ngIf="!loading && stockDetallado.length > 0; else emptyMobile">
+          <c-card *ngFor="let item of stockDetallado" class="mb-3 shadow-sm rounded-4 bg-body-tertiary">
+            <c-card-body>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong>{{ item.nombreVino }}</strong>
+                <span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[item.origen]">
+                  {{ origenVinoLabel[item.origen] }}
+                </span>
+              </div>
+              <div class="small text-muted mb-1">Presentación: {{ item.presentacion }}</div>
+              <div class="small">
+                Cantidad: <strong>{{ item.totalUnidades }} u.</strong><br>
+                Total Litros: <strong>{{ item.totalLitros }} litros</strong>
+              </div>
+            </c-card-body>
+          </c-card>
+        </ng-container>
+
+        <!-- Spinner mientras carga -->
+        <div *ngIf="loading" class="d-flex justify-content-center py-3">
+          <app-loading-spinner [visible]="true" text="Cargando stock..."></app-loading-spinner>
+        </div>
+
+        <!-- Sin resultados -->
+        <ng-template #emptyMobile>
+          <app-empty-results [visible]="true" text="No han llegado nuevos productos al almacén."></app-empty-results>
+        </ng-template>
+
+      </div>
+    </c-card-body>
+  </c-card>
+
+  <!-- Card de resumen por Vino -->
+  <c-card *ngIf="stockPorVino.length > 0" class="mb-4 shadow-sm border-0 rounded-4">
+    <!-- Cabecera del card -->
+    <c-card-header class="d-flex align-items-center justify-content-between rounded-top">
+      <small class="fw-semibold">Resumen de Stock por Vino</small>
+    </c-card-header>
+
+    <!-- Cuerpo del card -->
+    <c-card-body>
+      <div class="row g-3 justify-content-center">
+        <div *ngFor="let vino of stockPorVino" class="col-md-4 col-sm-6">
+          <c-card class="h-100 shadow-sm border rounded-3 bg-body-tertiary">
+            <c-card-body class="d-flex flex-column justify-content-between">
+              <h5 class="card-title text-center text-truncate">{{ vino.nombreVino }}</h5>
+              <p class="card-text text-center mb-2 text-muted">
+                Origen:
+                <span class="badge rounded-pill fw-semibold px-3 py-1" [ngClass]="origenBadgeClass[vino.origen]">
+                  {{ origenVinoLabel[vino.origen] }}
+                </span>
+              </p>
+              <p class="card-text text-center mb-0 text-muted"> Total:
+                <span> <strong>{{ vino.totalLitros }}</strong> litros</span>
+              </p>
+            </c-card-body>
+          </c-card>
+        </div>
+      </div>
+    </c-card-body>
+  </c-card>
+
+  <!-- Card de resumen porOrigen -->
+  <c-card *ngIf="stockPorOrigen.length > 0" class="mb-4 shadow-sm border-0 rounded-4">
+    <c-card-header class="d-flex align-items-center justify-content-between">
+      <small>Resumen de Stock por Origen</small>
+    </c-card-header>
+    <c-card-body>
+      <!-- Resumen por Origen -->
+      <div class="row g-3 justify-content-center">
+        <div *ngFor="let origen of stockPorOrigen" class="col-md-3 col-sm-6">
+          <c-card class="bg-body-tertiary shadow-sm text-center h-100">
+            <c-card-body>
+              <h6 class="card-subtitle mb-2 text-muted">
+                <span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[origen.origen]">
+                  {{ origenVinoLabel[origen.origen] }}
+                </span>
+              </h6>
+              <p class="card-text fw-bold">{{ origen.totalLitros }} litros</p>
+            </c-card-body>
+          </c-card>
+        </div>
+      </div>
+    </c-card-body>
+  </c-card>
+
+</div>

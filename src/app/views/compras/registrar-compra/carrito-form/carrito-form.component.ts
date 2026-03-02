@@ -15,7 +15,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { VinoCompraView } from '../../../../models/views/vinoCompraView';
 import { LoggerService } from '../../../../core/services/logger.service';
-import { ComprasService } from '../../../../services/compras/compras.service';
+import { ComprasService } from '../../../../services/logistica/compras/compras.service';
 import { Compra } from '../../../../models/compra';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
 

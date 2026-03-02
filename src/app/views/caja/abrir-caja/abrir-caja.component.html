@@ -1,0 +1,176 @@
+<!-- Modal para ver mis movimientos de cada caja -->
+<c-modal size="lg" [(visible)]="modalMovimientosView" alignment="center" id="modalMovimientosView">
+  <!-- Titulo del modal -->
+  <c-modal-header>
+    <h5 cModalTitle>
+      Movimientos de la <strong>{{cajaMovimiento?.codCaja}}</strong>
+    </h5>
+  </c-modal-header>
+  <!-- Fin del titulo -->
+
+  <!-- Cuerpo del modal -->
+  <c-modal-body>
+    <app-detalle-movimientos *ngIf="cajaMovimiento" [caja]="cajaMovimiento!"
+      (close)="cerrarModalMovimientos()"></app-detalle-movimientos>
+  </c-modal-body>
+  <!-- Fin del cuerpo -->
+
+  <!-- Footer del modal -->
+  <c-modal-footer>
+    <!-- Boton cerrar -->
+    <button cButton color="secondary" (click)="cerrarModalMovimientos()">
+      Cerrar
+    </button>
+    <!-- Fin de boton cerrar -->
+  </c-modal-footer>
+  <!-- Fin del footer -->
+</c-modal>
+<!-- Fin del modal -->
+
+<!-- Confirmación de cerrar caja -->
+<app-confirm-dialog [visible]="mostrarConfirmCerrar" title="Cerrar caja"
+  [message]="'¿Desea cerrar la ' + cajaACerrar?.codCaja + '?'" confirmText="Cerrar" confirmColor="danger"
+  [loading]="loadingCerrar" (confirm)="cerrarCaja()" (cancel)="resetConfirmCerrar()">
+</app-confirm-dialog>
+<!-- Fin confirmación de cerrar caja -->
+
+<!-- Informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="totalRegistros" [error]="errorMessage"
+  infoText="Desde aquí podrás abrir una nueva caja para iniciar tus operaciones de compra y venta del día."
+  emptyText="No hay información de cajas para mostrar. Debe abrir una nueva caja para comenzar."
+  emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de informativo -->
+
+<!-- Loading -->
+<app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+<!-- Contenido principal -->
+<div class="container-fluid mt-4 px-0" *ngIf="!loading && !errorMessage">
+
+  <!-- FORMULARIO APERTURA -->
+  <div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+      <c-card class="shadow-sm border-0 rounded-4">
+
+        <c-card-header class="d-flex align-items-center">
+          <small class="fw-semibold">Apertura de nueva caja diaria</small>
+        </c-card-header>
+
+        <c-card-body [formGroup]="formCaja">
+          <!-- Codigo de caja disabled -->
+          <div class="mb-2">
+            <div class="form-floating">
+              <input type="text" class="form-control text-center" [value]="codigoCaja" readonly disabled />
+              <label>Nueva caja</label>
+            </div>
+          </div>
+
+          <!-- Selector de sucursal solo para admin -->
+          <div class="mb-2" *ngIf="formCaja.get('idSucursal')">
+            <div class="form-floating">
+              <select class="form-select" formControlName="idSucursal">
+                <option value="">Seleccione...</option>
+                @for (s of sucursales; track s.idSucursal) {
+                <option [value]="s.idSucursal">{{ s.nombreSucursal }}</option>
+                }
+              </select>
+              <label>Sucursal</label>
+            </div>
+          </div>
+
+          <!-- Monto Inicial -->
+          <div class="mb-2">
+            <div class="form-floating">
+              <input type="number" class="form-control" id="floatingMontoInicial" formControlName="montoInicial"
+                step="0.1" min="0" placeholder="Monto inicial (S/.)" />
+              <label for="floatingMontoInicial">Monto inicial (S/.)</label>
+            </div>
+          </div>
+
+          <!-- Boton de apertura de caja -->
+          <button class="btn btn-primary w-100 mt-3" type="button" (click)="abrirCaja()">
+            Aperturar Caja
+          </button>
+
+        </c-card-body>
+      </c-card>
+    </div>
+  </div>
+
+  <!-- TABLA CAJA APERTURADA -->
+  <div class="mt-4" *ngIf="totalRegistros > 0">
+
+    <c-card class="mb-4 shadow-sm border-0 rounded-4">
+      <c-card-header class="d-flex align-items-center justify-content-between">
+        <small>Última caja abierta</small>
+      </c-card-header>
+
+      <c-card-body>
+        <!-- Tabla para desktop -->
+        <div class="d-none d-md-block">
+          <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+            <thead class="text-muted small">
+              <tr>
+                <th class="text-center">Código</th>
+                <th class="text-center">Monto Inicial</th>
+                <th class="text-center">Fecha Apertura</th>
+                <th class="text-center">Fecha Cierre</th>
+                <th class="text-center">Saldo Inicial</th>
+                <th class="text-center">Saldo Actual</th>
+                <th class="text-center">Saldo Final</th>
+                <th class="text-center">Estado</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let caja of cajaView; trackBy: trackByCaja">
+                <td class="text-center">{{ caja.codCaja }}</td>
+                <td class="text-center">S/ {{ caja.saldoInicial | number:'1.2-2' }}</td>
+                <td class="text-center">
+                  <span>{{ caja.fechaApertura | date:'dd MMM yyyy' }}</span><br>
+                  <small>{{ caja.fechaApertura | date:'HH:mm' }}</small>
+                </td>
+                <td class="text-center">
+                  <span *ngIf="caja.fechaCierre">{{ caja.fechaCierre | date:'dd MMM yyyy' }}</span>
+                  <span *ngIf="!caja.fechaCierre">—</span><br>
+                  <small *ngIf="caja.fechaCierre">{{ caja.fechaCierre | date:'HH:mm' }}</small>
+                </td>
+                <td class="text-center">S/ {{ caja.saldoInicial | number:'1.2-2' }}</td>
+                <td class="text-center">S/ {{ caja.saldoActual | number:'1.2-2' }}</td>
+                <td class="text-center">
+                  {{ caja.saldoFinal !== null ? ('S/ ' + (caja.saldoFinal | number:'1.2-2')) : '—' }}
+                </td>
+                <td class="text-center">
+                  <span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[caja.estado]">
+                    {{ EstadoCajaLabel[caja.estado] }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <div class="d-flex justify-content-center gap-2">
+                    <button class="btn btn-light btn-sm" cTooltip="Ver movimientos" cTooltipPlacement="top"
+                      (click)="visualizarMovimientos(caja)">
+                      <img src="assets/icons/eye-open.svg" width="20" />
+                    </button>
+
+                    <button class="btn btn-warning btn-sm" cTooltip="Cerrar caja" cTooltipPlacement="top"
+                      (click)="mostrarConfirmacionCerrar(caja)">
+                      <svg cIcon name="cilX"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Fin de tabla para desktop -->
+
+      </c-card-body>
+    </c-card>
+  </div>
+</div>
+
+<!-- Estado vacío -->
+<app-empty-results *ngIf="!loading && !errorMessage && totalRegistros === 0" text="Aún no se ha abierto ninguna caja."
+  image="./assets/images/empty-box.png">
+</app-empty-results>

@@ -1,16 +1,8 @@
 <!-- Confirmación de eliminar producto -->
-<app-confirm-dialog
-  [visible]="mostrarConfirmEliminar"
-  title="Eliminar producto"
-  [message]="
+<app-confirm-dialog [visible]="mostrarConfirmEliminar" title="Eliminar producto" [message]="
     '¿Desea eliminar el producto ' + productoAEliminar?.nombreVino + '?'
-  "
-  confirmText="Eliminar"
-  confirmColor="danger"
-  [loading]="loadingEliminar"
-  (confirm)="confirmarEliminarProducto()"
-  (cancel)="resetConfirmEliminar()"
->
+  " confirmText="Eliminar" confirmColor="danger" [loading]="loadingEliminar" (confirm)="confirmarEliminarProducto()"
+  (cancel)="resetConfirmEliminar()">
 </app-confirm-dialog>
 <!-- Fin confirmación de eliminar producto -->
 
@@ -19,34 +11,23 @@
     <!-- 🛒 Panel izquierdo -->
     <div class="col-md-8">
       <div
-        class="d-flex flex-column flex-md-row align-items-center align-items-md-center justify-content-center justify-content-md-between mb-2"
-      >
+        class="d-flex flex-column flex-md-row align-items-center align-items-md-center justify-content-center justify-content-md-between mb-2">
         <h5 class="m-0 text-center text-md-start">
           🛒 Carrito
-          <span class="text-muted"
-            >({{ vinosSeleccionados.length }} productos)</span
-          >
+          <span class="text-muted">({{ vinosSeleccionados.length }} productos)</span>
         </h5>
-        <button
-          class="btn btn-secondary mt-2 mt-md-0"
-          (click)="seguirComprando()"
-        >
+        <button class="btn btn-secondary mt-2 mt-md-0" (click)="seguirComprando()">
           Seguir comprando
         </button>
       </div>
 
       <!-- Carga con spinner -->
-      <app-loading-spinner
-        [visible]="loading"
-        text="Cargando vinos..."
-      ></app-loading-spinner>
+      <app-loading-spinner [visible]="loading" text="Cargando vinos..."></app-loading-spinner>
       <!-- Fin de la carga con spinner -->
 
       <!-- Sin resultados -->
-      <app-empty-results
-        [visible]="!loading && vinosSeleccionados.length === 0"
-        text="No se encontraron productos en el carrito."
-      >
+      <app-empty-results [visible]="!loading && vinosSeleccionados.length === 0"
+        text="No se encontraron productos en el carrito.">
       </app-empty-results>
       <!-- Fin de sin resultados -->
 
@@ -82,37 +63,23 @@
               </div>
 
               <!-- Controles -->
-              <div
-                class="d-flex justify-content-md-end justify-content-start align-items-center gap-2"
-              >
-                <button
-                  class="btn btn-outline-secondary btn-sm"
-                  (click)="decrementarCantidad(vino)"
-                  [disabled]="vino.cantidad <= 1"
-                >
+              <div class="d-flex justify-content-md-end justify-content-start align-items-center gap-2">
+                <button class="btn btn-outline-secondary btn-sm" (click)="decrementarCantidad(vino)"
+                  [disabled]="vino.cantidad <= 1">
                   −
                 </button>
 
-                <span
-                  class="fw-bold px-3 py-1 border rounded text-center"
-                  style="min-width: 42px"
-                >
+                <span class="fw-bold px-3 py-1 border rounded text-center" style="min-width: 42px">
                   {{ vino.cantidad }}
                 </span>
 
-                <button
-                  class="btn btn-outline-secondary btn-sm"
-                  (click)="incrementarCantidad(vino)"
-                >
+                <button class="btn btn-outline-secondary btn-sm" (click)="incrementarCantidad(vino)">
                   +
                 </button>
 
                 <!-- Boton eliminar -->
-                <button
-                  class="btn btn-outline-danger btn-sm ms-2"
-                  (click)="mostrarConfirmacionEliminar(vino)"
-                  title="Eliminar producto"
-                >
+                <button class="btn btn-outline-danger btn-sm ms-2" (click)="mostrarConfirmacionEliminar(vino)"
+                  title="Eliminar producto">
                   <svg cIcon name="cilTrash"></svg>
                 </button>
                 <!-- Fin de boton eliminar -->
@@ -135,15 +102,8 @@
           <!-- Costo de embalaje -->
           <div class="mb-2">
             <div class="form-floating">
-              <input
-                type="number"
-                class="form-control"
-                id="floatingCostoEmbalaje"
-                formControlName="embalaje"
-                step="0.1"
-                min="0"
-                placeholder="Costo de embalaje"
-              />
+              <input type="number" class="form-control" id="floatingCostoEmbalaje" formControlName="embalaje" step="0.1"
+                min="0" placeholder="Costo de embalaje" />
               <label for="floatingCostoEmbalaje">Costo de embalaje</label>
             </div>
           </div>
@@ -151,33 +111,17 @@
           <!-- Costo envío de agencia -->
           <div class="mb-2">
             <div class="form-floating">
-              <input
-                type="number"
-                class="form-control"
-                id="floatingCostoEnvioAgencia"
-                formControlName="agencia"
-                step="0.1"
-                min="0"
-                placeholder="Costo de envío por agencia"
-              />
-              <label for="floatingCostoEnvioAgencia"
-                >Costo de envío por agencia</label
-              >
+              <input type="number" class="form-control" id="floatingCostoEnvioAgencia" formControlName="agencia"
+                step="0.1" min="0" placeholder="Costo de envío por agencia" />
+              <label for="floatingCostoEnvioAgencia">Costo de envío por agencia</label>
             </div>
           </div>
 
           <!-- Costo de transporte -->
           <div class="mb-2">
             <div class="form-floating">
-              <input
-                type="number"
-                class="form-control"
-                id="floatingCostoTransporte"
-                formControlName="transporte"
-                step="0.1"
-                min="0"
-                placeholder="Costo de transporte"
-              />
+              <input type="number" class="form-control" id="floatingCostoTransporte" formControlName="transporte"
+                step="0.1" min="0" placeholder="Costo de transporte" />
               <label for="floatingCostoTransporte">Costo de transporte</label>
             </div>
           </div>
@@ -185,16 +129,41 @@
           <!-- Observaciones -->
           <div class="mb-2">
             <div class="form-floating">
-              <textarea
-                type="text"
-                class="form-control"
-                id="floatingObservaciones"
-                rows="8"
-                formControlName="observaciones"
-                placeholder="Observaciones"
-              >
+              <textarea type="text" class="form-control" id="floatingObservaciones" rows="8"
+                formControlName="observaciones" placeholder="Observaciones">
               </textarea>
               <label for="floatingObservaciones">Observaciones</label>
+            </div>
+          </div>
+
+          <div class="d-flex gap-4 mt-3 px-2">
+            <div>
+              <span class="text-muted small">Método de Pago:</span>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2">
+              <!-- Efectivo -->
+              <c-form-check>
+                <label cFormCheckLabel for="efectivo">
+                  <img src="assets/images/efectivo.png" alt="Efectivo" width="40" height="20">
+                </label>
+                <input cFormCheckInput type="radio" formControlName="metodoPago" [value]="MetodoPago.EFECTIVO"
+                  id="efectivo">
+              </c-form-check>
+
+              <c-form-check>
+                <label cFormCheckLabel for="yape">
+                  <img src="assets/images/yape.png" alt="Yape" width="20" height="20">
+                </label>
+                <input cFormCheckInput type="radio" formControlName="metodoPago" [value]="MetodoPago.YAPE" id="yape">
+              </c-form-check>
+
+              <c-form-check>
+                <label cFormCheckLabel for="plin">
+                  <img src="assets/images/plin.png" alt="Plin" width="20" height="20">
+                </label>
+                <input cFormCheckInput type="radio" formControlName="metodoPago" [value]="MetodoPago.PLIN" id="plin">
+              </c-form-check>
             </div>
           </div>
         </div>
@@ -237,10 +206,7 @@
             </strong>
           </div>
 
-          <button
-            class="btn btn-primary w-100 mt-3"
-            (click)="confirmarCompra()"
-          >
+          <button class="btn btn-primary w-100 mt-3" (click)="confirmarCompra()">
             Confirmar compra
           </button>
         </div>

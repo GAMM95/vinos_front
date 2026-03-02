@@ -1,0 +1,183 @@
+<!-- Modal para ver mis movimientos de cada caja -->
+<c-modal size="lg" [(visible)]="modalMovimientosView" alignment="center" id="modalMovimientosView">
+  <!-- Titulo del modal -->
+  <c-modal-header>
+    <h5 cModalTitle>
+      Movimientos de la <strong>{{cajaMovimiento?.codCaja}}</strong>
+    </h5>
+  </c-modal-header>
+  <!-- Fin del titulo -->
+
+  <!-- Cuerpo del modal -->
+  <c-modal-body>
+    <app-detalle-movimientos *ngIf="cajaMovimiento" [caja]="cajaMovimiento!"
+      (close)="cerrarModalMovimientos()"></app-detalle-movimientos>
+  </c-modal-body>
+  <!-- Fin del cuerpo -->
+
+  <!-- Footer del modal -->
+  <c-modal-footer>
+    <!-- Boton cerrar -->
+    <button cButton color="secondary" (click)="cerrarModalMovimientos()">
+      Cerrar
+    </button>
+    <!-- Fin de boton cerrar -->
+  </c-modal-footer>
+  <!-- Fin del footer -->
+</c-modal>
+<!-- Fin del modal -->
+
+<!-- Informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="totalRegistros" [error]="errorMessage"
+  infoText="Desde aquí podrás consultar, filtrar y revisar el estado de tus cajas registradas, así como ver el detalle de sus movimientos."
+  emptyText="No hay cajas que hayas aperturado. Intenta abrir una nueva." emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de informativo -->
+
+<!-- Contenido principal -->
+<div class="container mt-4">
+  <!-- Filtro por fechas -->
+  <div class="row mb-3">
+    <div class="col-12 col-lg-10 mx-auto">
+      <form [formGroup]="filtroFechasForm">
+        <!-- FILA PRINCIPAL -->
+        <div class="row g-2 align-items-end justify-content-center">
+
+          <!-- Fecha apertura -->
+          <div class="col-6 col-md-3">
+            <div class="form-floating">
+              <input type="date" class="form-control" id="fechaInicio" formControlName="fechaInicio"
+                placeholder="Desde" />
+              <label for="fechaInicio">Fecha apertura</label>
+            </div>
+          </div>
+
+          <!-- Fecha cierre -->
+          <div class="col-6 col-md-3">
+            <div class="form-floating">
+              <input type="date" class="form-control" id="fechaFin" formControlName="fechaFin" placeholder="Hasta" />
+              <label for="fechaFin">Fecha cierre</label>
+            </div>
+          </div>
+
+          <!-- Botón filtrar/recargar -->
+          <div class="col-12 col-md-auto d-flex justify-content-center justify-content-md-start ">
+            <!-- Tooltip solo en desktop -->
+            <span class="d-none d-md-inline" [cTooltip]="filtroAplicado ? 'Recargar tabla' : 'Filtrar cajas'"
+              cTooltipPlacement="bottom">
+              <button type="button" class="btn btn-md w-auto"
+                [ngClass]="filtroAplicado ? 'btn-outline-secondary' : 'btn-primary'"
+                (click)="filtroAplicado ? limpiarFiltros() : aplicarFiltroFechas()">
+                <svg cIcon [name]="filtroAplicado ? 'cil-reload' : 'cilFilter'"
+                  [class.icon-rotate]="filtroAplicado"></svg>
+              </button>
+            </span>
+
+            <!-- Mobile sin tooltip -->
+            <span class="d-inline d-md-none">
+              <button type="button" class="btn btn-md w-auto"
+                [ngClass]="filtroAplicado ? 'btn-outline-secondary' : 'btn-primary'"
+                (click)="filtroAplicado ? limpiarFiltros() : aplicarFiltroFechas()">
+                <svg cIcon [name]="filtroAplicado ? 'cil-reload' : 'cilFilter'"
+                  [class.icon-rotate]="filtroAplicado"></svg>
+              </button>
+            </span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- Fin de filtro por fechas -->
+
+  <!-- Card porincipal -->
+  <c-card class="mb-4 shadow-sm border-0 rounded-4">
+    <c-card-header>
+      <div class="d-flex align-items-center justify-content-between">
+        <small>Mis cajas</small>
+        <!-- Paginacion -->
+        <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+          [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+        </app-pagination>
+        <!-- Fin de paginacion -->
+      </div>
+    </c-card-header>
+
+    <c-card-body>
+      <!-- Tabla para desktop -->
+      <div class="d-none d-md-block">
+        <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+          <thead class="text-muted small">
+            <tr>
+              <th class="text-center d-none">idCaja</th>
+              <th class="text-center">Código</th>
+              <th class="text-center">Fecha apertura</th>
+              <th class="text-center">Fecha cierre</th>
+              <th class="text-center">Saldo inicial</th>
+              <th class="text-center">Saldo actual</th>
+              <th class="text-center">Saldo final</th>
+              <th class="text-center">Estado</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <!-- Loading -->
+            <tr *ngIf="loading">
+              <td colspan="9" class="text-center">
+                <app-loading-spinner [visible]="true" text="Cargando mis cajas..."></app-loading-spinner>
+              </td>
+            </tr>
+
+            <!-- Data -->
+            <tr *ngFor="let cajas of listaCajas">
+              <td class="text-center d-none">{{ cajas.idCaja }}</td>
+              <td class="text-center">{{ cajas.codCaja }}</td>
+              <td class="text-center">
+                <span>{{ cajas.fechaApertura | date:'dd MMM yyyy' }}</span>,
+                <small>{{ cajas.fechaApertura | date:'HH:mm' }}</small>
+              </td>
+              <td class="text-center">
+                <ng-container *ngIf="cajas.fechaCierre; else sinFechaCierre">
+                  <span>{{ cajas.fechaCierre | date:'dd MMM yyyy' }}</span>,
+                  <small>{{ cajas.fechaCierre | date:'HH:mm' }}</small>
+                </ng-container>
+                <ng-template #sinFechaCierre>
+                  <span>—</span>
+                </ng-template>
+              </td>
+              <td class="text-end">S/ {{ cajas.saldoInicial | number:'1.2-2' }}</td>
+              <td class="text-end">S/ {{ cajas.saldoActual | number:'1.2-2' }}</td>
+              <td class="text-end">
+                {{ cajas.saldoFinal !== null ? ('S/ ' + (cajas.saldoFinal | number:'1.2-2')) : '—' }}
+              </td>
+              <td class="text-center">
+                <span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[cajas.estado]">
+                  {{ EstadoCajaLabel[cajas.estado] }}
+                </span>
+              </td>
+              <td class="text-center">
+                <div class="d-flex justify-content-center gap-2">
+                  <!-- Boton de ver movimientos -->
+                  <button class="btn btn-light btn-sm" cTooltip="Ver movimientos"
+                    (click)="visualizarMovimientos(cajas)">
+                    <img src="assets/icons/eye-open.svg" width="20" />
+                  </button>
+                </div>
+
+              </td>
+            </tr>
+
+            <!-- Empty -->
+            <tr *ngIf="!loading && listaCajas.length === 0">
+              <td colspan="11" class="text-center">
+                <app-empty-results [visible]="true" text="No has abierto ninguna caja.">
+                </app-empty-results>
+              </td>
+            </tr>
+            <!-- Fin de la tabla -->
+          </tbody>
+        </table>
+      </div>
+    </c-card-body>
+  </c-card>
+</div>

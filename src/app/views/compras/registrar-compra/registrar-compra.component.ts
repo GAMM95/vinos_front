@@ -39,8 +39,8 @@ import { AppPaginationComponent } from '../../../shared/components/pagination/pa
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { Router } from '@angular/router';
 import { CarritoFormComponent } from './carrito-form/carrito-form.component';
-import { ComprasService } from '../../../services/compras/compras.service'
 import { NotificationService } from '../../../core/services/notification/notification.service';
+import { ComprasService } from '../../../services/logistica/compras/compras.service';
 @Component({
   selector: 'app-registrar-compra',
   standalone: true,

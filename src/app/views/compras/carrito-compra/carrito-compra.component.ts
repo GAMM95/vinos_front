@@ -1,18 +1,21 @@
 import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IconDirective } from '@coreui/icons-angular';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { LoggerService } from '../../../core/services/logger.service';
 import { ProductoCarritoView } from '../../../models/views/productosCarritoView';
-import { ComprasService } from '../../../services/compras/compras.service';
+import { ComprasService } from '../../../services/logistica/compras/compras.service';
 
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 import { NotificationService } from '../../../core/services/notification/notification.service';
+import { FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective } from '@coreui/angular';
+import { MetodoPago } from '../../../models/enum/metodoPago';
+
 @Component({
   selector: 'app-carrito-compra',
   standalone: true,
@@ -23,11 +26,15 @@ import { NotificationService } from '../../../core/services/notification/notific
     ConfirmDialogComponent,
     LoadingSpinnerComponent,
     EmptyResultsComponent,
+    FormCheckComponent,
+    FormCheckInputDirective,
+    FormCheckLabelDirective,
   ],
   templateUrl: './carrito-compra.component.html',
   styleUrls: ['./carrito-compra.component.scss'],
 })
 export class CarritoCompraComponent implements OnInit {
+  MetodoPago = MetodoPago;
   // =========================
   // 🔗 INYECCIONES
   // =========================
@@ -39,7 +46,7 @@ export class CarritoCompraComponent implements OnInit {
     private router: Router,
     private notify: NotificationService,
     private fb: FormBuilder,
-  ) {}
+  ) { }
 
   get mostrarResumen(): boolean {
     return (document.getElementById('toggleResumen') as HTMLInputElement)
@@ -106,6 +113,7 @@ export class CarritoCompraComponent implements OnInit {
       agencia: [0],
       transporte: [0],
       observaciones: [''],
+      metodoPago: [null as MetodoPago | null, Validators.required]
     });
   }
 
@@ -258,12 +266,21 @@ export class CarritoCompraComponent implements OnInit {
 
   // ✅ CONFIRMAR COMPRA
   confirmarCompra(): void {
+    const metodoPago = this.envioForm.value.metodoPago as MetodoPago | null;
+
+    if (!metodoPago) {
+      this.notify.warning('Debes seleccionar un método de pago');
+      this.logger.warn('⚠️ Método de pago no seleccionado');
+      return;
+    }
+
     const payload = {
       idCompra: this.vinosSeleccionados[0]?.idCompra,
       costoEmbalaje: Number(this.envioForm.value.embalaje || 0),
       costoEnvioAgencia: Number(this.envioForm.value.agencia || 0),
       costoTransporte: Number(this.envioForm.value.transporte || 0),
-      observaciones: this.envioForm.value.observaciones
+      observaciones: this.envioForm.value.observaciones,
+      metodoPago: metodoPago,
     };
 
     this.logger.info('🧾 Confirmando compra', payload);

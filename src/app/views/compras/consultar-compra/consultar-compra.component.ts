@@ -1,10 +1,9 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 import { ComprasDetalleComponent } from '../mis-compras/compras-detalle/compras-detalle.component';
-
 import {
   Tabs2Module,
   CardComponent,
@@ -25,15 +24,19 @@ import {
 } from '@coreui/angular';
 import { IconDirective } from '@coreui/icons-angular';
 import { compraView } from '../../../models/views/compraView';
-import { ComprasService } from '../../../services/compras/compras.service';
+import { ComprasService } from '../../../services/logistica/compras/compras.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import {
   ESTADO_COMPRA_BADGE_CLASS,
+  ESTADO_COMPRA_LABEL,
   EstadoCompra,
 } from '../../../models/enum/estadoCompra';
 import { TabCompra } from '../../../models/compra';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
+import { UsuarioCbo } from '../../../models/dropdowns/usuarioCbo';
+import { ComboService } from '../../../services/combos/combo.service';
+import { FormsModule } from '@angular/forms';
 @Component({
   selector: 'app-consultar-compra',
   standalone: true,
@@ -59,6 +62,7 @@ import { AppPaginationComponent } from '../../../shared/components/pagination/pa
     EmptyResultsComponent,
     ComprasDetalleComponent,
 
+    FormsModule,
     FormCheckComponent,
     FormCheckInputDirective,
     FormCheckLabelDirective,
@@ -68,6 +72,11 @@ import { AppPaginationComponent } from '../../../shared/components/pagination/pa
   styleUrl: './consultar-compra.component.scss',
 })
 export class ConsultarCompraComponent implements OnInit {
+  // Opciones de usuarios
+  usuarios: UsuarioCbo[] = [];
+
+  EstadoCompra = EstadoCompra;
+
   detalleCompra: {
     cabecera: compraView | null;
     items: compraView[];
@@ -76,10 +85,25 @@ export class ConsultarCompraComponent implements OnInit {
   loadingDetalle = false;
   loading = false;
 
+  // Filtros
+  idUsuarioSeleccionado: number | '' = '';
+  fechaInicio?: string;
+  fechaFin?: string;
+  filtroAplicado = false;
+
   estadoBadgeClass = ESTADO_COMPRA_BADGE_CLASS;
+  EstadoCompraLabel = ESTADO_COMPRA_LABEL;
+
   normalizarEstado(estado: string): EstadoCompra {
     return estado.toUpperCase() as EstadoCompra;
   }
+
+  private filtrosAplicados = {
+    idUsuario: null as number | null,
+    fechaInicio: null as string | null,
+    fechaFin: null as string | null,
+  };
+
 
   // Paginacion
   paginaActual = 1;
@@ -92,14 +116,53 @@ export class ConsultarCompraComponent implements OnInit {
   pagina = 1;
 
   ngOnInit(): void {
+    this.logger.info('[ConsultarCompraComponent] Inicializando componente');
     this.cargarComprasConfirmadas();
+    this.cargarUsuarios();
   }
+
+  /** Cargar usuarios en combo */
+  private cargarUsuarios() {
+    this.comboService.listarComboUsuarios().subscribe({
+      next: (data: UsuarioCbo[]) => {
+        this.usuarios = data;
+        this.logger.info('[ConsultarCompraComponent] Usuarios cargados', data);
+      },
+      error: (err) => {
+        this.logger.error(
+          '[ConsultarCompraComponent] Error al cargar usuarios',
+          err,
+        );
+        this.notify.error(
+          err.error?.message || 'Error inesperado al cargar usuarios',
+        );
+      },
+    });
+  }
+
+  /** Verificar cualquier cambio en los filtros */
+  onFiltroChange() {
+    const cambio =
+      this.filtrosAplicados.idUsuario !== this.idUsuarioSeleccionado ||
+      this.filtrosAplicados.fechaInicio !== (this.fechaInicio ?? null) ||
+      this.filtrosAplicados.fechaFin !== (this.fechaFin ?? null);
+
+    if (cambio) {
+      this.filtroAplicado = false;
+    }
+  }
+
 
   handleChange(tab: string | number | undefined) {
     if (!tab) return;
 
     this.tabActiva = tab as TabCompra;
-    this.pagina = 1;
+    this.paginaActual = 1;
+
+    // Limpiza de las otras listas
+    this.comprasAnuladas = [];
+    this.comprasPendientes = [];
+    this.comprasRealizadas = [];
 
     switch (this.tabActiva) {
       case 'confirmadas':
@@ -120,23 +183,126 @@ export class ConsultarCompraComponent implements OnInit {
 
   modalVisible = false;
 
-  // 👉 Cascarón de datos
+  // Cascarón de datos
   comprasPendientes: compraView[] = [];
   comprasRealizadas: compraView[] = [];
+  comprasAnuladas: compraView[] = [];
   compraSeleccionada: compraView | null = null;
 
   constructor(
     private comprasService: ComprasService,
+    private comboService: ComboService,
     private logger: LoggerService,
     private notify: NotificationService,
-  ) {}
+  ) { }
 
   /** Cambiar página */
   cambiarPagina(pagina: number) {
     if (pagina < 1 || pagina > this.totalPaginas) return;
+
     this.paginaActual = pagina;
+
+    // 🔥 si hay filtros activos → filtrar
+    if (this.idUsuarioSeleccionado || this.fechaInicio || this.fechaFin) {
+      this.filtrarCompras();
+      return;
+    }
+
+    // comportamiento normal por pestaña
+    switch (this.tabActiva) {
+      case 'confirmadas':
+        this.cargarComprasConfirmadas();
+        break;
+      case 'anuladas':
+        this.cargarComprasAnuladas();
+        break;
+    }
+  }
+
+  /** Filtrar compras confirmadas por usuario y fechas */
+  filtrarCompras() {
+    if (!this.idUsuarioSeleccionado && !this.fechaInicio && !this.fechaFin) {
+      this.notify.warning('Debes seleccionar al menos un filtro');
+      return;
+    }
+
+    this.logger.debug('🔍 Filtrando compras admin', {
+      idUsuario: this.idUsuarioSeleccionado,
+      fechaInicio: this.fechaInicio,
+      fechaFin: this.fechaFin,
+    });
+
+    if (this.fechaInicio && this.fechaFin && this.fechaInicio > this.fechaFin) {
+      this.notify.warning('La fecha inicio no puede ser mayor a la fecha fin');
+      return;
+    }
+
+    this.loading = true;
+
+    this.comprasService
+      .filtrarComprasPorUsuarioYFechas(
+        this.idUsuarioSeleccionado || undefined,
+        this.fechaInicio,
+        this.fechaFin,
+        this.paginaActual,
+        this.limite
+      )
+      .subscribe({
+        next: (res) => {
+          if (!res.success) {
+            this.notify.warning(res.message);
+            this.loading = false;
+            return;
+          }
+
+          const data = res.data ?? [];
+
+          this.comprasRealizadas = data.map((c) => ({
+            ...c,
+            estado: this.normalizarEstado(c.estado),
+          }));
+
+          this.totalPaginas = res.totalPaginas ?? 1;
+          this.totalRegistros = res.totalRegistros ?? data.length;
+
+          this.filtrosAplicados = {
+            idUsuario: this.idUsuarioSeleccionado || null,
+            fechaInicio: this.fechaInicio ?? null,
+            fechaFin: this.fechaFin ?? null,
+          };
+
+          this.filtroAplicado = true;
+          this.loading = false;
+        },
+
+        error: (err) => {
+          this.loading = false;
+          this.notify.error(
+            err?.error?.message || 'Ocurrió un error al filtrar las compras'
+          );
+          this.logger.error('❌ Error filtro admin', err);
+        },
+      });
+  }
+
+  /** Limpiar filtros */
+  limpiarFiltros() {
+    this.idUsuarioSeleccionado = '';
+    this.fechaInicio = undefined;
+    this.fechaFin = undefined;
+
+    this.filtrosAplicados = {
+      idUsuario: this.idUsuarioSeleccionado || null,
+      fechaInicio: this.fechaInicio ?? null,
+      fechaFin: this.fechaFin ?? null,
+    };
+
+    this.filtroAplicado = false;
+    this.paginaActual = 1;
+
     this.cargarComprasConfirmadas();
   }
+
 
   /** Mostrar modal de detalle de compra */
   mostrarModalCompra(compra: compraView) {
@@ -177,43 +343,84 @@ export class ConsultarCompraComponent implements OnInit {
     this.loading = true;
     this.errorMessage = null;
 
-    this.comprasService.listarComprasConfirmadas(1, this.limite).subscribe({
-      next: (res) => {
-        this.comprasRealizadas = res.compras;
-        this.totalRegistros = res.total;
-        this.loading = false;
-        this.errorMessage = null;
-        this.logger.table(
-          'Compras confirmadas',
-          this.comprasRealizadas.map((c) => ({
-            ID: c.idCompra,
-            Código: c.codCompra,
-            Usuario: c.usuario,
-            Total: c.totalCompra,
-            Estado: c.estado,
-            Fecha: c.fechaCompra,
-          })),
-        );
-      },
-      error: (err) => {
-        this.loading = false;
-        this.errorMessage =
-          'No fue posible cargar tu lista de compras, Intenta nuevamente más tarde.';
-        this.logger.error('❌ Error al cargar compras del usuario', err);
-        this.notify.error(err.error?.message || 'Error inesperado');
-      },
-    });
+    this.comprasService
+      .listarComprasConfirmadas(this.paginaActual, this.limite)
+      .subscribe({
+        next: (res) => {
+          this.comprasRealizadas = res.compras.map((c) => ({
+            ...c,
+            estado: this.normalizarEstado(c.estado),
+          }));
+
+          this.totalRegistros = res.total;
+          this.totalPaginas = Math.ceil(res.total / this.limite);
+          this.loading = false;
+
+          this.logger.table(
+            'Compras confirmadas',
+            this.comprasRealizadas.map((c) => ({
+              ID: c.idCompra,
+              Código: c.codCompra,
+              Usuario: c.usuario,
+              Total: c.totalCompra,
+              Estado: c.estado, 
+              Fecha: c.fechaCompra,
+            })),
+          );
+        },
+        error: (err) => {
+          this.loading = false;
+          this.errorMessage =
+            'No fue posible cargar tu lista de compras, intenta nuevamente más tarde.';
+          this.logger.error('❌ Error al cargar compras del usuario', err);
+          this.notify.error(err.error?.message || 'Error inesperado');
+        },
+      });
+  }
+
+  /** Cerrar compra */
+  cambiarEstado(compra: compraView, event: Event) {
+    const checked = (event.target as HTMLInputElement).checked;
+
+    this.logger.debug(
+      `🔄 Cambiando estado compra ID=${compra.idCompra} cerrada=${checked}`,
+    );
+
+    this.comprasService
+      .cambiarEstadoCompra(compra.idCompra, checked)
+      .subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.notify.success(res.message);
+
+            // Actualizar estado visualmente sin recargar
+            compra.estado = checked
+              ? EstadoCompra.CERRADA
+              : EstadoCompra.CONFIRMADA;
+          } else {
+            this.notify.error(res.message);
+          }
+        },
+        error: () => {
+          this.notify.error('No se pudo cambiar el estado');
+        },
+      });
   }
 
   /** Cargar compras pendientes */
   cargarComprasPendientes() {
     this.loading = true;
     this.errorMessage = null;
+    this.logger.info('🔍 Cargando compras pendientes');
 
     this.comprasService.listarComprasPendientes().subscribe({
       next: (compras) => {
-        this.comprasPendientes = compras;
-        this.totalRegistros = compras.length;
+        this.comprasPendientes = compras.map((c) => ({
+          ...c,
+          estado: this.normalizarEstado(c.estado),
+        }));
+
+        this.totalRegistros = this.comprasPendientes.length;
         this.loading = false;
       },
       error: () => {
@@ -223,16 +430,22 @@ export class ConsultarCompraComponent implements OnInit {
     });
   }
 
+  /** Cargar compras anuladas */
   cargarComprasAnuladas() {
     this.loading = true;
     this.errorMessage = null;
 
     this.comprasService
-      .listarComprasAnuladas(this.pagina, this.limite)
+      .listarComprasAnuladas(this.paginaActual, this.limite)
       .subscribe({
         next: (res) => {
-          this.comprasRealizadas = res.compras;
+          this.comprasAnuladas = res.compras.map((c) => ({
+            ...c,
+            estado: this.normalizarEstado(c.estado),
+          }));
+
           this.totalRegistros = res.total;
+          this.totalPaginas = Math.ceil(res.total / this.limite);
           this.loading = false;
         },
         error: () => {

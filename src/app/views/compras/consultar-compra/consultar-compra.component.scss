@@ -1,4 +1,11 @@
 :host {
-  height: 6rem;
   display: block;
+}
+
+.rotate-hover .icon-rotate {
+  transition: transform 0.3s ease-in-out;
+}
+
+.rotate-hover:hover .icon-rotate {
+  transform: rotate(90deg);
 }

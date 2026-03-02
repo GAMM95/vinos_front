@@ -1,0 +1,68 @@
+<!-- INFO DEL PRODUCTO -->
+<div *ngIf="producto" class="mb-2 p-3 rounded-4 border bg-body shadow-sm">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <div class="fw-semibold fs-5 text-primary"> {{ producto.nombreVino }} </div>
+      <div class="text-muted small"> {{ producto.presentacion }} </div>
+    </div>
+    <span class="badge rounded-pill bg-secondary"> {{ producto.origen }} </span>
+  </div>
+
+  <hr class="my-2">
+
+  <div class="d-flex align-items-center gap-2">
+    <svg cIcon name="cilStorage" class="text-muted"></svg>
+    <span class="small">
+      Stock disponible:
+      <strong class="ms-1">{{ producto.totalUnidades }} u.</strong>
+    </span>
+  </div>
+
+  <!-- Stock restante (visual) -->
+  <div class="mt-1 small text-muted">
+    Restante luego de distribuir:
+    <strong [ngClass]="{
+      'text-success': stockRestante > 5,
+      'text-warning': stockRestante > 0 && stockRestante <= 5,
+      'text-danger': stockRestante <= 0
+    }">
+      {{ stockRestante }} u.
+    </strong>
+  </div>
+</div>
+
+<!-- Formulario -->
+<form [formGroup]="form" class="pt-3">
+  <div class="row g-3 align-items-end">
+
+    <!-- Combo sucursal -->
+    <div class="col-md-8">
+      <div class="form-floating">
+        <select class="form-select" id="floatingSucursal" formControlName="idSucursal">
+          <option value="" disabled [selected]="!form.value.idSucursal">Seleccione...</option>
+          @for (s of sucursales; track s) {
+          <option [value]="s.idSucursal">
+            {{ s.nombreSucursal }}
+          </option>
+          }
+        </select>
+        <label for="floatingCategoria">Sucursal *</label>
+      </div>
+    </div>
+
+    <!-- Cantidad -->
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small mb-1">
+        Cantidad a distribuir
+      </label>
+
+      <div class="input-group input-group-sm">
+        <button type="button" class="btn btn-outline-secondary" (click)="decrementar()"
+          [disabled]="cantidadCtrl.value <= 1"> − </button>
+        <input type="number" class="form-control text-center" formControlName="cantidad" />
+        <button type="button" class="btn btn-outline-secondary" (click)="incrementar()"
+          [disabled]="cantidadCtrl.value >= stockDisponible"> + </button>
+      </div>
+    </div>
+  </div>
+</form>

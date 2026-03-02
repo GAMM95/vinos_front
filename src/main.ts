@@ -8,6 +8,12 @@ import { provideToastr } from 'ngx-toastr';
 import { AppComponent } from './app/app.component';
 import { appConfig } from './app/app.config';
 
+// Importar y registrar locale español
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
+import { LOCALE_ID } from '@angular/core';
+registerLocaleData(localeEs);
+
 bootstrapApplication(AppComponent, {
   ...appConfig,
   providers: [
@@ -22,6 +28,7 @@ bootstrapApplication(AppComponent, {
       progressBar: true,
       autoDismiss: true,
     }),
+    { provide: LOCALE_ID, useValue: 'es-PE' }, // <-- locale español global
     ...appConfig.providers,
   ],
 }).catch((err) => console.error(err));

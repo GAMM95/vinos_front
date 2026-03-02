@@ -37,6 +37,13 @@ export const routes: Routes = [
           import('./views/productos/routes').then((m) => m.routes),
       },
 
+      // Rutas de caja
+      {
+        path: 'caja',
+        loadChildren: () =>
+          import('./views/caja/routes').then((m) => m.routes),
+      },
+
       // Rutas de compras
       {
         path: 'compras',
@@ -44,6 +51,18 @@ export const routes: Routes = [
           import('./views/compras/routes').then((m) => m.routes),
       },
 
+      // Rutas de mercaderia
+      {
+        path: 'mercaderia',
+        loadChildren: () =>
+          import('./views/mercaderia/routes').then((m) => m.routes),
+      },
+      // Rutas de ventas
+      {
+        path: 'finanzas',
+        loadChildren: () =>
+          import('./views/finanzas/routes').then((m) => m.routes),
+      },
       // Rutas de mantenedores
       {
         path: 'mantenedores',

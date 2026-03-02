@@ -17,7 +17,7 @@ import {
   ModalHeaderComponent,
   ModalTitleDirective,
 } from '@coreui/angular';
-import { ComprasService } from '../../../services/compras/compras.service';
+import { ComprasService } from '../../../services/logistica/compras/compras.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { compraView } from '../../../models/views/compraView';
@@ -82,6 +82,7 @@ export class MisComprasComponent implements OnInit {
   loading = false;
   loadingDetalle = false;
   errorMessage: string | null = null;
+  filtroAplicado = false; // indica si hay un filtro activo
 
   modalVisible = false;
   modalEditarCompraVisible = false;
@@ -113,7 +114,7 @@ export class MisComprasComponent implements OnInit {
     private logger: LoggerService,
     private notify: NotificationService,
     private fb: FormBuilder,
-  ) {}
+  ) { }
 
   /** Inicializar componente */
   ngOnInit(): void {
@@ -127,8 +128,8 @@ export class MisComprasComponent implements OnInit {
   }
 
   private hayFiltroActivo(): boolean {
-    const { fechaFin } = this.filtroFechasForm.value;
-    return !!fechaFin;
+    const { fechaInicio, fechaFin } = this.filtroFechasForm.value;
+    return !!fechaInicio && !!fechaFin; // solo verdadero si las dos fechas están presentes
   }
 
   /** Filtros */
@@ -139,21 +140,15 @@ export class MisComprasComponent implements OnInit {
       fechaFin: [''],
     });
 
+    // Cada vez que cambia cualquier fecha, volver a mostrar "Filtrar"
     this.filtroFechasForm.valueChanges.subscribe(
       ({ fechaInicio, fechaFin }) => {
         this.logger.debug(
           `📅 Filtro actualizado → inicio: ${fechaInicio || '—'} | fin: ${fechaFin || '—'}`,
         );
+        this.filtroAplicado = false; // ❌ vuelve a mostrar el botón de filtrar
       },
     );
-
-    this.filtroFechasForm
-      .get('fechaFin')!
-      .valueChanges.subscribe((fechaFin) => {
-        this.logger.info(`📌 Fecha fin seleccionada: ${fechaFin}`);
-        this.paginaActual = 1;
-        this.cargarData();
-      });
   }
 
   /** Limpiar filtros */
@@ -162,85 +157,119 @@ export class MisComprasComponent implements OnInit {
     this.filtroFechasForm.reset();
     this.paginaActual = 1;
     this.cargarData();
+    this.filtroAplicado = false;
   }
 
-/** Cargar compras  */
-private cargarData(): void {
-  const { fechaInicio, fechaFin } = this.filtroFechasForm.value;
+  /** Filtrar compras según fechas seleccionadas */
+  filtrarCompras(): void {
+    if (!this.filtroFechasForm.valid) return;
 
-  this.logger.info('🔍 Preparando cargarData', {
-    fechaInicio,
-    fechaFin,
-    pagina: this.paginaActual,
-  });
+    const { fechaInicio, fechaFin } = this.filtroFechasForm.value;
 
-  if (fechaInicio && fechaFin && fechaInicio > fechaFin) {
-    this.notify.warning(
-      'La fecha de inicio no puede ser mayor que la fecha fin',
-    );
-    this.logger.warn('❌ Fecha inicio mayor que fecha fin', {
+    // Validar que ambas fechas estén presentes
+    if (!fechaInicio || !fechaFin) {
+      this.notify.warning('Debes ingresar ambas fechas para filtrar');
+      this.logger.warn('❌ Filtro incompleto', { fechaInicio, fechaFin });
+      return;
+    }
+
+    // Reiniciamos la página a la 1 antes de filtrar
+    this.paginaActual = 1;
+
+    this.logger.debug('🔍 Aplicando filtro de fechas', {
       fechaInicio,
       fechaFin,
     });
-    return;
+
+    // Cargar los datos con el filtro aplicado
+    this.cargarData();
+    this.filtroAplicado = true;
   }
 
-  this.loading = true;
-  this.errorMessage = null;
+  /** Cargar compras  */
+  private cargarData(): void {
+    const { fechaInicio, fechaFin } = this.filtroFechasForm.value;
 
-  const request$ = this.hayFiltroActivo()
-    ? this.comprasService.filtrarMisComprasPorFechas(
+    this.logger.info('🔍 Preparando cargarData', {
+      fechaInicio,
+      fechaFin,
+      pagina: this.paginaActual,
+    });
+
+    // Validar rango de fechas: si se quiere filtrar, deben estar ambas
+    if ((fechaInicio && !fechaFin) || (!fechaInicio && fechaFin)) {
+      this.notify.warning('Debes ingresar ambas fechas para filtrar');
+      this.logger.warn('❌ Filtro incompleto', { fechaInicio, fechaFin });
+      return; // salir sin llamar al SP
+    }
+
+    this.loading = true;
+    this.errorMessage = null;
+
+    // Elegir el request según si hay filtro activo
+    const request$ = this.hayFiltroActivo()
+      ? this.comprasService.filtrarMisComprasPorFechas(
         fechaInicio,
         fechaFin,
         this.paginaActual,
         this.limite,
       )
-    : this.comprasService.listarComprasUsuario(
+      : this.comprasService.listarComprasUsuario(
         this.paginaActual,
         this.limite,
       );
 
-  request$.subscribe({
-    next: (res) => {
-      this.loading = false;
-      this.logger.info('✅ Response de cargarData', res);
+    request$.subscribe({
+      next: (res) => {
+        this.loading = false;
+        this.logger.info('✅ Response de cargarData', res);
 
-      // 🔹 Resetear el arreglo antes de asignar nuevos datos
-      if (!res.success || !res.data?.length) {
-        this.compras = [];
-        this.totalRegistros = 0;
-        this.totalPaginas = 1;
-        this.logger.info('🧩 No se encontraron compras', {
-          mensaje: res.message,
-        });
-        this.notify.warning(
-          res.message || 'No se encontraron compras con el filtro',
+        // Validar exito 
+        if (!res.success) {
+          this.compras = [];
+          this.totalRegistros = 0;
+          this.totalPaginas = 1;
+          this.notify.warning(res.message || 'No se encontraron compras');
+          this.logger.info('🧩 No se encontraron compras', {
+            mensaje: res.message,
+          });
+          return;
+        }
+
+        // Validar si hay datos
+        if (!res.success || !res.data?.length) {
+          this.compras = [];
+          this.totalRegistros = 0;
+          this.totalPaginas = 1;
+
+          // Mostrar advertencia si no hay resultados
+          this.logger.info('🧩 No se encontraron compras', {
+            mensaje: res.message,
+          });
+          return;
+        }
+
+        // Asignar datos recibidos
+        this.compras = res.data;
+        this.paginaActual = res.pagina ?? 1;
+        this.totalPaginas = res.totalPaginas ?? 1;
+        this.totalRegistros = res.totalRegistros ?? res.data.length;
+
+        this.logger.debug('🧩 Compras asignadas al componente', this.compras);
+      },
+      error: (err) => {
+        this.loading = false;
+        this.logger.error('❌ Error cargarData', err);
+        this.notify.error(
+          err?.error?.message || 'Error inesperado al cargar compras',
         );
-        return;
-      }
 
-      // 🔹 Evita acumulación de datos antiguos
-      this.compras = res.data; 
-      this.paginaActual = res.pagina ?? 1;
-      this.totalPaginas = res.totalPaginas ?? 1;
-      this.totalRegistros = res.totalRegistros ?? res.data.length;
-
-      this.logger.debug('🧩 Compras asignadas al componente', this.compras);
-    },
-    error: (err) => {
-      this.loading = false;
-      this.logger.error('❌ Error cargarData', err);
-      this.notify.error(
-        err?.error?.message || 'Error inesperado al cargar compras',
-      );
-
-      if (err.status === 401 || err.status === 403) {
-        this.logger.warn('🔒 Usuario no autorizado o sesión expirada');
-      }
-    },
-  });
-}
-
+        if (err.status === 401 || err.status === 403) {
+          this.logger.warn('🔒 Usuario no autorizado o sesión expirada');
+        }
+      },
+    });
+  }
 
   /** Paginacion */
   cambiarPagina(pagina: number): void {

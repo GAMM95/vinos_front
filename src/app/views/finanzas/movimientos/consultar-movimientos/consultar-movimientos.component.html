@@ -1,0 +1,162 @@
+<!-- Panel informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="totalRegistros" [error]="errorMessage"
+  infoText="Visualiza el historial de movimientos registrados. Los ingresos se muestran en verde con indicador positivo y los egresos en rojo con indicador negativo."
+  emptyText="No existen movimientos registrados en el sistema." emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de panel informativo -->
+
+
+<div class="container mt-4">
+
+  <!-- Filtro por fechas y usuario-->
+  <div class="row mb-3">
+    <div class="col-12 col-lg-10 mx-auto">
+      <form [formGroup]="filtroFechasForm">
+        <!-- FILA PRINCIPAL -->
+        <div class="row g-2 align-items-end">
+          <!-- Usuario -->
+          <div class="col-12 col-md-3">
+            <div class="form-floating">
+              <select class="form-select" formControlName="idUsuario" (change)="onFiltroChange()">
+                <option [ngValue]="null" disabled>Seleccione...</option>
+                <option *ngFor="let u of usuarios" [ngValue]="u.idUsuario">{{ u.usuario }}</option>
+              </select>
+              <label>Usuario</label>
+            </div>
+          </div>
+
+          <!-- Fecha inicio -->
+          <div class="col-6 col-md-3">
+            <div class="form-floating">
+              <input type="date" class="form-control" id="fechaInicio" formControlName="fechaInicio"
+                placeholder="Desde" />
+              <label for="fechaInicio">Desde</label>
+            </div>
+          </div>
+          <!-- Fecha fin -->
+          <div class="col-6 col-md-3">
+            <div class="form-floating">
+              <input type="date" class="form-control" id="fechaFin" formControlName="fechaFin" placeholder="Hasta" />
+              <label for="fechaFin">Hasta</label>
+            </div>
+          </div>
+          <!-- Botón filtrar/recargar -->
+          <div class="col-12 col-md-auto d-flex justify-content-center justify-content-md-start ">
+            <!-- Tooltip solo en desktop -->
+            <span class="d-none d-md-inline" [cTooltip]="filtroAplicado ? 'Recargar tabla' : 'Filtrar movimientos'"
+              cTooltipPlacement="bottom">
+              <button type="button" class="btn btn-md w-auto"
+                [ngClass]="filtroAplicado ? 'btn-outline-secondary' : 'btn-primary'"
+                (click)="filtroAplicado ? limpiarFiltros() : filtrarMovimientos()">
+                <svg cIcon [name]="filtroAplicado ? 'cil-reload' : 'cilFilter'"
+                  [class.icon-rotate]="filtroAplicado"></svg>
+              </button>
+            </span>
+            <!-- Mobile sin tooltip -->
+            <span class="d-inline d-md-none">
+              <button type="button" class="btn btn-md w-auto"
+                [ngClass]="filtroAplicado ? 'btn-outline-secondary' : 'btn-primary'"
+                (click)="filtroAplicado ? limpiarFiltros() : filtrarMovimientos()">
+                <svg cIcon [name]="filtroAplicado ? 'cil-reload' : 'cilFilter'"
+                  [class.icon-rotate]="filtroAplicado"></svg>
+              </button>
+            </span>
+          </div>
+        </div>
+      </form>
+      <!-- Fin de fila principal -->
+    </div>
+  </div>
+  <!-- Fin de filtro por fechas -->
+
+  <!-- Contenido principal -->
+  <c-card>
+    <c-card-header>
+      <div class="d-flex align-items-center justify-content-between">
+        <small>Lista de movimientos</small>
+        <!-- Paginacion -->
+        <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+          [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+        </app-pagination>
+        <!-- Fin de paginacion -->
+      </div>
+    </c-card-header>
+  </c-card>
+
+  <c-card-body>
+    <!-- Tabla desktop -->
+    <div class="d-none d-md-block">
+      <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+        <thead class="text-muted small">
+          <tr>
+            <th class="text-center">Fecha</th>
+            <th class="text-center">Usuario</th>
+            <th class="text-center">Caja</th>
+            <th class="text-center">Tipo</th>
+            <th class="text-center">Método</th>
+            <th class="text-end">Monto</th>
+            <th class="text-center">Concepto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="7">
+              <app-loading-spinner [visible]="true" text="Cargando movimientos..."></app-loading-spinner>
+            </td>
+          </tr>
+          <tr *ngFor="let movimiento of movimientos">
+            <td class="text-center">
+              <span>{{ movimiento.fechaMovimiento | date:'dd MMM yyyy' }}</span>,
+              <small>{{ movimiento.fechaMovimiento | date:'HH:mm' }}</small>
+            </td>
+
+            <td class="text-center fw-semibold">
+              {{ movimiento.usuario }}
+            </td>
+
+            <td class="text-center">
+              {{ movimiento.codCaja }}
+            </td>
+
+            <td class="text-center">
+              <span class="badge rounded-pill fw-semibold px-3" [ngClass]="tipoMovimientoBadgeClass[movimiento.tipo]">
+                {{ tipoMovimientoLabel[movimiento.tipo] }}
+              </span>
+            </td>
+
+            <td class="text-center">
+              <span class="badge rounded-pill fw-semibold px-3" [ngClass]="metodoPagoBadgeClass[movimiento.metodoPago]">
+                {{ metodoPagoLabel[movimiento.metodoPago] }}
+              </span>
+            </td>
+
+            <td class="text-end fw-bold" [ngClass]="getMontoClass(movimiento.tipo)">
+              <span class="d-inline-flex align-items-center gap-3">
+                <!-- Icono -->
+                <img [src]="getMontoIcon(movimiento.tipo)" style="width: 20px; height: 20px" alt="tipo-movimiento" />
+                <!-- Monto -->
+                S/. {{ getMontoDisplay(movimiento)| number:'1.2-2' }}
+              </span>
+            </td>
+
+            <td class="text-center">
+              {{ movimiento.concepto }}
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && movimientos.length === 0">
+            <td colspan="7">
+              <app-empty-results [visible]="true" text="No se encontraron movimientos."></app-empty-results>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </c-card-body>
+
+</div>
+
+<!-- Sin resultados -->
+<app-empty-results *ngIf="!loading && movimientos.length === 0"
+  text="No se encontraron movimientos."></app-empty-results>
+<!-- Fin de sin resultados -->

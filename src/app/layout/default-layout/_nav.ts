@@ -2,7 +2,7 @@ import { Rol } from '../../models/enum/rol';
 import { NavItem } from './nav-Item';
 
 export const navItems: NavItem[] = [
-  // Item Dashboard
+  // Menu inicio
   {
     name: 'Inicio',
     url: '/dashboard',
@@ -13,41 +13,68 @@ export const navItems: NavItem[] = [
     // }
   },
 
-  // Session Productos
+  // Menu ventas
   {
     title: true,
-    name: 'Productos',
+    name: 'Ventas',
   },
-  // Items de productos
+  // Submenus de ventas
   {
-    name: 'Vinos',
-    url: '/productos/',
-    iconComponent: { name: 'cil-drop' },
+    name: 'Ventas',
+    url: '/ventas',
+    iconComponent: { name: 'cil-tags' },
     children: [
       {
-        name: 'Registrar vinos',
-        url: '/productos/registro',
+        name: 'Registrar venta',
         icon: 'nav-icon-bullet',
       },
       {
-        name: 'Consultar vinos',
-        url: '/productos/listar',
+        name: 'Mis ventas',
         icon: 'nav-icon-bullet',
       },
       {
-        name: 'Consultar stock',
-        url: '/productos/stock',
+        name: 'Consultar ventas',
+        roles: [Rol.Administrador],
         icon: 'nav-icon-bullet',
       },
     ],
   },
-
-  // Seccion de compras
+  // Menu Caja
+  {
+    title: true,
+    name: 'Caja',
+  },
+  // Submenus de caja
+  {
+    name: 'Caja',
+    url: '/caja',
+    iconComponent: { name: 'cil-calculator' },
+    children: [
+      {
+        name: 'Abrir caja',
+        url: '/caja/abrir-caja',
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Consultar cajas',
+        url: '/caja/consultar-caja',
+        roles: [Rol.Administrador],
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Mis cajas',
+        url: '/caja/mis-cajas',
+        roles: [Rol.Vendedor],
+        icon: 'nav-icon-bullet',
+      }
+    ]
+  },
+  // Menu logistica
   {
     title: true,
     name: 'Logística',
   },
-  // Items
+  // Menu compras
   {
     name: 'Compras',
     url: '/compras',
@@ -71,39 +98,39 @@ export const navItems: NavItem[] = [
       },
     ],
   },
+  // Menu mercaderia
   {
-    name: 'Ventas',
-    url: '/ventas',
-    iconComponent: { name: 'cil-tags' },
+    name: 'Mercadería',
+    url: '/mercaderia',
+    iconComponent: { name: 'cil-inbox' },
     children: [
       {
-        name: 'Registrar venta',
+        name: 'Consultar almacén',
+        url: '/mercaderia/consultar-mercaderia',
         icon: 'nav-icon-bullet',
       },
       {
-        name: 'Mis ventas',
-        icon: 'nav-icon-bullet',
-      },
-      {
-        name: 'Consultar ventas',
+        name: 'Distribuir mercadería',
+        url: '/mercaderia/distribuir-mercaderia',
         roles: [Rol.Administrador],
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Consultar stock',
+        url: '/mercaderia/consultar-stock',
+        roles: [Rol.Administrador],
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Mi stock',
+        url: '/mercaderia/mi-stock',
+        roles: [Rol.Vendedor],
         icon: 'nav-icon-bullet',
       },
     ],
   },
-  {
-    name: 'Distribución',
-    url: 'distribucion',
-    iconComponent: { name: 'cil-location-pin' },
-    children: [
-      {
-        name: 'Gestionar almacén',
-        roles: [Rol.Administrador],
-        icon: 'nav-icon-bullet',
-      },
-    ],
-  },
-  // Seccion de finanzas
+
+  // Menu finanzas
   {
     title: true,
     name: 'Finanzas',
@@ -111,17 +138,25 @@ export const navItems: NavItem[] = [
   // Items
   {
     name: 'Detalles',
-    url: '/detalles',
+    url: '/finanzas',
     iconComponent: { name: 'cil-wallet' },
     children: [
       {
-        name: 'Realizar compra',
-        url: '/compras/registrar-compra',
+        name: 'Consultar balance',
+        url: '/finanzas/consultar-balance',
+        roles: [Rol.Administrador],
         icon: 'nav-icon-bullet',
       },
       {
-        name: 'Reportes',
-        url: '/compras/registrar-compra',
+        name: 'Consultar movimientos',
+        url: '/finanzas/consultar-movimientos',
+        roles: [Rol.Administrador],
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Mis movimientos',
+        url: '/finanzas/mis-movimientos',
+        roles: [Rol.Vendedor],
         icon: 'nav-icon-bullet',
       },
     ],

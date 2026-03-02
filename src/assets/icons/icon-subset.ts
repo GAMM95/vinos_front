@@ -52,6 +52,7 @@ import {
   cilEnvelopeOpen,
   cilExternalLink,
   cilFile,
+  cilFilter,
   cilGrid,
   cilHome,
   cilInbox,
@@ -83,6 +84,7 @@ import {
   cilReportSlash,
   cilReload,
   cilSave,
+  cilSend,
   cilSettings,
   cilShare,
   cilShareAll,
@@ -91,6 +93,7 @@ import {
   cilSpeedometer,
   cilSpreadsheet,
   cilStar,
+  cilStorage,
   cilSun,
   cilTags,
   cilTask,
@@ -109,6 +112,7 @@ import {
   cilCart,
   cilMoney,
   cilWallet,
+  cilX,
 } from '@coreui/icons';
 
 import { signet } from './signet';
@@ -168,6 +172,7 @@ export const iconSubset = {
   cilEnvelopeOpen,
   cilExternalLink,
   cilFile,
+  cilFilter,
   cilGrid,
   cilHome,
   cilInbox,
@@ -199,6 +204,7 @@ export const iconSubset = {
   cilReportSlash,
   cilReload,
   cilSave,
+  cilSend,
   cilSettings,
   cilShare,
   cilShareAll,
@@ -207,6 +213,7 @@ export const iconSubset = {
   cilSpeedometer,
   cilSpreadsheet,
   cilStar,
+  cilStorage,
   cilSun,
   cilTags,
   cilTask,
@@ -227,6 +234,7 @@ export const iconSubset = {
   cilCart,
   cilMoney,
   cilWallet,
+  cilX,
 };
 
 export enum IconSubset {
@@ -283,6 +291,7 @@ export enum IconSubset {
   cilEnvelopeOpen = 'cilEnvelopeOpen',
   cilExternalLink = 'cilExternalLink',
   cilFile = 'cilFile',
+  cilFilter = 'cilFilter',
   cilGrid = 'cilGrid',
   cilHome = 'cilHome',
   cilInbox = 'cilInbox',
@@ -314,6 +323,7 @@ export enum IconSubset {
   cilReportSlash = 'cilReportSlash',
   cilReload = 'cilReload',
   cilSave = 'cilSave',
+  cilSend = 'cilSend',
   cilSettings = 'cilSettings',
   cilShare = 'cilShare',
   cilShareAll = 'cilShareAll',
@@ -322,6 +332,7 @@ export enum IconSubset {
   cilSpeedometer = 'cilSpeedometer',
   cilSpreadsheet = 'cilSpreadsheet',
   cilStar = 'cilStar',
+  cilStorage = 'cilStorage',
   cilSun = 'cilSun',
   cilTags = 'cilTags',
   cilTask = 'cilTask',
@@ -343,4 +354,5 @@ export enum IconSubset {
   cilUserPlus = 'cilUserPlus',
   cilMoney = 'cilMoney',
   cilWallet = 'cilWallet',
+  cilX = 'cilX',
 }

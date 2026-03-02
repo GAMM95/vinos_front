@@ -1,10 +1,5 @@
 <!-- Modal de detalle de compra -->
-<c-modal
-  size="lg"
-  [(visible)]="modalVisible"
-  alignment="center"
-  id="modalCompra"
->
+<c-modal size="lg" [(visible)]="modalVisible" alignment="center" id="modalCompra">
   <!-- Titulo del modal -->
   <c-modal-header>
     <h5 cModalTitle>
@@ -15,12 +10,8 @@
 
   <!-- Cuerpo del modal -->
   <c-modal-body>
-    <app-compras-detalle
-      #modalCompraDetalle
-      [detalleCompra]="detalleCompra"
-      [loading]="loadingDetalle"
-      (close)="cerrarModalCompra()"
-    ></app-compras-detalle>
+    <app-compras-detalle #modalCompraDetalle [detalleCompra]="detalleCompra" [loading]="loadingDetalle"
+      (close)="cerrarModalCompra()"></app-compras-detalle>
     <!-- <app-compra-detalle [compra]="compraSeleccionada"></app-compra-detalle> -->
   </c-modal-body>
   <!-- Fin del cuerpo -->
@@ -45,92 +36,73 @@
 <!-- Fin de modal de detalle de compra -->
 
 <!-- Confirmación de anular compra -->
-<app-confirm-dialog
-  [visible]="mostrarConfirmAnular"
-  title="Anular compra"
-  [message]="'¿Desea anular la compra ' + compraAEliminar?.codCompra + '?'"
-  confirmText="Anular"
-  confirmColor="danger"
-  [loading]="loadingAnular"
-  (confirm)="confirmarAnularCompra()"
-  (cancel)="resetConfirmAnular()"
->
+<app-confirm-dialog [visible]="mostrarConfirmAnular" title="Anular compra"
+  [message]="'¿Desea anular la compra ' + compraAEliminar?.codCompra + '?'" confirmText="Anular" confirmColor="danger"
+  [loading]="loadingAnular" (confirm)="confirmarAnularCompra()" (cancel)="resetConfirmAnular()">
 </app-confirm-dialog>
 <!-- Fin confirmación de anular compra -->
 
 <!-- Confirmación de revertir compra -->
-<app-confirm-dialog
-  [visible]="mostrarConfirmRevertir"
-  title="Revertir compra"
-  [message]="'¿Desea revertir la compra ' + compraAEliminar?.codCompra + '?'"
-  confirmText="Revertir"
-  confirmColor="danger"
-  [loading]="loadingRevertir"
-  (confirm)="confirmarRevertirCompra()"
-  (cancel)="resetConfirmRevertir()"
->
+<app-confirm-dialog [visible]="mostrarConfirmRevertir" title="Revertir compra"
+  [message]="'¿Desea revertir la compra ' + compraAEliminar?.codCompra + '?'" confirmText="Revertir"
+  confirmColor="danger" [loading]="loadingRevertir" (confirm)="confirmarRevertirCompra()"
+  (cancel)="resetConfirmRevertir()">
 </app-confirm-dialog>
 <!-- Fin confirmación de revertir compra -->
 
 <!-- Informativo -->
-<app-data-state-panel
-  [loading]="loading"
-  [totalItems]="totalRegistros"
-  [error]="errorMessage"
+<app-data-state-panel [loading]="loading" [totalItems]="totalRegistros" [error]="errorMessage"
   infoText="Aquí podrás ver todas las compras realizadas por ti. Puedes ver el detalle de compra o anular cualquier compra desde la columna de acciones."
-  emptyText="No existen compras realizadas por ti."
-  emptyImage="./assets/images/warn.png"
->
+  emptyText="No existen compras realizadas por ti." emptyImage="./assets/images/warn.png">
 </app-data-state-panel>
 
 <div class="container-fluid">
   <!-- Filtro por fechas -->
   <div class="row justify-content-center mb-4">
-    <div class="col-md-8 col-lg-6">
-      <form
-        [formGroup]="filtroFechasForm"
-        class="row g-3 align-items-end justify-content-center"
-      >
-        <!-- Fecha de inicio -->
-        <div class="col-md-4">
-          <div class="form-floating">
-            <input
-              type="date"
-              class="form-control"
-              id="fechaInicio"
-              formControlName="fechaInicio"
-              placeholder="Desde"
-            />
-            <label for="fechaInicio">Desde</label>
+    <div class="col-12 col-md-8 col-lg-6">
+      <form [formGroup]="filtroFechasForm">
+        <!-- FILA PRINCIPAL -->
+        <div class="row g-2 align-items-end justify-content-center">
+          <!-- Fecha inicio -->
+          <div class="col-6 col-md-4">
+            <div class="form-floating">
+              <input type="date" class="form-control" id="fechaInicio" formControlName="fechaInicio"
+                placeholder="Desde" />
+              <label for="fechaInicio">Desde</label>
+            </div>
           </div>
-        </div>
-        <!-- Fin de fecha de inicio -->
 
-        <!-- Fecha fin -->
-        <div class="col-md-4">
-          <div class="form-floating">
-            <input
-              type="date"
-              class="form-control"
-              id="fechaFin"
-              formControlName="fechaFin"
-              placeholder="Hasta"
-            />
-            <label for="fechaFin">Hasta</label>
+          <!-- Fecha fin -->
+          <div class="col-6 col-md-4">
+            <div class="form-floating">
+              <input type="date" class="form-control" id="fechaFin" formControlName="fechaFin" placeholder="Hasta" />
+              <label for="fechaFin">Hasta</label>
+            </div>
           </div>
-        </div>
-        <!-- Fin de fecha fin -->
 
-        <div class="col-md-2">
-          <button
-            type="button"
-            class="btn btn-outline-secondary w-100 rotate-hover"
-            cTooltip="Recargar tabla"
-            cTooltipPlacement="bottom"
-            (click)="limpiarFiltros()"
-          >
-            <svg cIcon name="cil-reload" class="icon-rotate"></svg>
-          </button>
+          <!-- Botón filtrar/recargar -->
+          <div class="col-12 col-md-4 d-flex justify-content-center mt-2 mt-md-0">
+            <!-- Tooltip solo en desktop -->
+            <span class="d-none d-md-inline" [cTooltip]="filtroAplicado ? 'Recargar tabla' : 'Filtrar compras'"
+              cTooltipPlacement="bottom">
+              <button type="button" class="btn btn-md w-auto"
+                [ngClass]="filtroAplicado ? 'btn-outline-secondary' : 'btn-primary'"
+                (click)="filtroAplicado ? limpiarFiltros() : filtrarCompras()">
+                <svg cIcon [name]="filtroAplicado ? 'cil-reload' : 'cilFilter'"
+                  [class.icon-rotate]="filtroAplicado"></svg>
+              </button>
+            </span>
+
+            <!-- Mobile sin tooltip -->
+            <span class="d-inline d-md-none">
+              <button type="button" class="btn btn-md w-auto"
+                [ngClass]="filtroAplicado ? 'btn-outline-secondary' : 'btn-primary'"
+                (click)="filtroAplicado ? limpiarFiltros() : filtrarCompras()">
+                <svg cIcon [name]="filtroAplicado ? 'cil-reload' : 'cilFilter'"
+                  [class.icon-rotate]="filtroAplicado"></svg>
+              </button>
+            </span>
+          </div>
         </div>
       </form>
     </div>
@@ -144,13 +116,8 @@
       <div class="d-flex align-items-center justify-content-between">
         <small> <strong>Tus compras realizadas</strong></small>
         <!-- Paginacion -->
-        <app-pagination
-          [paginaActual]="paginaActual"
-          [totalPaginas]="totalPaginas"
-          [maxPaginasVisibles]="maxPaginasVisibles"
-          align="end"
-          (paginaChange)="cambiarPagina($event)"
-        >
+        <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+          [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
         </app-pagination>
         <!-- Fin de paginacion -->
       </div>
@@ -160,13 +127,7 @@
     <c-card-body>
       <!-- Tabla de compras para desktop -->
       <div class="d-none d-md-block">
-        <table
-          cTable
-          [hover]="true"
-          [striped]="true"
-          [responsive]="true"
-          class="mb-0 align-middle"
-        >
+        <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
           <!-- Cabecera de la tabla -->
           <thead class="text-muted text-uppercase small">
             <tr>
@@ -186,120 +147,179 @@
           <tbody>
             <!-- Carga con spinner -->
             @if (loading) {
-              <tr>
-                <td colspan="8">
-                  <app-loading-spinner
-                    [visible]="true"
-                    text="Cargando compras..."
-                  >
-                  </app-loading-spinner>
-                </td>
-              </tr>
+            <tr>
+              <td colspan="8">
+                <app-loading-spinner [visible]="true" text="Cargando compras...">
+                </app-loading-spinner>
+              </td>
+            </tr>
             }
             <!-- Fin de la carga con spinner -->
 
             <!-- Tabla con resultados -->
             @else if (compras.length > 0) {
-              @for (compra of compras; track compra.idCompra) {
-                <tr>
-                  <td class="text-center d-none">{{ compra.idCompra }}</td>
-                  <td class="text-center">{{ compra.codCompra }}</td>
-                  <td class="text-center">
-                    {{ compra.fechaCompra | date: "dd/MM/yyyy HH:mm:ss" }}
-                  </td>
+            @for (compra of compras; track compra.idCompra) {
+            <tr>
+              <td class="text-center d-none">{{ compra.idCompra }}</td>
+              <td class="text-center">{{ compra.codCompra }}</td>
 
-                  <td class="text-center">
-                    <span
-                      class="badge rounded-pill fw-semibold px-3"
-                      [ngClass]="
+              <td class="text-center">
+                <span>{{ compra.fechaCompra | date:'dd MMM yyyy' }}</span>,
+                <small>{{ compra.fechaCompra | date:'HH:mm:ss' }}</small>
+              </td>
+
+              <td class="text-center">
+                <span class="badge rounded-pill fw-semibold px-3" [ngClass]="
                         estadoBadgeClass[normalizarEstado(compra.estado)]
-                      "
-                    >
-                      {{ compra.estado }}
-                    </span>
-                  </td>
+                      ">
+                  {{ compra.estado }}
+                </span>
+              </td>
 
-                  <td class="text-end text-muted small">
-                    {{ compra.subtotalCalculado | currency: "S/. " : "symbol" }}
-                  </td>
-                  <td class="text-end text-muted small">
-                    {{ compra.costoLogistico | currency: "S/. " : "symbol" }}
-                  </td>
-                  <td class="text-end fw-bold text-danger">
-                    {{ compra.totalCompra | currency: "S/. " : "symbol" }}
-                  </td>
-                  <td class="text-center">
-                    <div
-                      class="d-flex justify-content-center align-items-center gap-2"
-                    >
-                      <!-- Botón de ver detalles -->
-                      <button
-                        class="btn btn-light btn-sm"
-                        cTooltip="Ver detalles de compra"
-                        cTooltipPlacement="bottom"
-                        (click)="mostrarModalCompra(compra)"
-                      >
-                        <img
-                          src="assets/icons/eye-open.svg"
-                          alt="Ver"
-                          width="20"
-                          height="20"
-                        />
-                      </button>
-                      <!-- Fin de botón ver detalle -->
+              <td class="text-end text-muted small">
+                S/. {{ compra.subtotalCalculado | number:'1.2-2' }}
+              </td>
+              <td class="text-end text-muted small">
+                S/. {{ compra.totalCompra | number:'1.2-2' }}
+              </td>
+              <td class="text-end fw-bold text-danger">
+                S/. {{ compra.totalCompra | number:'1.2-2' }}
+              </td>
+              <td class="text-center">
+                <div class="d-flex justify-content-center align-items-center gap-2">
+                  <!-- Botón de ver detalles -->
+                  <button class="btn btn-light btn-sm" cTooltip="Ver detalles de compra" cTooltipPlacement="bottom"
+                    (click)="mostrarModalCompra(compra)">
+                    <img src="assets/icons/eye-open.svg" alt="Ver" width="20" height="20" />
+                  </button>
+                  <!-- Fin de botón ver detalle -->
 
-                      <!-- Botón ANULAR (solo si está CONFIRMADA) -->
-                      @if (
-                        normalizarEstado(compra.estado) ===
-                        EstadoCompra.CONFIRMADA
-                      ) {
-                        <button
-                          class="btn btn-outline-danger btn-sm"
-                          cTooltip="Anular compra"
-                          cTooltipPlacement="bottom"
-                          (click)="mostrarConfirmacionAnular(compra)"
-                        >
-                          <svg cIcon name="cilTrash"></svg>
-                        </button>
-                      }
+                  <!-- Botón ANULAR (solo si está CONFIRMADA) -->
+                  @if (
+                  normalizarEstado(compra.estado) ===
+                  EstadoCompra.CONFIRMADA
+                  ) {
+                  <button class="btn btn-outline-danger btn-sm" cTooltip="Anular compra" cTooltipPlacement="bottom"
+                    (click)="mostrarConfirmacionAnular(compra)">
+                    <svg cIcon name="cilTrash"></svg>
+                  </button>
+                  }
 
-                      <!-- Botón REVERTIR (solo si está ANULADA) -->
-                      @if (
-                        normalizarEstado(compra.estado) === EstadoCompra.ANULADA
-                      ) {
-                        <button
-                          class="btn btn-outline-warning btn-sm"
-                          cTooltip="Revertir compra"
-                          cTooltipPlacement="bottom"
-                          (click)="mostrarConfirmacionRevertir(compra)"
-                        >
-                          <svg cIcon name="cilReload"></svg>
-                        </button>
-                      }
-                    </div>
-                  </td>
-                </tr>
-              }
-              <!-- Fin de contenido de la tabla -->
+                  <!-- Botón REVERTIR (solo si está ANULADA) -->
+                  @if (
+                  normalizarEstado(compra.estado) === EstadoCompra.ANULADA
+                  ) {
+                  <button class="btn btn-outline-warning btn-sm" cTooltip="Revertir compra" cTooltipPlacement="bottom"
+                    (click)="mostrarConfirmacionRevertir(compra)">
+                    <svg cIcon name="cilReload"></svg>
+                  </button>
+                  }
+                </div>
+              </td>
+            </tr>
+            }
+            <!-- Fin de contenido de la tabla -->
             }
 
             <!-- Sin resultados -->
             @else {
-              <tr>
-                <td colspan="8">
-                  <app-empty-results
-                    [visible]="true"
-                    text="No se encontraron compras disponibles."
-                  >
-                  </app-empty-results>
-                </td>
-              </tr>
+            <tr>
+              <td colspan="8">
+                <app-empty-results [visible]="true" text="No se encontraron tus compras realizadas.">
+                </app-empty-results>
+              </td>
+            </tr>
             }
             <!-- Fin de sin resultados -->
           </tbody>
           <!-- Fin del cuerpo de la tabla -->
         </table>
       </div>
+      <!-- Fin de tabla de compras para desktop -->
+
+      <!-- Cards responsive para mobile (solo en sm/md) -->
+      <div class="d-block d-md-none">
+        <!-- Spinner de carga -->
+        @if (loading) {
+        <div class="d-flex justify-content-center py-3">
+          <app-loading-spinner [visible]="true" text="Cargando compras..."></app-loading-spinner>
+        </div>
+        }
+
+        <!-- Cards cuando hay compras -->
+        @else if (compras.length > 0) {
+        <div class="d-flex flex-column gap-3">
+          @for (compra of compras; track compra.idCompra) {
+          <c-card class="shadow-sm border-0 rounded-4 p-2 bg-body-tertiary">
+            <c-card-body class="p-2">
+              <!-- Cabecera: Código y Estado -->
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="fw-bold text-primary">{{ compra.codCompra }}</div>
+                <div>
+                  <span class="badge rounded-pill fw-semibold px-3 py-1"
+                    [ngClass]="estadoBadgeClass[normalizarEstado(compra.estado)]">
+                    {{ compra.estado }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Fecha -->
+              <div class="text-muted small mb-2">
+                {{ compra.fechaCompra | date: "dd MMMM yyyy HH:mm" }}
+              </div>
+
+              <!-- Costos -->
+              <div class="mb-3 small">
+                <div class="d-flex justify-content-between border-bottom border-dashed pb-1">
+                  <span>Subtotal</span>
+                  <span>S/. {{ compra.subtotalCalculado | number:'1.2-2' }}
+                  </span>
+                </div>
+                <div class="d-flex justify-content-between border-bottom border-dashed pb-1">
+                  <span>Logística</span>
+                  <span>S/. {{ compra.costoLogistico | number:'1.2-2' }}
+                  </span>
+                </div>
+                <div class="d-flex justify-content-between fw-bold text-danger pb-1">
+                  <span>Total</span>
+                  <span>S/. {{ compra.totalCompra | number:'1.2-2' }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Botones centrados -->
+              <div class="d-flex justify-content-center gap-2 flex-wrap mt-2">
+                <!-- Ver detalles -->
+                <button class="btn btn-light btn-sm" (click)="mostrarModalCompra(compra)">
+                  <img src="assets/icons/eye-open.svg" alt="Ver" width="20" height="20" />
+                </button>
+
+                <!-- ANULAR -->
+                @if (normalizarEstado(compra.estado) === EstadoCompra.CONFIRMADA) {
+                <button class="btn btn-outline-danger btn-sm" (click)="mostrarConfirmacionAnular(compra)">
+                  <svg cIcon name="cilTrash"></svg>
+                </button>
+                }
+
+                <!-- REVERTIR -->
+                @if (normalizarEstado(compra.estado) === EstadoCompra.ANULADA) {
+                <button class="btn btn-outline-warning btn-sm" (click)="mostrarConfirmacionRevertir(compra)">
+                  <svg cIcon name="cilReload"></svg>
+                </button>
+                }
+              </div>
+            </c-card-body>
+          </c-card>
+          }
+        </div>
+        }
+
+        <!-- Sin resultados -->
+        @else {
+        <app-empty-results [visible]="true" text="No se encontraron tus compras realizadas."></app-empty-results>
+        }
+      </div>
+
     </c-card-body>
   </c-card>
 </div>

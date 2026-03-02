@@ -6,36 +6,48 @@ import {
   HttpEvent,
   HttpErrorResponse,
 } from '@angular/common/http';
-import { Observable, catchError, throwError } from 'rxjs';
+import { catchError, throwError } from 'rxjs';
 import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { LoginService } from '../../auth/services/login/login.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
   private tokenKey = 'token';
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private loginService: LoginService,
+    private toastr: ToastrService
+  ) { }
 
-  intercept(
-    req: HttpRequest<any>,
-    next: HttpHandler
-  ): Observable<HttpEvent<any>> {
+  intercept(req: HttpRequest<any>, next: HttpHandler) {
+
+    // 🔥 EXCLUIR LOGIN Y RECUPERACIÓN DE PASSWORD
+    if (req.url.includes('/auth/login') || req.url.includes('/auth/password')) {
+      return next.handle(req);
+    }
+
     const token = localStorage.getItem(this.tokenKey);
 
     const cloned = token
       ? req.clone({
-          setHeaders: { Authorization: `Bearer ${token}` },
-        })
+        setHeaders: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
       : req;
 
     return next.handle(cloned).pipe(
       catchError((error: HttpErrorResponse) => {
-        // Detecta token expirado o inválido
+
         if (
-          error.status === 401 ||
-          (error.error?.message && error.error.message.includes('ha expirado'))
+          error.status === 401 &&
+          token &&
+          !this.loginService.isLoginInProgress
         ) {
           localStorage.removeItem(this.tokenKey);
-
+          this.toastr.warning('Sesión expirada');
           this.router.navigate(['/login'], { queryParams: { expired: '1' } });
         }
 

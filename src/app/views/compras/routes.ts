@@ -28,9 +28,9 @@ export const routes: Routes = [
           import('./mis-compras/mis-compras.component').then(
             (m) => m.MisComprasComponent,
           ),
-          data: {
-            title: 'Mis compras',
-          },
+        data: {
+          title: 'Mis compras',
+        },
       },
       {
         path: 'consultar-compra',

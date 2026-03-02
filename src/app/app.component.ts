@@ -13,7 +13,7 @@ import { ColorModeService } from '@coreui/angular';
 import { IconSetService } from '@coreui/icons-angular';
 import { iconSubset } from '../assets/icons/icon-subset';
 import { IdleService } from './core/services/idle.service';
-import { ComprasService } from './services/compras/compras.service';
+import { ComprasService } from './services/logistica/compras/compras.service';
 import { LoginService } from './auth/services/login/login.service';
 
 @Component({
