@@ -93,9 +93,6 @@ export class AbrirCajaComponent implements OnInit {
   // Código de caja (SOLO INFORMATIVO)
   codigoCaja = '';
 
-  // Otros
-  esAdmin = true;
-
   // Formulario
   formCaja!: FormGroup;
 

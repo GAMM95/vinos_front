@@ -10,7 +10,7 @@ import { AlmacenView } from '../../../models/views/almacenView';
 import { AlmacenService } from '../../../services/logistica/almacen/almacen.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
-import { FormDistribucionComponent } from './form-distribucion/form-distribucion.component';
+import { FormDistribucionComponent } from '../consultar-mercaderia/form-distribucion/form-distribucion.component';
 @Component({
   selector: 'app-distribuir-mercaderia',
   standalone: true,
@@ -45,12 +45,12 @@ export class DistribuirMercaderiaComponent implements OnInit {
   totalRegistros = 0;
   errorMessage = '';
 
-
-
   // Modal
   modalDistribucion = false;
   productoSeleccionado: AlmacenView | null = null;
 
+  // Seguridad / roles
+  isAdmin = false;
 
   // Badges de origen de vino
   origenBadgeClass = ORIGEN_VINO_BADGE_CLASS;

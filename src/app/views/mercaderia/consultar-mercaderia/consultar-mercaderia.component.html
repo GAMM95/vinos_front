@@ -6,6 +6,42 @@
 </app-data-state-panel>
 <!-- Fin de panel informativo- -->
 
+
+<!-- Modal para distribuir productos -->
+<c-modal [(visible)]="modalDistribucion" alignment="center" id="modalDistribucion">
+  <!-- Titulo del modal -->
+  <c-modal-header>
+    <h5 cModalTitle class="fw-semibold"> Distribuir producto </h5>
+  </c-modal-header>
+  <!-- Fin del titulo -->
+
+  <!-- Cuerpo del modal -->
+  <c-modal-body>
+    <app-form-distribucion [producto]="productoSeleccionado" (enviarDistribucion)="enviarDistribucion($event)"
+      (close)="cerrarModalDistribucion()">
+    </app-form-distribucion>
+  </c-modal-body>
+  <!-- Fin del cuerpo -->
+
+  <!-- Footer del modal -->
+  <c-modal-footer>
+    <!-- Boton cerrar -->
+    <button cButton color="secondary" (click)="cerrarModalDistribucion()">
+      Cerrar
+    </button>
+    <!-- Fin de boton cerrar -->
+
+    <!-- Boton distribuir -->
+    <button cButton color="primary" (click)="distribuirProducto()">
+      Distribuir
+    </button>
+    <!-- Fin de boton distribuir -->
+  </c-modal-footer>
+  <!-- Fin del footer -->
+</c-modal>
+<!-- Fin del modal -->
+
+<!-- Contenido principal -->
 <div class="container mt-4">
   <h2 class="mb-4 text-center">Stock del Almacén</h2>
 
@@ -24,13 +60,14 @@
               <th class="text-center">Origen</th>
               <th class="text-center">Vino</th>
               <th class="text-center">Presentación</th>
-              <th class="text-end">Cantidad</th>
+              <th class="text-end">Stock</th>
               <th class="text-end">Total Litros</th>
+              <th class="text-center" *ngIf="isAdmin">Acciones</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngIf="loading">
-              <td colspan="5">
+              <td colspan="6">
                 <app-loading-spinner [visible]="true" text="Cargando stock..."></app-loading-spinner>
               </td>
             </tr>
@@ -45,10 +82,18 @@
               <td class="text-center">{{ item.presentacion }}</td>
               <td class="text-end">{{ item.totalUnidades }} u.</td>
               <td class="text-end">{{ item.totalLitros }} litros</td>
+              <td class="text-center" *ngIf="isAdmin">
+                <div class="d-flex justify-content-center gap-2">
+                  <button class="btn btn-warning btn-sm" cTooltip="Distribuir producto" cTooltipPlacement="top"
+                    (click)="mostrarModalDistribucion(item)">
+                    <svg cIcon name="cilSend"></svg>
+                  </button>
+                </div>
+              </td>
             </tr>
 
             <tr *ngIf="!loading && stockDetallado.length === 0">
-              <td colspan="5">
+              <td colspan="6">
                 <app-empty-results [visible]="true"
                   text="No han llegado nuevos productos al almacén."></app-empty-results>
               </td>
@@ -72,8 +117,15 @@
               </div>
               <div class="small text-muted mb-1">Presentación: {{ item.presentacion }}</div>
               <div class="small">
-                Cantidad: <strong>{{ item.totalUnidades }} u.</strong><br>
+                Stock: <strong>{{ item.totalUnidades }} u.</strong><br>
                 Total Litros: <strong>{{ item.totalLitros }} litros</strong>
+              </div>
+
+              <!-- Boton de accion -->
+              <div class="d-flex justify-content-center gap-2 mt-3" *ngIf="isAdmin">
+                <button class="btn btn-warning btn-sm" (click)="mostrarModalDistribucion(item)">
+                  <svg cIcon name="cilSend"> </svg> Distribuir
+                </button>
               </div>
             </c-card-body>
           </c-card>
@@ -113,7 +165,7 @@
                   {{ origenVinoLabel[vino.origen] }}
                 </span>
               </p>
-              <p class="card-text text-center mb-0 text-muted"> Total:
+              <p class="card-text text-center mb-0 text-muted"> Stock:
                 <span> <strong>{{ vino.totalLitros }}</strong> litros</span>
               </p>
             </c-card-body>

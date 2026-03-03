@@ -47,10 +47,7 @@ export class FormDistribucionComponent implements OnInit, OnChanges {
     private logger: LoggerService
   ) { }
 
-  // =========================
-  //  Ciclo de vida
-  // =========================
-
+  /** Ciclo de vida */
   ngOnInit(): void {
     this.inicializarFormulario();
     this.cargarSucursales();
@@ -63,10 +60,8 @@ export class FormDistribucionComponent implements OnInit, OnChanges {
     }
   }
 
-  // =========================
-  //  Inicialización
-  // =========================
 
+  /** Inicializar formulario */
   private inicializarFormulario(): void {
     this.form = this.fb.group({
       idSucursal: [null, Validators.required],
@@ -75,6 +70,7 @@ export class FormDistribucionComponent implements OnInit, OnChanges {
     });
   }
 
+  /** Inicializar stock */
   private inicializarStock(): void {
     this.stockDisponible = this.producto!.totalUnidades;
     this.stockRestante = this.stockDisponible;
@@ -91,10 +87,7 @@ export class FormDistribucionComponent implements OnInit, OnChanges {
     cantidadCtrl.updateValueAndValidity();
   }
 
-  // =========================
-  //  Listeners
-  // =========================
-
+  /** Listeners */
   private escucharCantidad(): void {
     this.form.controls['cantidad'].valueChanges.subscribe(value => {
       const cantidad = value ?? 0;
@@ -102,10 +95,7 @@ export class FormDistribucionComponent implements OnInit, OnChanges {
     });
   }
 
-  // =========================
-  //  Servicios
-  // =========================
-
+  /** Cargar sucursales */
   private cargarSucursales(): void {
     this.comboService.listarCboSucursal().subscribe({
       next: data => this.sucursales = data,
@@ -116,16 +106,14 @@ export class FormDistribucionComponent implements OnInit, OnChanges {
     });
   }
 
-  // =========================
-  //  Acciones UI
-  // =========================
-
+  /** Metodo de incremento */
   incrementar(): void {
     const cantidad = this.form.controls['cantidad'].value ?? 0;
     if (cantidad >= this.stockDisponible) return;
     this.form.controls['cantidad'].setValue(cantidad + 1);
   }
 
+  /** Metodo de decremento */
   decrementar(): void {
     const cantidad = this.form.controls['cantidad'].value ?? 1;
     if (cantidad > 1) {
@@ -133,27 +121,35 @@ export class FormDistribucionComponent implements OnInit, OnChanges {
     }
   }
 
+  /** Cerrar modal */
   cerrarModalDistribucion(): void {
     this.logger.debug('🔎 Cerrando modal de distribución');
     this.close.emit();
   }
 
+  /** Registrar distribución */
   registrarDistribucion(): void {
-    if (this.form.invalid) {
+    if (this.form.invalid || !this.producto) {
       this.notify.warning('Completa los campos obligatorios');
       return;
     }
 
     const payload = {
-      // ...this.form.value,
-      // idProducto: this.producto?.idProducto
+      almacen: {
+        idAlmacen: this.producto.idAlmacen
+      },
+      sucursal: {
+        idSucursal: this.form.value.idSucursal
+      },
+      cantidad: this.form.value.cantidad,
+      observacion: this.form.value.observacion
     };
 
     this.logger.debug('📦 Distribución a enviar', payload);
     this.enviarDistribucion.emit(payload);
   }
 
-
+  /** Validar campos */
   get cantidadCtrl() {
     return this.form.controls['cantidad'];
   }
