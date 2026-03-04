@@ -23,13 +23,13 @@ export const routes: Routes = [
         },
       },
       {
-        path: 'distribuir-mercaderia',
+        path: 'consultar-reparto',
         loadComponent: () =>
-          import('./distribuir-mercaderia/distribuir-mercaderia.component').then(
-            (m) => m.DistribuirMercaderiaComponent,
+          import('./consultar-reparto/consultar-reparto.component').then(
+            (m) => m.ConsultarRepartoComponent,
           ),
         data: {
-          title: 'Distribuir mercadería',
+          title: 'Consultar reparto',
         },
       },
       {

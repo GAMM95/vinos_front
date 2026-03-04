@@ -1,1 +1,212 @@
-<p>consultar-reparto works!</p>
+<!-- Panel informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="totalRegistros" [error]="errorMessage"
+  infoText="Desde aquí podrás consultar, filtrar y revisar el estado de las cajas registradas, así como ver el detalle de sus movimientos."
+  emptyText="Aún no se han distribuido los productos del almacén." emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de panel informativo -->
+
+<!-- Contenido principal -->
+<div class="container mt-4">
+
+  <!-- Filtro de sucursales y fechas -->
+  <div class="row mb-3">
+    <div class="col-12 col-lg-10 mx-auto">
+      <form [formGroup]="filtroFechasForm">
+        <!-- FILA PRINCIPAL -->
+        <div class="row g-2 align-items-end justify-content-center">
+
+          <!-- Usuario -->
+          <div class="col-12 col-md-3">
+            <div class="form-floating">
+              <select class="form-select" formControlName="idSucursal" (change)="onFiltroChange()">
+                <option value="" disabled>Seleccione...</option>
+                @for (s of sucursales; track s.idSucursal) {
+                <option [value]="s.idSucursal">{{ s.nombreSucursal }}</option>
+                }
+              </select>
+              <label>Sucursal</label>
+            </div>
+          </div>
+
+          <!-- Fecha apertura -->
+          <div class="col-6 col-md-3">
+            <div class="form-floating">
+              <input type="date" class="form-control" id="fechaInicio" formControlName="fechaInicio"
+                placeholder="Desde" />
+              <label for="fechaInicio">Fecha apertura</label>
+            </div>
+          </div>
+
+          <!-- Fecha cierre -->
+          <div class="col-6 col-md-3">
+            <div class="form-floating">
+              <input type="date" class="form-control" id="fechaFin" formControlName="fechaFin" placeholder="Hasta" />
+              <label for="fechaFin">Fecha cierre</label>
+            </div>
+          </div>
+
+          <!-- Botón filtrar/recargar -->
+          <div class="col-12 col-md-auto d-flex justify-content-center justify-content-md-start ">
+            <!-- Tooltip solo en desktop -->
+            <span class="d-none d-md-inline" [cTooltip]="filtroAplicado ? 'Recargar tabla' : 'Filtrar cajas'"
+              cTooltipPlacement="bottom">
+              <button type="button" class="btn btn-md w-auto"
+                [ngClass]="filtroAplicado ? 'btn-outline-secondary' : 'btn-primary'"
+                (click)="filtroAplicado ? limpiarFiltros() : aplicarFiltroFechas()">
+                <svg cIcon [name]="filtroAplicado ? 'cil-reload' : 'cilFilter'"
+                  [class.icon-rotate]="filtroAplicado"></svg>
+              </button>
+            </span>
+
+            <!-- Mobile sin tooltip -->
+            <span class="d-inline d-md-none">
+              <button type="button" class="btn btn-md w-auto"
+                [ngClass]="filtroAplicado ? 'btn-outline-secondary' : 'btn-primary'"
+                (click)="filtroAplicado ? limpiarFiltros() : aplicarFiltroFechas()">
+                <svg cIcon [name]="filtroAplicado ? 'cil-reload' : 'cilFilter'"
+                  [class.icon-rotate]="filtroAplicado"></svg>
+              </button>
+            </span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- Fin del filtro de sucursales y fechas -->
+
+  <!-- Card de los repartos realizados -->
+  <c-card class="mb-4 shadow-sm border-0 rounded-4">
+    <!-- Titulo del card -->
+    <c-card-header class="d-flex align-items-center justify-content-between">
+      <small>Detalle de repartos</small>
+      <!-- Paginacion -->
+      <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+        [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+      </app-pagination>
+      <!-- Fin de paginacion -->
+    </c-card-header>
+    <!-- Fin del titulo -->
+
+    <!-- Cuerpo del card -->
+    <c-card-body>
+      <!-- Tabla desktop -->
+      <div class="d-none d-md-block">
+        <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+          <!-- Encabezado de la tabla -->
+          <thead class="text-muted small">
+            <tr>
+              <th class="text-center">Sucursal</th>
+              <th class="text-center">Vino</th>
+              <th class="text-center">Presentación</th>
+              <th class="text-center">Cantidad</th>
+              <th class="text-center">Fecha</th>
+            </tr>
+          </thead>
+          <!-- Fin de encabezado de la tabla -->
+
+          <!-- Contenido de la tabla -->
+          <tbody>
+
+            <!-- Cargando -->
+            <tr *ngIf="loading">
+              <td colspan="6" class="text-center py-5">
+                <app-loading-spinner [visible]="true" text="Cargando repartos...">
+                </app-loading-spinner>
+              </td>
+            </tr>
+            <!-- Fin de cargando -->
+
+            <!-- Datos -->
+            <ng-container *ngIf="!loading && repartos.length > 0">
+              <tr *ngFor="let reparto of repartos">
+                <td class="text-center"> {{ reparto.sucursal }} </td>
+                <td class="text-center">
+                  {{ reparto.vino }} -
+
+                  <span class="badge rounded-pill fw-semibold px-3"
+                    [ngClass]="origenBadgeClass[normalizarOrigen(reparto.origen)]">
+                    {{ origenVinoLabel[normalizarOrigen(reparto.origen)] }}
+                  </span>
+                </td>
+                <td class="text-center"> {{ reparto.presentacion }} </td>
+                <td class="text-center"> {{ reparto.cantidad }} </td>
+                <td class="text-center">
+                  <span>{{ reparto.fechaDistribucion | date:'dd MMM yyyy' }}</span>,
+                  <small>{{ reparto.fechaDistribucion | date:'HH:mm' }}</small>
+                </td>
+              </tr>
+            </ng-container>
+
+            <!-- Sin resultados -->
+            <tr *ngIf="!loading && repartos.length === 0">
+              <td colspan="6" class="py-4">
+                <app-empty-results [visible]="true" text="No han llegado nuevos productos al almacén.">
+                </app-empty-results>
+              </td>
+            </tr>
+            <!-- Fin de sin resultados -->
+
+          </tbody>
+          <!-- Fin de contenido de la tabla -->
+        </table>
+      </div>
+
+      <!-- Mobile responsive -->
+      <div class="d-md-none">
+        <!-- Cargando... -->
+        <div *ngIf="loading" class="d-flex justify-content-center py-4">
+          <app-loading-spinner [visible]="true" text="Cargando repartos...">
+          </app-loading-spinner>
+        </div>
+        <!-- Fin de cargando... -->
+
+        <!-- Datos -->
+        <ng-container *ngIf="!loading && repartos.length > 0">
+          <c-card *ngFor="let reparto of repartos" class="mb-3 shadow-sm rounded-4 bg-body-tertiary">
+            <c-card-body>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+
+                <!-- Izquierda: vino + sucursal -->
+                <div>
+                  <strong>{{ reparto.vino }}</strong>
+                  <div class="small text-muted">
+                    {{ reparto.sucursal }}
+                  </div>
+                </div>
+
+                <!-- Derecha: badge origen -->
+                <ng-container *ngIf="normalizarOrigen(reparto.origen) as origen">
+                  <span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[origen]">
+                    {{ origenVinoLabel[origen] }}
+                  </span>
+                </ng-container>
+
+              </div>
+
+              <div class="small text-muted mb-1">
+                Presentación: {{ reparto.presentacion }}
+              </div>
+
+              <div class="small">
+                Cantidad:
+                <strong>{{ reparto.cantidad }} u.</strong><br>
+                Fecha:
+                <strong>{{ reparto.fechaDistribucion | date:'dd MMM yyyy' }}</strong>
+              </div>
+            </c-card-body>
+          </c-card>
+        </ng-container>
+        <!-- Fin de datos -->
+
+        <!-- Sin resultados -->
+        <ng-container *ngIf="!loading && repartos.length === 0">
+          <app-empty-results [visible]="true" text="No han llegado nuevos productos al almacén.">
+          </app-empty-results>
+        </ng-container>
+        <!-- Fin de sin resultados -->
+
+      </div>
+    </c-card-body>
+    <!-- Fin del cuerpo -->
+  </c-card>
+</div>

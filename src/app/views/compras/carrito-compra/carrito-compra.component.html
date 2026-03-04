@@ -206,7 +206,7 @@
             </strong>
           </div>
 
-          <button class="btn btn-primary w-100 mt-3" (click)="confirmarCompra()">
+          <button [disabled]="!tieneCajaAbierta" class="btn btn-primary w-100 mt-3" (click)="confirmarCompra()">
             Confirmar compra
           </button>
         </div>

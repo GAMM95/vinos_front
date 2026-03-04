@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { catchError, map, Observable, of, tap } from 'rxjs';
@@ -20,33 +20,22 @@ export class DistribucionService {
 
 
   /** Listar todos los repartos a las sucursales */
-  listarRepartos(): Observable<DistribucionView[]> {
-    return this.http.get<ResponseVO>(`${this.baseUrl}/reparto`).pipe(
-      map(resp => (resp.data as DistribucionView[]).map(x => ({
-        ...x,
-      }))),
-      tap(data => this.logger.info('Repartos cargados', data)),
+  listarRepartos(pagina = 1, limite = 10): Observable<DistribucionView[]> {
+    const params = new HttpParams()
+      .set('pagina', pagina.toString())
+      .set('limite', limite.toString());
+
+    return this.http.get<ResponseVO>(this.baseUrl, { params }).pipe(
+      map(resp => resp.data as DistribucionView[]),
+      tap(data => this.logger.info('Total de repartos cargados', data)),
       catchError(err => {
-        this.logger.error('Error al cargar repartos', err);
+        this.logger.error('Error al listar todas los repartos', err);
         return of([]);
       })
     );
   }
 
   /** Registrar un nuevo reparto */
-  // registrarReparto(payload: DistribucionSucursal): Observable<ResponseVO> {
-  //   return this.http.post<ResponseVO>(`${this.baseUrl}`, payload).pipe(
-  //     tap(resp => this.logger.info('Reparto registrado correctamente', resp)),
-  //     catchError(err => {
-  //       this.logger.error('Error al registrar reparto', err);
-  //       return of({
-  //         success: false,
-  //         message: 'Error al registrar reparto',
-  //         data: null
-  //       } as ResponseVO);
-  //     })
-  //   );
-  // }
   registrarReparto(
     payload: DistribucionSucursal
   ): Observable<{ success: boolean; mensaje: string }> {

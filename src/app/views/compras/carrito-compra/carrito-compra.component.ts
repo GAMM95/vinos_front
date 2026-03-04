@@ -15,6 +15,7 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective } from '@coreui/angular';
 import { MetodoPago } from '../../../models/enum/metodoPago';
+import { CajaService } from '../../../services/caja/caja.service';
 
 @Component({
   selector: 'app-carrito-compra',
@@ -40,11 +41,14 @@ export class CarritoCompraComponent implements OnInit {
   // =========================
   private destroyRef = inject(DestroyRef);
 
+  tieneCajaAbierta = false;
+
   constructor(
     private logger: LoggerService,
     private compraService: ComprasService,
     private router: Router,
     private notify: NotificationService,
+    private cajaService: CajaService,
     private fb: FormBuilder,
   ) { }
 
@@ -71,9 +75,30 @@ export class CarritoCompraComponent implements OnInit {
     this.logger.info('🚀 [CarritoCompraComponent] Init');
     this.initEnvioForm();
     this.suscribirseAlCarrito();
-
-    // 🔥 fuerza primera carga (por si se entra directo a la vista)
+    this.verificarCajaAbierta();
     this.compraService.actualizarCarrito();
+  }
+
+  /** Metodo para avisar que el usuario tienen una caja abierta antes de realizar compra */
+  private verificarCajaAbierta(): void {
+    this.cajaService.obtenerMiUltimaCajaAbierta().subscribe({
+      next: (caja) => {
+        this.tieneCajaAbierta = !!caja;
+
+        if (caja) {
+          this.notify.info(
+            `Tienes una caja abierta con saldo S/. ${caja.saldoActual}`
+          );
+        } else {
+          this.notify.warning(
+            'Debes abrir una caja antes de realizar una compra'
+          );
+        }
+      },
+      error: (err) => {
+        this.logger.error('Error verificando caja abierta', err);
+      }
+    });
   }
 
   // 📡 SUBSCRIPCIÓN CARRITO
@@ -266,38 +291,58 @@ export class CarritoCompraComponent implements OnInit {
 
   // ✅ CONFIRMAR COMPRA
   confirmarCompra(): void {
+
+    // 1️⃣ Validar carrito
+    if (!this.vinosSeleccionados || this.vinosSeleccionados.length === 0) {
+      this.notify.warning('No hay productos en el carrito');
+      return;
+    }
+
+    // 2️⃣ Validar método de pago
     const metodoPago = this.envioForm.value.metodoPago as MetodoPago | null;
 
     if (!metodoPago) {
       this.notify.warning('Debes seleccionar un método de pago');
-      this.logger.warn('⚠️ Método de pago no seleccionado');
       return;
     }
 
-    const payload = {
-      idCompra: this.vinosSeleccionados[0]?.idCompra,
-      costoEmbalaje: Number(this.envioForm.value.embalaje || 0),
-      costoEnvioAgencia: Number(this.envioForm.value.agencia || 0),
-      costoTransporte: Number(this.envioForm.value.transporte || 0),
-      observaciones: this.envioForm.value.observaciones,
-      metodoPago: metodoPago,
-    };
+    // 3️⃣ Validar caja abierta
+    this.cajaService.obtenerMiUltimaCajaAbierta().subscribe({
+      next: (caja) => {
 
-    this.logger.info('🧾 Confirmando compra', payload);
-
-    this.compraService.confirmarCompra(payload).subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.notify.success(res.message || 'Compra confirmada');
-          this.router.navigate(['/compras/registrar-compra']);
-        } else {
-          this.notify.error(res.message || 'No se pudo confirmar la compra');
+        if (!caja) {
+          this.notify.error('Debes abrir una caja antes de realizar la compra');
+          return;
         }
+
+        // 4️⃣ Ejecutar compra
+        const payload = {
+          idCompra: this.vinosSeleccionados[0]?.idCompra,
+          costoEmbalaje: Number(this.envioForm.value.embalaje || 0),
+          costoEnvioAgencia: Number(this.envioForm.value.agencia || 0),
+          costoTransporte: Number(this.envioForm.value.transporte || 0),
+          observaciones: this.envioForm.value.observaciones,
+          metodoPago: metodoPago,
+        };
+
+        this.compraService.confirmarCompra(payload).subscribe({
+          next: (res) => {
+            if (res.success) {
+              this.notify.success(res.message || 'Compra confirmada');
+              this.router.navigate(['/compras/registrar-compra']);
+            } else {
+              this.notify.error(res.message || 'No se pudo confirmar la compra');
+            }
+          },
+          error: () => {
+            this.notify.error('Error inesperado al confirmar compra');
+          }
+        });
+
       },
-      error: (err) => {
-        this.logger.error('❌ Error confirmar compra', err);
-        this.notify.error('Error inesperado al confirmar compra');
-      },
+      error: () => {
+        this.notify.error('No se pudo validar el estado de la caja');
+      }
     });
   }
 
