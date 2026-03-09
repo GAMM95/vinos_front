@@ -30,11 +30,11 @@ export const routes: Routes = [
           import('./views/dashboard/routes').then((m) => m.routes),
       },
 
-      // Rutas de productos
+      // Rutas de ventas
       {
-        path: 'productos',
+        path: 'ventas',
         loadChildren: () =>
-          import('./views/productos/routes').then((m) => m.routes),
+          import('./views/ventas/routes').then((m) => m.routes),
       },
 
       // Rutas de caja

@@ -10,7 +10,6 @@ import {
   CardComponent,
   CardHeaderComponent,
   CardBodyComponent,
-  BadgeComponent,
   ButtonDirective,
   TableDirective,
   FormFloatingDirective,
@@ -38,6 +37,7 @@ import { SucursalCbo } from '../../../models/dropdowns/sucursalCbo';
 import { ComboService } from '../../../services/combos/combo.service';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { NotificationService } from '../../../core/services/notification/notification.service';
+import { ESTADO_REGISTRO_BADGE_CLASS, ESTADO_REGISTRO_LABEL, EstadoRegistro } from 'src/app/models/enum/estadoRegistro';
 @Component({
   selector: 'app-usuario',
   standalone: true,
@@ -49,7 +49,6 @@ import { NotificationService } from '../../../core/services/notification/notific
     CardComponent,
     CardHeaderComponent,
     CardBodyComponent,
-    BadgeComponent,
     ButtonDirective,
     TableDirective,
     FormFloatingDirective,
@@ -94,12 +93,16 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   modalEditarVisible = false; // Visibilidad del modal de edición
   modalRestablecerContrasenaVisible = false; // Visibilidad del modal de restablecimiento de contraseña
 
+  // Estados
+  estadoBadgeClass = ESTADO_REGISTRO_BADGE_CLASS;
+  estadoRegistroLabel = ESTADO_REGISTRO_LABEL;
+
   constructor(
     private usuarioService: UsuarioService,
     private comboService: ComboService,
     private logger: LoggerService,
     private notify: NotificationService,
-  ) {}
+  ) { }
 
   /** Inicializa listeners y lógica reactiva */
   ngOnInit(): void {
@@ -327,5 +330,10 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
     );
     this.modalRestablecerContrasenaVisible = false;
     this.usuarioAEditar = null;
+  }
+
+  /** Helpers */
+  normalizeEstado(estado: string): EstadoRegistro {
+    return estado.toUpperCase() as EstadoRegistro;
   }
 }

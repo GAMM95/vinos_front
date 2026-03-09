@@ -63,4 +63,34 @@ export class DistribucionService {
         })
       );
   }
+
+  /** Filtrar repartos por sucursal y/o fechas */
+  filtrarRepartosPorSucursalORango(
+    filtros: {
+      idSucursal?: number;
+      fechaInicio?: string;
+      fechaFin?: string;
+      pagina?: number;
+      limite?: number;
+    }
+  ): Observable< {repartos : DistribucionView[]; mensaje: string | null}> {
+    let params = new HttpParams();
+    Object.entries(filtros).forEach(([key, value]) => {
+      if (value !== null && value !== undefined) {
+        params = params.set(key, value.toString());
+      }
+    });
+
+    return this.http.get<ResponseVO<DistribucionView[]>>(`${this.baseUrl}/filtrar`, { params }).pipe(
+      map(res => ({
+        repartos: res.success ? res.data || [] : [],
+        mensaje: res.success ? null : res.message
+      })),
+      catchError(err => {
+        this.logger.error('Error al filtrar repartos', err);
+        return of({ repartos: [], mensaje: 'Error al filtrar repartos' });
+      })
+    );
+  }
+    
 }

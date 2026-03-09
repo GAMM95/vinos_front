@@ -32,7 +32,7 @@ import {
 import { IconDirective } from '@coreui/icons-angular';
 import { PerfilService } from '../../../services/sistema/perfil/perfil.service';
 import { Usuario } from '../../../models/usuario';
-import { Rol } from '../../../models/enum/rol';
+import { Rol, ROL_BADGE_CLASS, ROL_LABEL } from '../../../models/enum/rol';
 import { NavItem } from '../nav-Item';
 
 @Component({
@@ -62,8 +62,7 @@ import { NavItem } from '../nav-Item';
 })
 export class DefaultHeaderComponent
   extends HeaderComponent
-  implements OnInit, OnDestroy
-{
+  implements OnInit, OnDestroy {
   private perfilService = inject(PerfilService);
   private logger = inject(LoggerService);
 
@@ -84,6 +83,9 @@ export class DefaultHeaderComponent
   readonly Rol = Rol; // Exponer el enum Rol al template
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
+
+  rolBadgeClass = ROL_BADGE_CLASS;
+  rolLabel = ROL_LABEL;
 
   readonly colorModes = [
     { name: 'light', text: 'Claro', icon: 'cilSun' },
@@ -142,5 +144,10 @@ export class DefaultHeaderComponent
 
   get visibleHeaderItems(): NavItem[] {
     return this.headerItems.filter((item) => this.hasRole(item.roles));
+  }
+
+  /** Helpers */
+  normalizeRol(rol: string): Rol {
+    return rol.toUpperCase() as Rol;
   }
 }

@@ -1,1 +1,85 @@
-<p>mi-stock works!</p>
+<!-- Panel informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="totalRegistros" [error]="errorMessage"
+  [infoText]="'Consulta el stock total de vino disponible en la sucursal ' + nombreSucursal + ' y accede al detalle de productos almacenados.'"
+  emptyText="'No hay stock registrado en la sucursal ' + nombreSucursal + '.'" emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de panel informativo -->
+
+<div class="container mt-4">
+
+  <!-- Card de mi stock en litros -->
+  <!-- Total de litros -->
+  <div class="row justify-content-center mb-4">
+    <div class="col-md-4">
+      <c-card class="shadow-sm border-0 rounded-4 text-center">
+        <c-card-body>
+          <div class="text-muted small mb-1">
+            Total de vino disponible
+          </div>
+          <div class="display-6 fw-bold text-primary">
+            {{ miStock[0]?.totalLitros | number:'1.2-2' }} L
+          </div>
+        </c-card-body>
+      </c-card>
+    </div>
+  </div>
+  <!-- Fin de card de mi stock en litros -->
+
+  <!-- Card de stock detallado -->
+  <c-card class="shadow-sm border-0 rounded-4">
+    <!-- Titulo del card -->
+    <c-card-header>
+      <small>Detalle de mi stock</small>
+    </c-card-header>
+    <!-- Fin del titulo -->
+
+    <!-- Cuerpo del card -->
+    <c-card-body>
+      <div *ngIf="miStock.length > 0; else sinDatos">
+
+        <div class="row g-3 justify-content-center">
+
+          <div class="col-md-4 col-lg-3" *ngFor="let item of miStock">
+            <c-card class="h-100 border-0 shadow-sm rounded-4 bg-body-tertiary">
+              <c-card-body class="d-flex flex-column align-items-center text-center p-3">
+                <!-- Icono -->
+                <div class="mb-2 fs-2"> 🍷 </div>
+                <!-- Nombre del vino -->
+                <div class="fw-semibold fs-6 mb-2"> {{ item.nombreVino }} </div>
+                <!-- Stock -->
+                <div class="mb-1">
+                  <div class="text-muted small"> Stock disponible </div>
+                  <div class="fw-bold fs-4"> {{ item.stockLitros | number:'1.2-2' }} L </div>
+                </div>
+                <!-- Divider -->
+                <div class="w-100 border-top my-2"></div>
+                <!-- Badges -->
+                <div class="d-flex gap-2 flex-wrap justify-content-center mt-2">
+                  <span class="badge px-3 py-2" [ngClass]="estadoBadgeClass[normalizeEstado(item.estado)]">
+                    {{ estadoStockLabel[normalizeEstado(item.estado)] }}
+                  </span>
+                  <span class="badge px-3 py-2" [ngClass]="origenBadgeClass[normalizeOrigen(item.origen)]">
+                    {{ origenVinoLabel[normalizeOrigen(item.origen)] }}
+                  </span>
+                </div>
+
+              </c-card-body>
+            </c-card>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spinner -->
+      <div *ngIf="loading" class="d-flex justify-content-center py-3">
+        <app-loading-spinner [visible]="true" text="Cargando mi stock..."></app-loading-spinner>
+      </div>
+
+      <!-- Sin resultados -->
+      <ng-template #sinDatos>
+        <app-empty-results [visible]="true" text="No hay productos en la sucursal."></app-empty-results>
+      </ng-template>
+
+    </c-card-body>
+
+  </c-card>
+</div>

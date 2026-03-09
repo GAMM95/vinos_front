@@ -3,7 +3,7 @@ export enum Rol {
   Vendedor = 'VENDEDOR',
 }
 
-export const  ROL_BADGE_CLASS: Record<Rol, string> = {
+export const ROL_BADGE_CLASS: Record<Rol, string> = {
   [Rol.Administrador]: 'bg-primary-subtle text-primary',
   [Rol.Vendedor]: 'bg-success-subtle text-success'
 };

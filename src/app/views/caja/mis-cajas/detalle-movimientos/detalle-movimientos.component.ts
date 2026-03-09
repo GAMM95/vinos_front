@@ -8,8 +8,8 @@ import { METODO_PAGO_BADGE_CLASS, METODO_PAGO_LABEL, MetodoPago } from '../../..
 import { TableDirective } from '@coreui/angular';
 import { Caja } from '../../../../models/caja';
 import { MovimientosService } from '../../../../services/movimientos/movimientos.service';
-import { CajaView } from 'src/app/models/views/cajaView';
-import { EmptyResultsComponent } from 'src/app/shared/components/empty-results/empty-results.component';
+import { CajaView } from '../../../../models/views/cajaView';
+import { EmptyResultsComponent } from '../../../../shared/components/empty-results/empty-results.component';
 @Component({
   standalone: true,
   selector: 'app-detalle-movimientos',

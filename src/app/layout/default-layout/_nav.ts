@@ -26,15 +26,23 @@ export const navItems: NavItem[] = [
     children: [
       {
         name: 'Registrar venta',
-        icon: 'nav-icon-bullet',
-      },
-      {
-        name: 'Mis ventas',
+        url: '/ventas/registrar-venta',
         icon: 'nav-icon-bullet',
       },
       {
         name: 'Consultar ventas',
+        url: '/ventas/consultar-ventas',
         roles: [Rol.Administrador],
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Mis ventas',
+        url: '/ventas/mis-ventas',
+        icon: 'nav-icon-bullet',
+      },
+      {
+        name: 'Asignar precios',
+        url: '/ventas/establecer-precios',
         icon: 'nav-icon-bullet',
       },
     ],
@@ -91,7 +99,7 @@ export const navItems: NavItem[] = [
         icon: 'nav-icon-bullet',
       },
       {
-        name: 'Consultar compras',
+        name: 'Gestionar compras',
         url: '/compras/consultar-compra',
         roles: [Rol.Administrador],
         icon: 'nav-icon-bullet',

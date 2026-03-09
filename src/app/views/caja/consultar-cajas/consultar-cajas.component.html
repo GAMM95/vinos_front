@@ -133,7 +133,7 @@
               <th class="text-center">Fecha Apertura</th>
               <th class="text-center">Fecha Cierre</th>
               <th class="text-center">Saldo Inicial</th>
-              <th class="text-center">Saldo Actual</th>
+              <!-- <th class="text-center">Saldo Actual</th> -->
               <th class="text-center">Saldo Final</th>
               <th class="text-center">Estado</th>
               <th class="text-center">Acciones</th>
@@ -159,7 +159,7 @@
               </td>
 
               <td class="text-end">S/ {{ item.saldoInicial | number:'1.2-2' }}</td>
-              <td class="text-end">S/ {{ item.saldoActual | number:'1.2-2' }}</td>
+              <!-- <td class="text-end">S/ {{ item.saldoActual | number:'1.2-2' }}</td> -->
               <td class="text-end">
                 {{ item.saldoFinal !== null ? ('S/ ' + (item.saldoFinal | number:'1.2-2')) : '—' }}
               </td>

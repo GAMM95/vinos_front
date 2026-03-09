@@ -137,36 +137,30 @@ export class ConsultarRepartoComponent {
 
     this.logger.info('🔎 Filtrando repartos', filtros);
 
-    // this.distriService.filtrarRepartosPorSucursalYFechas(
-    //   filtros.idSucursal || undefined,
-    //   filtros.fechaInicio,
-    //   filtros.fechaFin,
-    //   this.paginaActual,
-    //   this.limite
-    // ).subscribe({
-    //   next: (resp) => {
-    //     if (resp.mensaje) {
-    //       // Mensaje funcional del backend
-    //       this.notify.warning(resp.mensaje);
-    //       this.repartos = [];
-    //       this.totalRegistros = 0;
-    //     } else {
-    //       // Datos válidos
-    //       this.repartos = resp.repartos;
-    //       this.totalRegistros = resp.totalRegistros ?? 0;
-    //     }
+    this.distriService.filtrarRepartosPorSucursalORango(filtros).subscribe({
+      next: resp => {
+        if (resp.mensaje) {
+          // Mensaje funcional del backend
+          this.notify.warning(resp.mensaje);
+          this.repartos = [];
+          this.totalRegistros = 0;
+        } else {
+          // Datos válidos
+          this.repartos = this.normalizarLista(resp.repartos);
+          this.totalRegistros = resp.repartos.length;
+        }
 
-    //     this.loading = false;
-    //     this.logger.info('✅ Resultado de filtros', this.repartos);
-    //   },
-    //   error: (err) => {
-    //     this.logger.error('❌ Error al filtrar repartos', err);
-    //     this.notify.error(err.error?.message || 'Ocurrió un error al filtrar los repartos');
-    //     this.repartos = [];
-    //     this.totalRegistros = 0;
-    //     this.loading = false;
-    //   }
-    // });
+        this.loading = false;
+        this.logger.info('✅ Resultado de filtros', this.repartos);
+      },
+      error: err => {
+        this.logger.error('❌ Error al filtrar repartos', err);
+        this.notify.error(err.error?.message || 'Ocurrió un error al filtrar los repartos');
+        this.repartos = [];
+        this.totalRegistros = 0;
+        this.loading = false;
+      }
+    });
   }
 
   /** Limpiar filtros */
@@ -211,6 +205,13 @@ export class ConsultarRepartoComponent {
     return origen.toUpperCase() as OrigenVino;
   }
 
+  normalizarLista(data: DistribucionView[]): DistribucionView[] {
+    return data.map(reparto => ({
+      ...reparto,
+      origen: this.normalizarOrigen(reparto.origen as unknown as string),
+    }));
+  }
+  
   /** Cambia la pagina actual */
   cambiarPagina(pagina: number): void {
     if (pagina < 1 || pagina > this.totalPaginas) return;

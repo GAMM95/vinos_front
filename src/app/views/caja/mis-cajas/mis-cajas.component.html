@@ -113,7 +113,7 @@
               <th class="text-center">Fecha apertura</th>
               <th class="text-center">Fecha cierre</th>
               <th class="text-center">Saldo inicial</th>
-              <th class="text-center">Saldo actual</th>
+              <!-- <th class="text-center">Saldo actual</th> -->
               <th class="text-center">Saldo final</th>
               <th class="text-center">Estado</th>
               <th class="text-center">Acciones</th>
@@ -146,7 +146,7 @@
                 </ng-template>
               </td>
               <td class="text-end">S/ {{ cajas.saldoInicial | number:'1.2-2' }}</td>
-              <td class="text-end">S/ {{ cajas.saldoActual | number:'1.2-2' }}</td>
+              <!-- <td class="text-end">S/ {{ cajas.saldoActual | number:'1.2-2' }}</td> -->
               <td class="text-end">
                 {{ cajas.saldoFinal !== null ? ('S/ ' + (cajas.saldoFinal | number:'1.2-2')) : '—' }}
               </td>

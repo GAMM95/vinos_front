@@ -69,7 +69,7 @@ export class CategoriaComponent {
     private categoriaService: CategoriaService,
     private logger: LoggerService,
     private notify: NotificationService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.setupSearch();

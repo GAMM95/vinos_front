@@ -49,275 +49,279 @@
 
 <!-- Perfil sin carousel (solo desktop) -->
 @if (usuario) {
-  <c-row class="g-4 mb-4 d-none d-md-flex">
-    <!-- Foto del perfil -->
-    <c-col xl="4" lg="5">
-      <c-card class="h-100 shadow-sm border-0 rounded-4">
-        <div class="text-center p-4 pb-1 position-relative">
-          <!-- FOTO -->
-          <div style="position: relative; display: inline-block;" class="mb-2">
-            <div
-              class="mx-auto mb-3 rounded-circle shadow overflow-hidden d-flex justify-content-center align-items-center"
-              style="width:200px;height:200px">
-              <img [src]="fotoPerfilUrl" alt="Foto de perfil" class="w-100 h-100 object-fit-cover">
-            </div>
-            <!-- BOTÓN CAMBIAR FOTO -->
-            <label class="btn btn-info shadow-lg d-flex justify-content-center align-items-center"
-              style="position:absolute;bottom:8px;right:8px;width:55px;height:55px;border-radius:50%;">
-              <input type="file" accept="image/*" (change)="cambiarFoto($event)" hidden>
-              <svg cIcon name="cilCamera" class="text-white" style="width:26px;height:26px"></svg>
-            </label>
+<c-row class="g-4 mb-4 d-none d-md-flex">
+  <!-- Foto del perfil -->
+  <c-col xl="4" lg="5">
+    <c-card class="h-100 shadow-sm border-0 rounded-4">
+      <div class="text-center p-4 pb-1 position-relative">
+        <!-- FOTO -->
+        <div style="position: relative; display: inline-block;" class="mb-2">
+          <div
+            class="mx-auto mb-3 rounded-circle shadow overflow-hidden d-flex justify-content-center align-items-center"
+            style="width:200px;height:200px">
+            <img [src]="fotoPerfilUrl" alt="Foto de perfil" class="w-100 h-100 object-fit-cover">
           </div>
-          <!-- NOMBRE -->
-          <h5 class="fw-bold mb-1">
-            {{ usuario.persona.nombres }}
-            {{ usuario.persona.apellidoPaterno }}
-            {{ usuario.persona.apellidoMaterno }}
-          </h5>
-          <p class="text-muted mb-2">{{ usuario.username }}</p>
-          <!-- ROL -->
-          <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3">
-            {{ usuario.rol }}
-          </span>
+          <!-- BOTÓN CAMBIAR FOTO -->
+          <label class="btn btn-info shadow-lg d-flex justify-content-center align-items-center"
+            style="position:absolute;bottom:8px;right:8px;width:55px;height:55px;border-radius:50%;">
+            <input type="file" accept="image/*" (change)="cambiarFoto($event)" hidden>
+            <svg cIcon name="cilCamera" class="text-white" style="width:26px;height:26px"></svg>
+          </label>
         </div>
-      </c-card>
-    </c-col>
-    <!-- Fin de foto del perfil -->
-    <!-- Detalles del Perfil -->
-    <c-col xl="8" lg="7">
-      <c-card class="shadow-sm border-0 rounded-4">
-        <!-- Cabecera del card -->
-        <c-card-header class="py-4 bg-body border-bottom d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="fw-bold mb-0">Detalles del Perfil</h5>
-            <small class="text-muted">Información personal y de usuario</small>
-          </div>
-          <!-- Boton editar -->
-          <button cButton cTooltip="Editar perfil" cTooltipPlacement="top" color="primary"
-            class="d-inline-flex align-items-center gap-2" (click)="mostrarFormularioEditarPerfil()">
-            <svg cIcon name="cilPencil" class="text-white"></svg>
-          </button>
-        </c-card-header>
-        <!-- Cuerpo del card -->
-        <c-card-body class="px-4 py-4">
-          <!-- Fila 1 -->
-          <c-row class="g-3 mb-3">
-            <!-- Usuario -->
-            <c-col cols="12" md="4">
-              <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
-                <small class="fw-bold">Usuario</small>
-                <p class="mb-0">{{ usuario.username }}</p>
-              </div>
-            </c-col>
-            <!-- Rol -->
-            <c-col cols="12" md="4">
-              <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
-                <small class="fw-bold">Rol</small>
-                <p class="mb-0">{{ usuario.rol }}</p>
-              </div>
-            </c-col>
-            <!-- Estado -->
-            <c-col cols="12" md="4">
-              <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
-                <small class="fw-bold">Estado</small>
-                <p class="mb-0">
-                  <span class="fw-semibold" [class.text-success]="usuario.estado === 'ACTIVO'"
-                    [class.text-danger]="usuario.estado === 'INACTIVO'">
-                    {{ usuario.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}
-                  </span>
-                </p>
-              </div>
-            </c-col>
-          </c-row>
-          <!-- Fin de fila 1 -->
-          <!-- Fila 2 -->
-          <c-row class="g-3 mb-3">
-            <!-- Nombres -->
-            <c-col cols="12" md="4">
-              <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
-                <small class="fw-bold">Nombres</small>
-                <p class="mb-0">{{ usuario.persona.nombres }}</p>
-              </div>
-            </c-col>
-            <!-- Apellido Paterno -->
-            <c-col cols="12" md="4">
-              <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
-                <small class="fw-bold">Apellido Paterno</small>
-                <p class="mb-0">{{ usuario.persona.apellidoPaterno }}</p>
-              </div>
-            </c-col>
-            <!-- Apellido Materno -->
-            <c-col cols="12" md="4">
-              <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
-                <small class="fw-bold">Apellido Materno</small>
-                <p class="mb-0">{{ usuario.persona.apellidoMaterno }}</p>
-              </div>
-            </c-col>
-          </c-row>
-          <!-- Fin de fila 2 -->
-          <!-- Fila 3 -->
-          <c-row class="g-3 mb-3">
-            <!-- Celular -->
-            <c-col cols="12" md="4">
-              <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
-                <small class="fw-bold">Celular</small>
-                <p class="mb-0">
-                  {{ usuario.persona.celular || 'No registrado' }}
-                </p>
-              </div>
-            </c-col>
-            <!-- Email -->
-            <c-col cols="12" md="8">
-              <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
-                <small class="fw-bold">Email</small>
-                <p class="mb-0">
-                  {{ usuario.persona.email || 'No registrado' }}
-                </p>
-              </div>
-            </c-col>
-          </c-row>
-          <!-- Fin de fila 3 -->
-          <!-- Fila 4 -->
-          <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
-            <small class="fw-bold">Domicilio</small>
-            <p class="mb-0">
-              {{ usuario.persona.domicilio || 'No registrado' }}
-            </p>
-          </div>
-          <!-- Fin de fila 4 -->
-        </c-card-body>
-      </c-card>
-    </c-col>
-    <!-- Fin de detalles del perfil -->
-  </c-row>
+        <!-- NOMBRE -->
+        <h5 class="fw-bold mb-1">
+          {{ usuario.persona.nombres }}
+          {{ usuario.persona.apellidoPaterno }}
+          {{ usuario.persona.apellidoMaterno }}
+        </h5>
+        <p class="text-muted mb-2">{{ usuario.username }}</p>
+        <!-- ROL -->
+        <span *ngIf="usuario" class="badge px-3 py-2" [ngClass]="rolBadgeClass[normalizeRol(usuario.rol)]">
+          {{ rolLabel[normalizeRol(usuario.rol)] }}
+        </span>
+      </div>
+    </c-card>
+  </c-col>
+  <!-- Fin de foto del perfil -->
+  <!-- Detalles del Perfil -->
+  <c-col xl="8" lg="7">
+    <c-card class="shadow-sm border-0 rounded-4">
+      <!-- Cabecera del card -->
+      <c-card-header class="py-4 bg-body border-bottom d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold mb-0">Detalles del Perfil</h5>
+          <small class="text-muted">Información personal y de usuario</small>
+        </div>
+        <!-- Boton editar -->
+        <button cButton cTooltip="Editar perfil" cTooltipPlacement="top" color="primary"
+          class="d-inline-flex align-items-center gap-2" (click)="mostrarFormularioEditarPerfil()">
+          <svg cIcon name="cilPencil" class="text-white"></svg>
+        </button>
+      </c-card-header>
+      <!-- Cuerpo del card -->
+      <c-card-body class="px-4 py-4">
+        <!-- Fila 1 -->
+        <c-row class="g-3 mb-3">
+          <!-- Usuario -->
+          <c-col cols="12" md="4">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+              <small>Usuario</small>
+              <p class="mb-0">{{ usuario.username }}</p>
+            </div>
+          </c-col>
+          <!-- Rol -->
+          <c-col cols="12" md="4">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+              <small>Rol</small>
+              <p class="mb-0">
+                <span *ngIf="usuario" class="badge px-3 py-1" [ngClass]="rolBadgeClass[normalizeRol(usuario.rol)]">
+                  {{ rolLabel[normalizeRol(usuario.rol)] }}
+                </span>
+              </p>
+            </div>
+          </c-col>
+          <!-- Estado -->
+          <c-col cols="12" md="4">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+              <small>Estado</small>
+              <p class="mb-0">
+                <span *ngIf="usuario" class="badge px-3 py-1"
+                  [ngClass]="estadoBadgeClass[normalizeEstado(usuario.estado)]">
+                  {{ estadoRegistroLabel[normalizeEstado(usuario.estado)] }}
+                </span>
+              </p>
+            </div>
+          </c-col>
+        </c-row>
+        <!-- Fin de fila 1 -->
+        <!-- Fila 2 -->
+        <c-row class="g-3 mb-3">
+          <!-- Nombres -->
+          <c-col cols="12" md="4">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+              <small>Nombres</small>
+              <p class="mb-0">{{ usuario.persona.nombres }}</p>
+            </div>
+          </c-col>
+          <!-- Apellido Paterno -->
+          <c-col cols="12" md="4">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+              <small>Apellido Paterno</small>
+              <p class="mb-0">{{ usuario.persona.apellidoPaterno }}</p>
+            </div>
+          </c-col>
+          <!-- Apellido Materno -->
+          <c-col cols="12" md="4">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+              <small>Apellido Materno</small>
+              <p class="mb-0">{{ usuario.persona.apellidoMaterno }}</p>
+            </div>
+          </c-col>
+        </c-row>
+        <!-- Fin de fila 2 -->
+        <!-- Fila 3 -->
+        <c-row class="g-3 mb-3">
+          <!-- Celular -->
+          <c-col cols="12" md="4">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+              <small>Celular</small>
+              <p class="mb-0">
+                {{ usuario.persona.celular || 'No registrado' }}
+              </p>
+            </div>
+          </c-col>
+          <!-- Email -->
+          <c-col cols="12" md="8">
+            <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+              <small>Email</small>
+              <p class="mb-0">
+                {{ usuario.persona.email || 'No registrado' }}
+              </p>
+            </div>
+          </c-col>
+        </c-row>
+        <!-- Fin de fila 3 -->
+        <!-- Fila 4 -->
+        <div class="p-2 rounded bg-body-tertiary shadow-sm h-100">
+          <small>Domicilio</small>
+          <p class="mb-0">
+            {{ usuario.persona.domicilio || 'No registrado' }}
+          </p>
+        </div>
+        <!-- Fin de fila 4 -->
+      </c-card-body>
+    </c-card>
+  </c-col>
+  <!-- Fin de detalles del perfil -->
+</c-row>
 }
 <!-- Fin del perfil para desktop -->
 
 <!-- Carousel solo para mobile -->
 @if (usuario) {
-  <c-row class="g-4 mb-4 d-block d-md-none">
-    <c-col cols="12">
-      <c-carousel [dark]="false">
-        <c-carousel-indicators />
-        <c-carousel-inner>
-          <!-- ============ SLIDE 1: FOTO + INFO ============ -->
-          <c-carousel-item>
-            <c-card class="h-100 shadow-sm border-0 rounded-4">
-              <!-- Contenido de la slide 1 -->
-              <div class="text-center p-4 pb-5 position-relative">
-                <!-- FOTO -->
-                <div style="position: relative; display: inline-block;">
-                  <div
-                    class="mx-auto mb-3 rounded-circle shadow overflow-hidden d-flex justify-content-center align-items-center"
-                    style="width:200px;height:200px">
-                    <img [src]="fotoPerfilUrl" alt="Foto de perfil" class="w-100 h-100 object-fit-cover">
-                  </div>
-                  <!-- BOTÓN CAMBIAR FOTO -->
-                  <label class="btn btn-info shadow-lg d-flex justify-content-center align-items-center"
-                    style="position:absolute;bottom:8px;right:8px;width:55px;height:55px;border-radius:50%;">
-                    <input type="file" accept="image/*" (change)="cambiarFoto($event)" hidden>
-                    <svg cIcon name="cilCamera" class="text-white" style="width:26px;height:26px"></svg>
-                  </label>
+<c-row class="g-4 mb-4 d-block d-md-none">
+  <c-col cols="12">
+    <c-carousel [dark]="false">
+      <c-carousel-indicators />
+      <c-carousel-inner>
+        <!-- ============ SLIDE 1: FOTO + INFO ============ -->
+        <c-carousel-item>
+          <c-card class="h-100 shadow-sm border-0 rounded-4">
+            <!-- Contenido de la slide 1 -->
+            <div class="text-center p-4 pb-5 position-relative">
+              <!-- FOTO -->
+              <div style="position: relative; display: inline-block;">
+                <div
+                  class="mx-auto mb-3 rounded-circle shadow overflow-hidden d-flex justify-content-center align-items-center"
+                  style="width:200px;height:200px">
+                  <img [src]="fotoPerfilUrl" alt="Foto de perfil" class="w-100 h-100 object-fit-cover">
                 </div>
-                <!-- NOMBRE -->
-                <h4 class="fw-bold mb-1">
-                  {{ usuario.persona.nombres }}
-                  {{ usuario.persona.apellidoPaterno }}
-                  {{ usuario.persona.apellidoMaterno }}
-                </h4>
-                <p class="text-muted mb-2">{{ usuario.username }}</p>
-                <!-- ROL -->
-                <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3">
-                  {{ usuario.rol }}
-                </span>
-                <!-- ESTADO -->
-                <div>
-                  <span class="badge px-4 py-2 rounded-pill"
-                    [ngClass]="usuario.estado === 'ACTIVO' ? 'bg-success' : 'bg-danger'">
-                    {{ usuario.estado }}
-                  </span>
-                </div>
+                <!-- BOTÓN CAMBIAR FOTO -->
+                <label class="btn btn-info shadow-lg d-flex justify-content-center align-items-center"
+                  style="position:absolute;bottom:8px;right:8px;width:55px;height:55px;border-radius:50%;">
+                  <input type="file" accept="image/*" (change)="cambiarFoto($event)" hidden>
+                  <svg cIcon name="cilCamera" class="text-white" style="width:26px;height:26px"></svg>
+                </label>
               </div>
-            </c-card>
-          </c-carousel-item>
-          <!-- ============ SLIDE 2: DETALLES ============ -->
-          <c-carousel-item>
-            <c-card class="shadow-sm border-0 rounded-4">
-              <c-card-header class="py-4 bg-body border-bottom d-flex justify-content-between align-items-center">
-                <div>
-                  <h5 class="fw-bold mb-0">Detalles del Perfil</h5>
-                  <small class="text-muted">Información personal y de usuario</small>
-                </div>
-                <!-- BOTÓN EDITAR -->
-                <button cButton color="info" class="d-inline-flex align-items-center gap-2"
-                  (click)="mostrarFormularioEditarPerfil()">
-                  <svg cIcon name="cilPencil" class="text-white"></svg>
-                  <span class="text-white fw-semibold">Editar</span>
-                </button>
-              </c-card-header>
-              <!-- Cuerpo del card -->
-              <c-card-body class="px-4 py-4">
-                <!-- USERNAME CENTRADO -->
-                <c-row class="mb-4">
-                  <c-col cols="12" class="text-center">
-                    <small class="text-muted d-block">Usuario</small>
-                    <h6 class="fw-bold mb-0">{{ usuario.username }}</h6>
-                  </c-col>
-                </c-row>
-                <!-- ROL | ESTADO (MISMA FILA REAL) -->
-                <c-row class="g-3 mb-3">
-                  <c-col cols="12" md="6">
-                    <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
-                      <small class="fw-bold">Rol</small>
-                      <p class="mb-0">{{ usuario.rol }}</p>
-                    </div>
-                  </c-col>
-                </c-row>
-                <!-- NOMBRES | APELLIDOS -->
-                <c-row class="g-3 mb-3">
-                  <c-col cols="12" md="6">
-                    <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
-                      <small class="fw-bold">Nombres</small>
-                      <p class="mb-0">{{ usuario.persona.nombres }}</p>
-                    </div>
-                  </c-col>
-                  <c-col cols="12" md="6">
-                    <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
-                      <small class="fw-bold">Apellidos</small>
-                      <p class="mb-0">
-                        {{ usuario.persona.apellidoPaterno }}
-                        {{ usuario.persona.apellidoMaterno }}
-                      </p>
-                    </div>
-                  </c-col>
-                </c-row>
-                <!-- CELULAR -->
-                <c-row class="mb-3">
-                  <c-col cols="12">
-                    <div class="p-3 rounded bg-body-tertiary shadow-sm">
-                      <small class="fw-bold">Celular</small>
-                      <p class="mb-0">{{ usuario.persona.celular || 'No registrado' }}</p>
-                    </div>
-                  </c-col>
-                </c-row>
-                <!-- DOMICILIO -->
-                <c-row>
-                  <c-col cols="12">
-                    <div class="p-3 rounded bg-body-tertiary shadow-sm">
-                      <small class="fw-bold">Domicilio</small>
-                      <p class="mb-0">{{ usuario.persona.domicilio || 'No registrado' }}</p>
-                    </div>
-                  </c-col>
-                </c-row>
-              </c-card-body>
-              <!-- Fin de cuerpo del card -->
-            </c-card>
-          </c-carousel-item>
-        </c-carousel-inner>
-        <c-carousel-control direction="prev" />
-        <c-carousel-control direction="next" />
-      </c-carousel>
-    </c-col>
-  </c-row>
+              <!-- NOMBRE -->
+              <h4 class="fw-bold mb-1">
+                {{ usuario.persona.nombres }}
+                {{ usuario.persona.apellidoPaterno }}
+                {{ usuario.persona.apellidoMaterno }}
+              </h4>
+              <p class="text-muted mb-2">{{ usuario.username }}</p>
+              <!-- ROL -->
+              <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3">
+                {{ usuario.rol }}
+              </span>
+              <!-- ESTADO -->
+              <div>
+                <span class="badge px-4 py-2 rounded-pill"
+                  [ngClass]="usuario.estado === 'ACTIVO' ? 'bg-success' : 'bg-danger'">
+                  {{ usuario.estado }}
+                </span>
+              </div>
+            </div>
+          </c-card>
+        </c-carousel-item>
+        <!-- ============ SLIDE 2: DETALLES ============ -->
+        <c-carousel-item>
+          <c-card class="shadow-sm border-0 rounded-4">
+            <c-card-header class="py-4 bg-body border-bottom d-flex justify-content-between align-items-center">
+              <div>
+                <h5 class="fw-bold mb-0">Detalles del Perfil</h5>
+                <small class="text-muted">Información personal y de usuario</small>
+              </div>
+              <!-- BOTÓN EDITAR -->
+              <button cButton color="info" class="d-inline-flex align-items-center gap-2"
+                (click)="mostrarFormularioEditarPerfil()">
+                <svg cIcon name="cilPencil" class="text-white"></svg>
+                <span class="text-white fw-semibold">Editar</span>
+              </button>
+            </c-card-header>
+            <!-- Cuerpo del card -->
+            <c-card-body class="px-4 py-4">
+              <!-- USERNAME CENTRADO -->
+              <c-row class="mb-4">
+                <c-col cols="12" class="text-center">
+                  <small class="text-muted d-block">Usuario</small>
+                  <h6 class="fw-bold mb-0">{{ usuario.username }}</h6>
+                </c-col>
+              </c-row>
+              <!-- ROL | ESTADO (MISMA FILA REAL) -->
+              <c-row class="g-3 mb-3">
+                <c-col cols="12" md="6">
+                  <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
+                    <small class="fw-bold">Rol</small>
+                    <p class="mb-0">{{ usuario.rol }}</p>
+                  </div>
+                </c-col>
+              </c-row>
+              <!-- NOMBRES | APELLIDOS -->
+              <c-row class="g-3 mb-3">
+                <c-col cols="12" md="6">
+                  <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
+                    <small class="fw-bold">Nombres</small>
+                    <p class="mb-0">{{ usuario.persona.nombres }}</p>
+                  </div>
+                </c-col>
+                <c-col cols="12" md="6">
+                  <div class="p-3 rounded bg-body-tertiary shadow-sm h-100">
+                    <small class="fw-bold">Apellidos</small>
+                    <p class="mb-0">
+                      {{ usuario.persona.apellidoPaterno }}
+                      {{ usuario.persona.apellidoMaterno }}
+                    </p>
+                  </div>
+                </c-col>
+              </c-row>
+              <!-- CELULAR -->
+              <c-row class="mb-3">
+                <c-col cols="12">
+                  <div class="p-3 rounded bg-body-tertiary shadow-sm">
+                    <small class="fw-bold">Celular</small>
+                    <p class="mb-0">{{ usuario.persona.celular || 'No registrado' }}</p>
+                  </div>
+                </c-col>
+              </c-row>
+              <!-- DOMICILIO -->
+              <c-row>
+                <c-col cols="12">
+                  <div class="p-3 rounded bg-body-tertiary shadow-sm">
+                    <small class="fw-bold">Domicilio</small>
+                    <p class="mb-0">{{ usuario.persona.domicilio || 'No registrado' }}</p>
+                  </div>
+                </c-col>
+              </c-row>
+            </c-card-body>
+            <!-- Fin de cuerpo del card -->
+          </c-card>
+        </c-carousel-item>
+      </c-carousel-inner>
+      <c-carousel-control direction="prev" />
+      <c-carousel-control direction="next" />
+    </c-carousel>
+  </c-col>
+</c-row>
 }
 <!-- Fin del carousel para mobile -->

@@ -10,9 +10,9 @@
     <!-- Navegación principal -->
     <c-header-nav class="d-none d-md-flex">
       @for (item of visibleHeaderItems; track item) {
-        <c-nav-item>
-          <a cNavLink [routerLink]="item.url" routerLinkActive="active">{{ item.name }}</a>
-        </c-nav-item>
+      <c-nav-item>
+        <a cNavLink [routerLink]="item.url" routerLinkActive="active">{{ item.name }}</a>
+      </c-nav-item>
       }
     </c-header-nav>
 
@@ -62,65 +62,67 @@
     <button [caret]="false" cDropdownToggle class="py-0 pe-0 d-flex align-items-center" aria-label="Open user menu">
       <img [src]="usuario?.urlFoto || 'assets/images/avatarSinFoto.png'" alt="foto usuario" class="rounded-circle me-2"
         width="40" height="40" />
-        <div class="d-none d-md-flex flex-column">
-          <span class="fw-semibold text-truncate" style="max-width: 120px;">{{ usuario?.username || 'Usuario' }}</span>
-          <small class="text-muted text-truncate" style="max-width: 120px;">{{ usuario?.rol || 'Rol' }}</small>
-        </div>
-      </button>
-
-      <ul cDropdownMenu class="pt-0 w-auto">
-        <!-- Account Header -->
-        <li>
-          <h6 cDropdownHeader class=" text-secondary fw-semibold py-2 px-3 rounded-top">
-            Cuenta
-          </h6>
-        </li>
-
-        <!-- Links rápidos -->
-        <li>
-          <a cDropdownItem [routerLink]="['/sistema/ajustes']" class="d-flex align-items-center px-3 py-2">
-            <svg cIcon class="me-2" name="cilUser"></svg>
-            Mi perfil
-          </a>
-
-        </li>
-        <li>
-          <a cDropdownItem [routerLink]="['/sistema/ajustes/cambiar-contrasena']"
-            class="d-flex align-items-center px-3 py-2">
-            <svg cIcon class="me-2" name="cilSettings"></svg>
-            Ajustes
-          </a>
-        </li>
-
-        <li>
-          <hr cDropdownDivider class="my-1" />
-        </li>
-
-        <!-- Logout -->
-        <li>
-          <button cDropdownItem (click)="solicitarLogout()" class="d-flex align-items-center px-3 py-2 text-danger">
-            <svg cIcon class="me-2" name="cilAccountLogout"></svg>
-            Cerrar sesión
-          </button>
-        </li>
-      </ul>
-    </c-dropdown>
-  </ng-template>
-
-
-  <ng-template #themeDropdown>
-    <c-dropdown alignment="end" variant="nav-item">
-      <button [caret]="false" cDropdownToggle aria-label="Open theme picker">
-        <svg cIcon [name]="icons()" size="lg"></svg>
-      </button>
-      <div cDropdownMenu>
-        @for (mode of colorModes; track mode) {
-          <button (click)="colorMode.set(mode.name)" [active]="colorMode()===mode.name"
-            cDropdownItem class="d-flex align-items-center gap-2 px-3 py-2">
-            <svg cIcon [name]="mode.icon" size="lg"></svg>
-            <span>{{ mode.text }}</span>
-          </button>
-        }
+      <div class="d-none d-md-flex flex-column">
+        <span class="fw-semibold text-truncate" style="max-width: 150px;">{{ usuario?.username || 'Usuario' }}</span>
+        <span *ngIf="usuario" class="badge px-3 py-1 mt-1" [ngClass]="rolBadgeClass[normalizeRol(usuario.rol)]">
+          {{ rolLabel[normalizeRol(usuario.rol)] }}
+        </span>
       </div>
-    </c-dropdown>
-  </ng-template>
+    </button>
+
+    <ul cDropdownMenu class="pt-0 w-auto">
+      <!-- Account Header -->
+      <li>
+        <h6 cDropdownHeader class=" text-secondary fw-semibold py-2 px-3 rounded-top">
+          Cuenta
+        </h6>
+      </li>
+
+      <!-- Links rápidos -->
+      <li>
+        <a cDropdownItem [routerLink]="['/sistema/ajustes']" class="d-flex align-items-center px-3 py-2">
+          <svg cIcon class="me-2" name="cilUser"></svg>
+          Mi perfil
+        </a>
+
+      </li>
+      <li>
+        <a cDropdownItem [routerLink]="['/sistema/ajustes/cambiar-contrasena']"
+          class="d-flex align-items-center px-3 py-2">
+          <svg cIcon class="me-2" name="cilSettings"></svg>
+          Ajustes
+        </a>
+      </li>
+
+      <li>
+        <hr cDropdownDivider class="my-1" />
+      </li>
+
+      <!-- Logout -->
+      <li>
+        <button cDropdownItem (click)="solicitarLogout()" class="d-flex align-items-center px-3 py-2 text-danger">
+          <svg cIcon class="me-2" name="cilAccountLogout"></svg>
+          Cerrar sesión
+        </button>
+      </li>
+    </ul>
+  </c-dropdown>
+</ng-template>
+
+
+<ng-template #themeDropdown>
+  <c-dropdown alignment="end" variant="nav-item">
+    <button [caret]="false" cDropdownToggle aria-label="Open theme picker">
+      <svg cIcon [name]="icons()" size="lg"></svg>
+    </button>
+    <div cDropdownMenu>
+      @for (mode of colorModes; track mode) {
+      <button (click)="colorMode.set(mode.name)" [active]="colorMode()===mode.name" cDropdownItem
+        class="d-flex align-items-center gap-2 px-3 py-2">
+        <svg cIcon [name]="mode.icon" size="lg"></svg>
+        <span>{{ mode.text }}</span>
+      </button>
+      }
+    </div>
+  </c-dropdown>
+</ng-template>

@@ -29,6 +29,8 @@ import { ProfileFormComponent } from './profile-form/profile-form.component';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../../shared/components/empty-results/empty-results.component';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
+import { Rol, ROL_BADGE_CLASS, ROL_LABEL } from '../../../../models/enum/rol';
+import { EstadoRegistro, ESTADO_REGISTRO_BADGE_CLASS, ESTADO_REGISTRO_LABEL } from '../../../../models/enum/estadoRegistro';
 
 @Component({
   selector: 'app-profile',
@@ -76,11 +78,17 @@ export class ProfileComponent implements OnInit {
   // Foto que se muestra en el perfil
   fotoPerfilUrl: string = 'assets/images/avatarSinFoto.png';
 
+  rolBadgeClass = ROL_BADGE_CLASS;
+  rolLabel = ROL_LABEL;
+
+  estadoBadgeClass = ESTADO_REGISTRO_BADGE_CLASS;
+  estadoRegistroLabel = ESTADO_REGISTRO_LABEL;
+
   constructor(
     private perfilService: PerfilService,
     private logger: LoggerService,
     private notify: NotificationService,
-  ) {}
+  ) { }
 
   /** Carga inicial del perfil */
   ngOnInit(): void {
@@ -234,5 +242,15 @@ export class ProfileComponent implements OnInit {
         this.notify.error('Error al refrescar perfil después de actualizarlo.');
       },
     });
+  }
+
+
+  /** Helpers */
+  normalizeRol(rol: string): Rol {
+    return rol.toUpperCase() as Rol;
+  }
+
+  normalizeEstado(estado: string): EstadoRegistro {
+    return estado.toUpperCase() as EstadoRegistro;
   }
 }
