@@ -101,5 +101,4 @@ export class MiStockComponent implements OnInit {
     return origen.toUpperCase() as OrigenVino;
   }
 
-
 }

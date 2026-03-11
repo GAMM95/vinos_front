@@ -1,0 +1,11 @@
+<form [formGroup]="form" (ngSubmit)="asignarPrecio()">
+  <div class="mb-3">
+    <div class="form-floating">
+      <input type="number" class="form-control" id="precioVenta" formControlName="precioVenta" step="0.1" min="0"
+        placeholder="Precio por litro (S/.)" />
+      <label for="precioVenta">
+        Precio por litro (S/.)
+      </label>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,42 @@
+<div class="table-responsive">
+  <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+    <thead class="text-muted small">
+      <tr>
+        <th class="text-center d-none">idVino</th>
+        <th class="text-center d-none">idSucursal</th>
+        <th class="text-center">N°</th>
+        <th class="text-center">Producto</th>
+        <th class="text-center">Categoría</th>
+        <th class="text-center">Origen</th>
+        <th class="text-center">Stock (L)</th>
+        <th class="text-center">Estado</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let vino of vinos; let i = index" (click)="seleccionarFila(vino)"
+        [class.table-tertiary]="vinoSeleccionado?.idStock === vino.idStock" 
+        style="cursor:pointer">
+        <td class="text-center d-none">{{vino.idVino}}</td>
+        <td class="text-center d-none">{{vino.idSucursal}}</td>
+        <td class="text-center text-muted">{{i + 1}}</td>
+        <td class="text-center">{{vino.nombreVino}}</td>
+        <td class="text-center">{{vino.categoria}}</td>
+        <!-- <td class="text-center">{{vino.origen}}</td> -->
+        <td class="text-center">
+          <span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[normalizeOrigen(vino.origen)]">
+            {{ origenVinoLabel[normalizeOrigen(vino.origen)] }}
+          </span>
+        </td>
+        <td class="text-center">{{vino.stockLitros}}</td>
+        <td class="text-center">
+          <span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[normalizeEstado(vino.estado)]">
+            {{ estadoStockLabel[normalizeEstado(vino.estado)] }}
+          </span>
+        </td>
+      </tr>
+
+      
+    </tbody>
+  </table>
+</div>

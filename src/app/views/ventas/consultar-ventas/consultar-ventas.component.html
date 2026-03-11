@@ -1,1 +1,21 @@
-<p>consultar-ventas works!</p>
+<!-- Panel informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="totalRegistros" [error]="errorMessage"
+	infoText="Desde aquí podrás ver y modificar los precios de los productos que tienes en tu stock."
+	emptyText="No hay ventas registradas." emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de panel informativo -->
+
+<!-- Contenido principal -->
+<div class="container-fluid mt-4">
+
+	<!-- Loading... -->
+	<div *ngIf="loading" class="d-flex justify-content-center py-3">
+		<app-loading-spinner [visible]="true" text="Cargando ventas..."></app-loading-spinner>
+	</div>
+
+	<!-- Sin resultados -->
+	<div *ngIf="!loading && totalRegistros === 0" class="d-flex justify-content-center py-3">
+		<app-empty-results [visible]="true" text="No hay ventas registradas."></app-empty-results>
+	</div>
+
+</div>

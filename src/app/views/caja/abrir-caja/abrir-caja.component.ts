@@ -110,7 +110,6 @@ export class AbrirCajaComponent implements OnInit {
     private fb: FormBuilder,
     private cajaService: CajaService,
     private combosService: ComboService,
-    private movimientosService: MovimientosService,
     private loginService: LoginService,
     private logger: LoggerService,
     private notify: NotificationService
@@ -141,7 +140,7 @@ export class AbrirCajaComponent implements OnInit {
   }
 
   // SEGURIDAD
-  validarRol(): void {
+  private validarRol(): void {
     this.isAdmin = this.loginService.esAdministrador();
     this.logger.info(`🔐 Usuario administrador: ${this.isAdmin}`);
   }

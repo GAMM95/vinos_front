@@ -1,1 +1,169 @@
-<p>registrar-venta works!</p>
+<!-- Modal selector de productos -->
+<c-modal size="lg" [(visible)]="modalSelectorVino" alignment="center" id="modalSelectorVino">
+  <c-modal-header>
+    <h5>Seleccionar vino</h5>
+  </c-modal-header>
+  <c-modal-body>
+    <app-selector-vino (vinoSeleccionadoEvent)="vinoSeleccionado($event)">
+    </app-selector-vino>
+  </c-modal-body>
+  <c-modal-footer>
+    <button cButton color="secondary" (click)="cerrarModalSelectorVino()">Cerrar</button>
+    <button cButton color="primary" (click)="confirmarSeleccion()">Seleccionar</button>
+  </c-modal-footer>
+</c-modal>
+<!-- Fin del modal selector de productos -->
+
+<!-- Contenido principal -->
+<div class="container-fluid">
+
+  <!-- Card de producto seleccionado -->
+  <c-card class="shadow-sm border-0 rounded-4 mb-2">
+    <!-- Titulo del card -->
+    <c-card-header>
+      <small> Agregar producto </small>
+    </c-card-header>
+
+    <!-- Cuerpo del card -->
+    <c-card-body>
+      <div class="d-none d-md-block">
+        <form [formGroup]="form">
+          <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+            <!-- Cabecera de la tabla -->
+            <thead class="text-muted small">
+              <tr>
+                <th class="text-center"></th>
+                <th class="text-center d-none">idVino</th>
+                <th class="text-center d-none">idSucursal</th>
+                <th class="text-center">Descripción</th>
+                <th class="text-center">Tipo</th>
+                <th class="text-center">Stock</th>
+                <th class="text-center">Cantidad</th>
+                <th class="text-center">Precio Unitario</th>
+                <th class="text-center">Precio Total</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <!-- Data -->
+              <tr>
+                <!-- Boton selector de producto -->
+                <td class="text-center">
+                  <div class="d-flex justify-content-center gap-2">
+                    <!-- Boton de ver movimientos -->
+                    <button class="btn btn-secondary btn-sm" cTooltip="Seleccionar vino"
+                      (click)="mostrarModalSelectorVino()">
+                      <svg cIcon name="cilFindInPage"></svg>
+                    </button>
+                  </div>
+                </td>
+                <!-- Vino -->
+                <td class="text-center d-none">{{ vinoSeleccionadoActual?.idVino }}</td>
+                <!-- Sucursal -->
+                <td class="text-center d-none">{{ vinoSeleccionadoActual?.idSucursal }}</td>
+                <!-- Descripción -->
+                <td class="text-center"> {{ vinoSeleccionadoActual?.nombreVino || '—' }} </td>
+                <!-- Tipo -->
+                <td class="text-center"> {{ vinoSeleccionadoActual?.categoria || '—' }} </td>
+                <!-- Stock -->
+                <td class="text-center">
+                  {{ vinoSeleccionadoActual ? (vinoSeleccionadoActual.stockLitros + ' litros') : '—' }}
+                </td>
+                <!-- Cantidad -->
+                <td class="text-center">
+
+                  <div class="input-group input-group-sm" style="max-width:120px;margin:auto">
+                    <button type="button" class="btn btn-outline-secondary" (click)="decrementar()"
+                      [disabled]="!cantidadCtrl.value || cantidadCtrl.value <= 1">
+                      −
+                    </button>
+
+                    <input type="number" class="form-control text-center" formControlName="cantidad"
+                      [disabled]="!vinoSeleccionadoActual" />
+
+                    <button type="button" class="btn btn-outline-secondary" (click)="incrementar()"
+                      [disabled]="!cantidadCtrl.value || cantidadCtrl.value >= stockDisponible">
+                      +
+                    </button>
+                  </div>
+                </td>
+
+                <!-- Precio Unitario -->
+                <td class="text-center">
+                  {{ vinoSeleccionadoActual?.precioVenta !== null
+                  ? ('S/. ' + (vinoSeleccionadoActual?.precioVenta | number:'1.2-2'))
+                  : '—' }}
+                </td>
+                <!-- Precio Total -->
+                <td class="text-center">
+                  {{ precioTotal ? ('S/. ' + (precioTotal | number:'1.2-2')) : '—' }}
+                </td>
+                <!-- Boton de agregar -->
+                <td class="text-center">
+                  <div class="d-flex justify-content-center gap-2">
+                    <!-- Boton de agregar -->
+                    <button class="btn btn-primary btn-sm" cTooltip="Agregar" cTooltipPlacement="top">
+                      <svg cIcon name="cilPlus"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </form>
+      </div>
+    </c-card-body>
+  </c-card>
+  <!-- Fin de card de producto seleccionado -->
+
+  <!-- Card de producto agregado -->
+  <c-card class="shadow-sm border-0 rounded-4">
+    <!-- Titulo del card -->
+    <c-card-header>
+      <small> Agregar producto </small>
+    </c-card-header>
+
+    <!-- Cuerpo del card -->
+    <c-card-body>
+      <div class="d-none d-md-block">
+        <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+          <!-- Cabecera de la tabla -->
+          <thead class="text-muted small">
+            <tr>
+              <th class="text-center">Descripción</th>
+              <th class="text-center">Precio Unitario</th>
+              <th class="text-center">Cantidad</th>
+              <th class="text-center">Precio Total</th>
+              <th class="text-center">Accion</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <!-- Data -->
+            <tr>
+              <!-- Descripcion del vino -->
+              <td class="text-center"></td>
+              <!-- Precio Unitario -->
+              <td class="text-center"></td>
+              <!-- Cantidad -->
+              <td class="text-center"></td>
+              <!-- Precio Total -->
+              <td class="text-center"></td>
+              <!-- Boton de agregar -->
+              <td class="text-center">
+                <div class="d-flex justify-content-center gap-2">
+                  <!-- Boton de agregar -->
+                  <button class="btn btn-primary btn-sm">
+                    sss
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </c-card-body>
+  </c-card>
+  <!-- Fin de card de producto agregado -->
+</div>

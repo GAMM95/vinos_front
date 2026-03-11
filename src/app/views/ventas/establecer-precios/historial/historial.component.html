@@ -1,0 +1,53 @@
+<!-- Loading -->
+<div *ngIf="loading" class="text-center p-3">
+	<app-loading-spinner [visible]="true" text="Cargando historial..."></app-loading-spinner>
+</div>
+
+<!-- Sin resultados -->
+<div *ngIf="!loading && historialPrecios.length === 0" class="text-center p-3">
+	<app-empty-results [visible]="true" text="Este vino no tiene historial de precios.">
+	</app-empty-results>
+</div>
+
+<!-- Tabla -->
+<table *ngIf="!loading && historialPrecios.length > 0" class="table table-sm table-hover align-middle">
+
+	<!-- Cabecera de la tabla -->
+	<thead class="text-muted small">
+		<tr>
+			<th class="text-center">Fecha inicio</th>
+			<th class="text-center">Fecha fin</th>
+			<th class="text-center">Precio</th>
+			<th class="text-center">Estado</th>
+		</tr>
+	</thead>
+	<!-- Fin de cabecera de la tabla -->
+
+	<!-- Cuerpo de la tabla -->
+	<tbody>
+		<tr *ngFor="let item of historialPrecios">
+			<td class="text-center">
+				<span>{{ item.fechaInicio | date:'dd MMM yyyy' }}</span>,
+				<small>{{ item.fechaInicio | date:'HH:mm' }}</small>
+			</td>
+			<td class="text-center">
+				<ng-container *ngIf="item.fechaFin; else actual">
+					<span>{{ item.fechaFin | date:'dd MMM yyyy' }}</span>,
+					<small>{{ item.fechaFin | date:'HH:mm' }}</small>
+				</ng-container>
+				<ng-template #actual>
+					<span class="fw-semibold text-success">Actual</span>
+				</ng-template>
+			</td>
+			<td class="fw-bold text-center">
+				{{ item.precioVenta ? ('S/. ' + (item.precioVenta | number:'1.2-2')) : 'Sin precio' }}
+			</td>
+			<td class="text-center">
+				<span class="badge px-3 py-1" [ngClass]="estadoBadgeClass[normalizeEstado(item.estado)]">
+					{{ estadoRegistroLabel[normalizeEstado(item.estado)] }}
+				</span>
+			</td>
+		</tr>
+	</tbody>
+	<!-- Fin de cuerpo de la tabla -->
+</table>

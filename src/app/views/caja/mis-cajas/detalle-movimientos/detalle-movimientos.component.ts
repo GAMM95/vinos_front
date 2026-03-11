@@ -32,8 +32,6 @@ export class DetalleMovimientosComponent implements OnChanges {
   metodoPagoLabel = METODO_PAGO_LABEL;
   metodoPagoBadgeClass = METODO_PAGO_BADGE_CLASS;
 
-
-
   // Constructor
   constructor(private logger: LoggerService, private movimientoService: MovimientosService) { }
 
@@ -44,6 +42,7 @@ export class DetalleMovimientosComponent implements OnChanges {
     }
   }
 
+  /** Cargar movimientos */
   private cargarMovimientos() {
     this.loading = true;
     this.detalleMovimientos = [];

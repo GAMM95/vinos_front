@@ -50,4 +50,16 @@ export class StockService {
       })
     );
   }
+
+  /* Listar stock de cada sucursal para ventas */
+  listarStockVenta(): Observable<StockView[]> {
+    return this.http.get<ResponseVO>(`${this.baseUrl}/stock-venta`).pipe(
+      map(resp => resp.data as StockView[]),
+      tap(data => this.logger.info('Stock de ventas cargado', data)),
+      catchError(err => {
+        this.logger.error('Error al listar stock de ventas', err);
+        return of([]);
+      })
+    );
+  }
 }

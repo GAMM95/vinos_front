@@ -7,6 +7,11 @@ import { FooterComponent } from '@coreui/angular';
   styleUrls: ['./footer.component.scss']
 })
 export class DefaultFooterComponent extends FooterComponent {
+
+  // Propiedades
+  currentYear = new Date().getFullYear();
+  version = '1.0.0';
+
   constructor() {
     super();
   }
