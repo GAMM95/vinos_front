@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { StockService } from '../../../../services/logistica/stock/stock.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
-import { StockView } from '../../../../models/views/StockView';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-import { ESTADO_STOCK_BADGE_CLASS, ESTADO_STOCK_LABEL, EstadoStock } from '../../../../models/enum/estadoStock';
 import { EmptyResultsComponent } from '../../../../shared/components/empty-results/empty-results.component';
-import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from '../../../../models/enum/origenVino';
+import { StockView } from 'src/app/models/dto/views/StockView';
+import { ESTADO_STOCK_BADGE_CLASS, ESTADO_STOCK_LABEL, EstadoStock } from 'src/app/models/enum/estadoStock';
+import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from 'src/app/models/enum/origenVino';
+
 @Component({
   selector: 'app-form-detalle-stock',
   standalone: true,

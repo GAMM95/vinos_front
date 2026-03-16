@@ -103,7 +103,8 @@
                 <td class="text-center">
                   <div class="d-flex justify-content-center gap-2">
                     <!-- Boton de agregar -->
-                    <button class="btn btn-primary btn-sm" cTooltip="Agregar" cTooltipPlacement="top">
+                    <button class="btn btn-primary btn-sm" cTooltip="Agregar" cTooltipPlacement="top"
+                      (click)="agregarAlCarrito()">
                       <svg cIcon name="cilPlus"></svg>
                     </button>
                   </div>
@@ -131,6 +132,7 @@
           <!-- Cabecera de la tabla -->
           <thead class="text-muted small">
             <tr>
+              <th class="text-center">N°</th>
               <th class="text-center">Descripción</th>
               <th class="text-center">Precio Unitario</th>
               <th class="text-center">Cantidad</th>
@@ -141,21 +143,25 @@
 
           <tbody>
             <!-- Data -->
-            <tr>
+            <tr *ngFor="let producto of carritoUsuario; let i = index">
+              <!-- N° -->
+              <td class="text-center text-muted">{{ i + 1 }}</td>
               <!-- Descripcion del vino -->
-              <td class="text-center"></td>
+              <td class="text-center">{{ producto.nombreVino }}</td>
               <!-- Precio Unitario -->
-              <td class="text-center"></td>
+              <td class="text-center">
+                S/. {{ producto.precioLitro | number:'1.2-2' }}
+              </td>
               <!-- Cantidad -->
-              <td class="text-center"></td>
+              <td class="text-center">{{ producto.cantidadLitros }}</td>
               <!-- Precio Total -->
-              <td class="text-center"></td>
-              <!-- Boton de agregar -->
+              <td class="text-center"> S/. {{ producto.subTotal | number:'1.2-2' }}</td>
+              <!-- Boton de eliminar -->
               <td class="text-center">
                 <div class="d-flex justify-content-center gap-2">
-                  <!-- Boton de agregar -->
-                  <button class="btn btn-primary btn-sm">
-                    sss
+                  <!-- Boton de eliminar -->
+                  <button class="btn btn-outline-danger btn-sm" cTooltip="Eliminar producto" cTooltipPlacement="bottom">
+                    <svg cIcon name="cilTrash"></svg>
                   </button>
                 </div>
               </td>
@@ -166,4 +172,27 @@
     </c-card-body>
   </c-card>
   <!-- Fin de card de producto agregado -->
+
+  <!-- Metodo de pago -->
+
+  <!-- Subtotal y total -->
+  <div class="row mt-3 px-2">
+    <div class="col-md-6"></div>
+    <div class="col-md-6">
+      <table class="table table-sm text-end">
+        <tr>
+          <td class="fw-semibold">Subtotal:</td>
+          <td>S/. 0.00</td>
+        </tr>
+        <tr class="fs-5">
+          <td class="fw-bold">Total:</td>
+          <td class="fw-bold text-success">
+            S/. 0.00
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  
 </div>

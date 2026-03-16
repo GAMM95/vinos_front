@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LoggerService } from '../../../../core/services/logger.service';
-import { compraView } from '../../../../models/views/compraView';
+import { compraView } from '../../../../models/dto/views/compraView';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import {
   EstadoCompra,

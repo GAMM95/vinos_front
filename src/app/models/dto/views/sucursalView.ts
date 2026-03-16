@@ -1,4 +1,4 @@
-import { EstadoSucursal } from '../sucursal';
+import { EstadoSucursal } from "../../sucursal";
 
 export interface SucursalView {
   idSucursal: number;

@@ -7,10 +7,10 @@ import { DistribucionService } from '../../../services/logistica/distribucion/di
 import { CardBodyComponent, CardComponent, CardHeaderComponent, PaginationComponent, TableDirective, TooltipDirective } from '@coreui/angular';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
-import { DistribucionView } from '../../../models/views/distribucionView';
+import { DistribucionView } from '../../../models/dto/views/distribucionView';
 import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from '../../../models/enum/origenVino';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
-import { SucursalCbo } from '../../../models/dropdowns/sucursalCbo';
+import { SucursalCbo } from '../../../models/dto/dropdowns/sucursalCbo';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { IconDirective } from '@coreui/icons-angular';
 import { ComboService } from '../../../services/combos/combo.service';

@@ -6,13 +6,13 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ButtonDirective, CardBodyComponent, CardComponent, CardHeaderComponent, ModalBodyComponent, ModalComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, TableDirective, TooltipDirective } from '@coreui/angular';
-import { CajaView } from '../../../models/views/cajaView';
+import { CajaView } from '../../../models/dto/views/cajaView';
 import { ESTADO_CAJA_BADGE_CLASS, ESTADO_CAJA_LABEL, EstadoCaja } from '../../../models/enum/estadoCaja';
 import { CajaService } from '../../../services/caja/caja.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { UsuarioCbo } from '../../../models/dropdowns/usuarioCbo';
+import { UsuarioCbo } from '../../../models/dto/dropdowns/usuarioCbo';
 import { ComboService } from '../../../services/combos/combo.service';
 import { DetalleMovimientosComponent } from '../mis-cajas/detalle-movimientos/detalle-movimientos.component';
 import { Caja } from '../../../models/caja';

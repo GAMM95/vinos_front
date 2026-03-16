@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Precio } from '../../../../models/precio';
-import { PrecioView } from '../../../../models/views/PrecioView';
+import { PrecioView } from '../../../../models/dto/views/PrecioView';
 import { EstadoRegistro } from '../../../../models/enum/estadoRegistro';
 import { LoggerService } from '../../../../core/services/logger.service';
 

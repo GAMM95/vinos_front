@@ -15,11 +15,18 @@
 
     <tbody>
       <tr *ngFor="let vino of vinos; let i = index" (click)="seleccionarFila(vino)"
-        [class.table-tertiary]="vinoSeleccionado?.idStock === vino.idStock" 
-        style="cursor:pointer">
+        [class.table-tertiary]="vinoSeleccionado?.idStock === vino.idStock" style="cursor:pointer">
         <td class="text-center d-none">{{vino.idVino}}</td>
         <td class="text-center d-none">{{vino.idSucursal}}</td>
-        <td class="text-center text-muted">{{i + 1}}</td>
+        <td class="text-center text-muted">
+          <div class="d-flex align-items-center justify-content-center gap-4">
+            <c-form-check>
+              <input type="radio" class="form-check-input" name="vinoSeleccionado" [value]="vino"
+                [(ngModel)]="vinoSeleccionado" (click)="$event.stopPropagation()" />
+            </c-form-check>
+            {{i + 1}}
+          </div>
+        </td>
         <td class="text-center">{{vino.nombreVino}}</td>
         <td class="text-center">{{vino.categoria}}</td>
         <!-- <td class="text-center">{{vino.origen}}</td> -->
@@ -36,7 +43,7 @@
         </td>
       </tr>
 
-      
+
     </tbody>
   </table>
 </div>

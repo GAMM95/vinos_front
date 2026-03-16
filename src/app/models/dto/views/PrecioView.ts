@@ -1,4 +1,5 @@
-import { EstadoRegistro } from "../enum/estadoRegistro";
+import { EstadoRegistro } from "../../enum/estadoRegistro";
+
 
 export interface PrecioView {
     idPrecio: number;

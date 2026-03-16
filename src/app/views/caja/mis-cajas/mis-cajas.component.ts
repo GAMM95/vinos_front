@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
-import { CajaView } from '../../../models/views/cajaView';
+import { CajaView } from '../../../models/dto/views/cajaView';
 import { ESTADO_CAJA_BADGE_CLASS, ESTADO_CAJA_LABEL, EstadoCaja } from '../../../models/enum/estadoCaja';
 import { LoggerService } from '../../../core/services/logger.service';
 import { CajaService } from '../../../services/caja/caja.service';

@@ -1,4 +1,4 @@
-import { OrigenVino } from "../enum/origenVino";
+import { OrigenVino } from "../../enum/origenVino";
 
 export interface DistribucionView {
     idDistribucion: number;

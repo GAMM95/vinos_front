@@ -1,4 +1,4 @@
-import { EstadoVino } from '../vino';
+import { EstadoVino } from '../../vino';
 
 export interface VinoView {
   idVino: number;

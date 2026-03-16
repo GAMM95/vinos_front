@@ -1,4 +1,4 @@
-import { EstadoPresentacion } from '../presentacion';
+import { EstadoPresentacion } from "../../presentacion";
 
 export interface PresentacionView {
   idPresentacion: number;

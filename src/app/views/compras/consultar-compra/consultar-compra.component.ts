@@ -23,7 +23,7 @@ import {
   FormCheckLabelDirective,
 } from '@coreui/angular';
 import { IconDirective } from '@coreui/icons-angular';
-import { compraView } from '../../../models/views/compraView';
+import { compraView } from '../../../models/dto/views/compraView';
 import { ComprasService } from '../../../services/logistica/compras/compras.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
@@ -34,7 +34,7 @@ import {
 } from '../../../models/enum/estadoCompra';
 import { TabCompra } from '../../../models/compra';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
-import { UsuarioCbo } from '../../../models/dropdowns/usuarioCbo';
+import { UsuarioCbo } from '../../../models/dto/dropdowns/usuarioCbo';
 import { ComboService } from '../../../services/combos/combo.service';
 import { FormsModule } from '@angular/forms';
 @Component({

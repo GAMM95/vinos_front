@@ -5,8 +5,8 @@ import { LoggerService } from '../../../core/services/logger.service';
 import { Compra } from '../../../models/compra';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { BehaviorSubject, catchError, map, of, tap } from 'rxjs';
-import { ProductoCarritoView } from '../../../models/views/productosCarritoView';
-import { compraView } from '../../../models/views/compraView';
+import { ProductoCarritoView } from '../../../models/dto/views/productosCarritoView';
+import { compraView } from '../../../models/dto/views/compraView';
 
 @Injectable({
   providedIn: 'root',

@@ -3,15 +3,16 @@ import { CommonModule } from '@angular/common';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
 import { StockService } from '../../../../services/logistica/stock/stock.service';
-import { StockView } from '../../../../models/views/StockView';
-import { TableDirective } from '@coreui/angular';
+import { StockView } from '../../../../models/dto/views/StockView';
+import { FormCheckComponent, TableDirective } from '@coreui/angular';
 import { ESTADO_STOCK_BADGE_CLASS, ESTADO_STOCK_LABEL, EstadoStock } from '../../../../models/enum/estadoStock';
 import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from '../../../../models/enum/origenVino';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-selector-vino',
   standalone: true,
-  imports: [CommonModule, TableDirective],
+  imports: [CommonModule, TableDirective, FormCheckComponent, FormsModule],
   templateUrl: './selector-vino.component.html',
   styleUrl: './selector-vino.component.scss'
 })
@@ -71,6 +72,11 @@ export class SelectorVinoComponent implements OnInit {
       return;
     }
     this.vinoSeleccionadoEvent.emit(this.vinoSeleccionado);
+  }
+
+  /* Limpiar selección */
+  limpiarSeleccion() {
+    this.vinoSeleccionado = undefined;
   }
 
   /** Helpers */

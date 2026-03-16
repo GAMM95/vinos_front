@@ -13,7 +13,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { VinoCompraView } from '../../../../models/views/vinoCompraView';
+import { VinoCompraView } from '../../../../models/dto/views/vinoCompraView';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { ComprasService } from '../../../../services/logistica/compras/compras.service';
 import { Compra } from '../../../../models/compra';

@@ -4,7 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { catchError, map, Observable, of, tap } from 'rxjs';
-import { DistribucionView } from '../../../models/views/distribucionView';
+import { DistribucionView } from '../../../models/dto/views/distribucionView';
 import { DistribucionSucursal } from '../../../models/distribucion';
 @Injectable({
   providedIn: 'root',

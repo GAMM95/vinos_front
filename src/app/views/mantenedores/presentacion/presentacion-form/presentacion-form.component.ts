@@ -16,7 +16,7 @@ import { FormModule, ButtonModule } from '@coreui/angular';
 import { PresentacionService } from '../../../../services/mantenedores/presentacion/presentacion.service';
 import { Presentacion } from '../../../../models/presentacion';
 import { ComboService } from '../../../../services/combos/combo.service';
-import { UnidadVolumenCbo } from '../../../../models/dropdowns/unidadVolumenCbo';
+import { UnidadVolumenCbo } from '../../../../models/dto/dropdowns/unidadVolumenCbo';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
 

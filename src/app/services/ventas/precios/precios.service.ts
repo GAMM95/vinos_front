@@ -3,7 +3,7 @@ import { environment } from '../../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { LoggerService } from '../../../core/services/logger.service';
 import { catchError, map, Observable, of, tap } from 'rxjs';
-import { PrecioView } from '../../../models/views/PrecioView';
+import { PrecioView } from '../../../models/dto/views/PrecioView';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { Precio } from '../../../models/precio';
 

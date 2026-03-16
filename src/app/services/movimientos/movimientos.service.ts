@@ -4,7 +4,7 @@ import { environment } from '../../../environments/environment';
 import { LoggerService } from '../../core/services/logger.service';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import { ResponseVO } from '../../core/models/response-vo.model';
-import { MovimientosView } from '../../models/views/movimientosView';
+import { MovimientosView } from '../../models/dto/views/movimientosView';
 
 @Injectable({
   providedIn: 'root',

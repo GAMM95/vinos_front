@@ -1,5 +1,6 @@
-import { EstadoCatalogo } from '../catalogo';
-import { TipoVino } from '../enum/tipoVino';
+import { EstadoCatalogo } from "../../catalogo";
+import { TipoVino } from "../../enum/tipoVino";
+
 
 export interface CatalogoView {
   idCatalogo: number;

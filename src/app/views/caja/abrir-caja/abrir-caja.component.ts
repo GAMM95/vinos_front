@@ -27,15 +27,15 @@ import { LoginService } from '../../../auth/services/login/login.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { DetalleMovimientosComponent } from '../mis-cajas/detalle-movimientos/detalle-movimientos.component';
-import { SucursalCbo } from '../../../models/dropdowns/sucursalCbo';
-import { CajaView } from '../../../models/views/cajaView';
+import { SucursalCbo } from '../../../models/dto/dropdowns/sucursalCbo';
+import { CajaView } from '../../../models/dto/views/cajaView';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import {
   ESTADO_CAJA_BADGE_CLASS,
   ESTADO_CAJA_LABEL,
   EstadoCaja
 } from '../../../models/enum/estadoCaja';
-import { MovimientosView } from '../../../models/views/movimientosView';
+import { MovimientosView } from '../../../models/dto/views/movimientosView';
 import { MovimientosService } from '../../../services/movimientos/movimientos.service';
 
 @Component({

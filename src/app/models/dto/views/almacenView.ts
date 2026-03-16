@@ -1,4 +1,5 @@
-import { OrigenVino } from '../enum/origenVino';
+import { OrigenVino } from "../../enum/origenVino";
+
 
 export interface AlmacenView {
     idAlmacen: number;

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PrecioView } from '../../../../models/views/PrecioView';
+import { PrecioView } from '../../../../models/dto/views/PrecioView';
 import { PreciosService } from '../../../../services/ventas/precios/precios.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { ESTADO_REGISTRO_BADGE_CLASS, ESTADO_REGISTRO_LABEL, EstadoRegistro } from '../../../../models/enum/estadoRegistro';

@@ -1,4 +1,4 @@
-import { EstadoCompra } from './../enum/estadoCompra';
+import { EstadoCompra } from '../../enum/estadoCompra';
 
 export interface compraView {
   idCompra: number;

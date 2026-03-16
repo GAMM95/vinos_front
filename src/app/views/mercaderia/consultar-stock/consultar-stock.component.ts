@@ -5,7 +5,7 @@ import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { StockService } from '../../../services/logistica/stock/stock.service';
 import { ButtonDirective, CardBodyComponent, CardComponent, CardHeaderComponent, ModalBodyComponent, ModalComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, TooltipDirective } from '@coreui/angular';
-import { StockView } from '../../../models/views/StockView';
+import { StockView } from '../../../models/dto/views/StockView';
 import { FormDetalleStockComponent } from './form-detalle-stock/form-detalle-stock.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';

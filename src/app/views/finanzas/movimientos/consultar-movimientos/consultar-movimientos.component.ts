@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import { MovimientosService } from '../../../../services/movimientos/movimientos.service';
 import { LoggerService } from '../../../../core/services/logger.service';
-import { MovimientosView } from '../../../../models/views/movimientosView';
+import { MovimientosView } from '../../../../models/dto/views/movimientosView';
 import { DataStatePanelComponent } from '../../../../shared/components/data-state-panel/data-state-panel.component';
 import { EmptyResultsComponent } from '../../../../shared/components/empty-results/empty-results.component';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
@@ -14,7 +14,7 @@ import { CardBodyComponent, CardComponent, CardHeaderComponent, TableDirective, 
 import { AppPaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { ComboService } from '../../../../services/combos/combo.service';
-import { UsuarioCbo } from '../../../../models/dropdowns/usuarioCbo';
+import { UsuarioCbo } from '../../../../models/dto/dropdowns/usuarioCbo';
 
 @Component({
   selector: 'app-consultar-movimientos',

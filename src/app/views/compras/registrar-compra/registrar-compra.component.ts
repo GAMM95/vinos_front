@@ -26,10 +26,10 @@ import { LoggerService } from '../../../core/services/logger.service';
 import { ComboService } from '../../../services/combos/combo.service';
 import { VinoService } from '../../../services/mantenedores/vino/vino.service';
 
-import { CategoriaCbo } from '../../../models/dropdowns/categoriaCbo';
-import { PresentacionChk } from '../../../models/dropdowns/presentacionChk';
-import { ProveedorCbo } from '../../../models/dropdowns/ProveedorCbo';
-import { VinoCompraView } from '../../../models/views/vinoCompraView';
+import { CategoriaCbo } from '../../../models/dto/dropdowns/categoriaCbo';
+import { PresentacionChk } from '../../../models/dto/dropdowns/presentacionChk';
+import { ProveedorCbo } from '../../../models/dto/dropdowns/ProveedorCbo';
+import { VinoCompraView } from '../../../models/dto/views/vinoCompraView';
 import { TipoVino } from '../../../models/enum/tipoVino';
 import { OrigenVino } from '../../../models/enum/origenVino';
 

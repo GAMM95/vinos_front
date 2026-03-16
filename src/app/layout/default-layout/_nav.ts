@@ -27,6 +27,7 @@ export const navItems: NavItem[] = [
       {
         name: 'Registrar venta',
         url: '/ventas/registrar-venta',
+        roles: [Rol.Vendedor],
         icon: 'nav-icon-bullet',
       },
       {

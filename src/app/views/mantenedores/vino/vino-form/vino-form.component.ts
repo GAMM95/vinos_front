@@ -16,7 +16,7 @@ import { FormModule, ButtonModule } from '@coreui/angular';
 
 import { Vino } from '../../../../models/vino';
 import { VinoService } from '../../../../services/mantenedores/vino/vino.service';
-import { CategoriaCbo } from '../../../../models/dropdowns/categoriaCbo';
+import { CategoriaCbo } from '../../../../models/dto/dropdowns/categoriaCbo';
 import { ComboService } from '../../../../services/combos/combo.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { NotificationService } from '../../../../core/services/notification/notification.service';

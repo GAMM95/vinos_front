@@ -21,10 +21,10 @@ import { LoggerService } from '../../../../core/services/logger.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { Catalogo } from '../../../../models/catalogo';
 import { Proveedor } from '../../../../models/proveedor';
-import { VinoCbo } from '../../../../models/dropdowns/vinoCbo';
-import { PresentacionCbo } from '../../../../models/dropdowns/presentacionCbo';
+import { VinoCbo } from '../../../../models/dto/dropdowns/vinoCbo';
+import { PresentacionCbo } from '../../../../models/dto/dropdowns/presentacionCbo';
 import { TipoVino } from '../../../../models/enum/tipoVino';
-import { CatalogoView } from '../../../../models/views/catalogoView';
+import { CatalogoView } from '../../../../models/dto/views/catalogoView';
 import { AppPaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
 @Component({

@@ -1,5 +1,6 @@
-import { EstadoStock } from "../enum/estadoStock";
-import { OrigenVino } from "../enum/origenVino";
+import { EstadoStock } from "../../enum/estadoStock";
+import { OrigenVino } from "../../enum/origenVino";
+
 
 export interface StockView {
     idStock: number;

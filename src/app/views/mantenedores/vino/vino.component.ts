@@ -25,7 +25,7 @@ import {
   ButtonDirective,
 } from '@coreui/angular';
 import { VinoFormComponent } from './vino-form/vino-form.component';
-import { VinoView } from '../../../models/views/vinoView';
+import { VinoView } from '../../../models/dto/views/vinoView';
 import { LoggerService } from '../../../core/services/logger.service';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { NotificationService } from '../../../core/services/notification/notification.service';

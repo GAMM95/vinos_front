@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
-import { AlmacenView } from '../../../models/views/almacenView';
+import { AlmacenView } from '../../../models/dto/views/almacenView';
 import { OrigenVino } from '../../../models/enum/origenVino';
 
 @Injectable({

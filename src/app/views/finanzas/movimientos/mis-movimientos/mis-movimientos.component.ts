@@ -7,12 +7,12 @@ import { LoadingSpinnerComponent } from '../../../../shared/components/loading-s
 import { IconDirective } from '@coreui/icons-angular';
 import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../../shared/components/data-state-panel/data-state-panel.component';
-import { MovimientosView } from '../../../../models/views/movimientosView';
-import { TIPO_MOVIMIENTO_BADGE_CLASS, TIPO_MOVIMIENTO_LABEL, TipoMovimiento } from '../../../../models/enum/tipoMovimiento';
-import { METODO_PAGO_BADGE_CLASS, METODO_PAGO_LABEL, MetodoPago } from '../../../../models/enum/metodoPago';
 import { MovimientosService } from '../../../../services/movimientos/movimientos.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
+import { MovimientosView } from 'src/app/models/dto/views/movimientosView';
+import { TIPO_MOVIMIENTO_BADGE_CLASS, TIPO_MOVIMIENTO_LABEL, TipoMovimiento } from 'src/app/models/enum/tipoMovimiento';
+import { METODO_PAGO_BADGE_CLASS, METODO_PAGO_LABEL, MetodoPago } from 'src/app/models/enum/metodoPago';
 
 @Component({
   selector: 'app-mis-movimientos',

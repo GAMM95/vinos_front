@@ -4,7 +4,7 @@ import { DataStatePanelComponent } from '../../../shared/components/data-state-p
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { StockService } from '../../../services/logistica/stock/stock.service';
-import { StockView } from '../../../models/views/StockView';
+import { StockView } from '../../../models/dto/views/StockView';
 import { CardBodyComponent, CardComponent, CardHeaderComponent } from '@coreui/angular';
 import { LoginService } from '../../../auth/services/login/login.service';
 import { ESTADO_STOCK_BADGE_CLASS, ESTADO_STOCK_LABEL, EstadoStock } from '../../../models/enum/estadoStock';

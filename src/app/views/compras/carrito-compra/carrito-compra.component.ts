@@ -6,7 +6,7 @@ import { IconDirective } from '@coreui/icons-angular';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { LoggerService } from '../../../core/services/logger.service';
-import { ProductoCarritoView } from '../../../models/views/productosCarritoView';
+import { ProductoCarritoView } from '../../../models/dto/views/productosCarritoView';
 import { ComprasService } from '../../../services/logistica/compras/compras.service';
 
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';

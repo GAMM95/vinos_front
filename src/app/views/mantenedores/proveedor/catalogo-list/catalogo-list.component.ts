@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { Proveedor } from '../../../../models/proveedor';
-import { CatalogoView } from '../../../../models/views/catalogoView';
+import { CatalogoView } from '../../../../models/dto/views/catalogoView';
 import { CatalogoService } from '../../../../services/mantenedores/catalogo/catalogo.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';

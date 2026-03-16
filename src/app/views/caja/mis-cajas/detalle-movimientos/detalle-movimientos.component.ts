@@ -2,13 +2,13 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from
 import { CommonModule } from '@angular/common';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-import { MovimientosView } from '../../../../models/views/movimientosView';
+import { MovimientosView } from '../../../../models/dto/views/movimientosView';
 import { TIPO_MOVIMIENTO_BADGE_CLASS, TIPO_MOVIMIENTO_LABEL, TipoMovimiento } from '../../../../models/enum/tipoMovimiento';
 import { METODO_PAGO_BADGE_CLASS, METODO_PAGO_LABEL, MetodoPago } from '../../../../models/enum/metodoPago';
 import { TableDirective } from '@coreui/angular';
 import { Caja } from '../../../../models/caja';
 import { MovimientosService } from '../../../../services/movimientos/movimientos.service';
-import { CajaView } from '../../../../models/views/cajaView';
+import { CajaView } from '../../../../models/dto/views/cajaView';
 import { EmptyResultsComponent } from '../../../../shared/components/empty-results/empty-results.component';
 @Component({
   standalone: true,

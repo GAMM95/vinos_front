@@ -20,7 +20,7 @@ import { DataStatePanelComponent } from '../../../shared/components/data-state-p
 import { SucursalService } from '../../../services/mantenedores/sucursal/sucursal.service';
 import { EstadoSucursal, Sucursal } from '../../../models/sucursal';
 import { LoggerService } from '../../../core/services/logger.service';
-import { SucursalView } from '../../../models/views/sucursalView';
+import { SucursalView } from '../../../models/dto/views/sucursalView';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 
 @Component({

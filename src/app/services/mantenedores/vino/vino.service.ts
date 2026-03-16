@@ -5,8 +5,8 @@ import { LoggerService } from '../../../core/services/logger.service';
 import { Vino } from '../../../models/vino';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { catchError, map, of, tap, throwError } from 'rxjs';
-import { VinoView } from '../../../models/views/vinoView';
-import { VinoCompraView } from '../../../models/views/vinoCompraView';
+import { VinoView } from '../../../models/dto/views/vinoView';
+import { VinoCompraView } from '../../../models/dto/views/vinoCompraView';
 
 @Injectable({
   providedIn: 'root',

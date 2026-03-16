@@ -1,5 +1,6 @@
-import { TipoMovimiento } from "../enum/tipoMovimiento";
-import { MetodoPago } from "../enum/metodoPago";
+import { MetodoPago } from "../../enum/metodoPago";
+import { TipoMovimiento } from "../../enum/tipoMovimiento";
+
 
 export interface MovimientosView {
     idMovimiento: number;

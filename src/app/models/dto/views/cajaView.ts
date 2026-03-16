@@ -1,4 +1,4 @@
-import { EstadoCaja } from "../enum/estadoCaja";
+import { EstadoCaja } from "../../enum/estadoCaja";
 
 export interface CajaView {
     idCaja: number;

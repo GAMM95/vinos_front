@@ -9,7 +9,7 @@ import { ESTADO_STOCK_BADGE_CLASS, ESTADO_STOCK_LABEL, EstadoStock } from '../..
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { LoginService } from '../../../auth/services/login/login.service';
-import { PrecioView } from '../../../models/views/PrecioView';
+import { PrecioView } from '../../../models/dto/views/PrecioView';
 import { PreciosService } from '../../../services/ventas/precios/precios.service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';

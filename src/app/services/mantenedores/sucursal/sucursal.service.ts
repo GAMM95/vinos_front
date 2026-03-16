@@ -5,7 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { Sucursal } from '../../../models/sucursal';
 import { ResponseVO } from '../../../core/models/response-vo.model';
-import { SucursalView } from '../../../models/views/sucursalView';
+import { SucursalView } from '../../../models/dto/views/sucursalView';
 
 @Injectable({
   providedIn: 'root',

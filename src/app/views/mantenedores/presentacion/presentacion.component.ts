@@ -23,7 +23,7 @@ import {
   ModalModule,
 } from '@coreui/angular';
 import { PresentacionFormComponent } from './presentacion-form/presentacion-form.component';
-import { PresentacionView } from '../../../models/views/presentacionView';
+import { PresentacionView } from '../../../models/dto/views/presentacionView';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 import { LoggerService } from '../../../core/services/logger.service';

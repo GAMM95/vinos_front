@@ -15,8 +15,8 @@ import { ComboService } from '../../../../services/combos/combo.service';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 
-import { SucursalCbo } from '../../../../models/dropdowns/sucursalCbo';
-import { AlmacenView } from '../../../../models/views/almacenView';
+import { SucursalCbo } from '../../../../models/dto/dropdowns/sucursalCbo';
+import { AlmacenView } from '../../../../models/dto/views/almacenView';
 
 @Component({
   selector: 'app-form-distribucion',

@@ -29,11 +29,11 @@ import {
 } from '@coreui/angular';
 import { UsuarioFormComponent } from './usuario-form/usuario-form.component';
 import { RestablecerContrasenaFormComponent } from './restablecer-contrasena-form/restablecer-contrasena-form.component';
-import { UsuarioView } from '../../../models/views/usuarioView';
+import { UsuarioView } from '../../../models/dto/views/usuarioView';
 import { LoggerService } from '../../../core/services/logger.service';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
-import { SucursalCbo } from '../../../models/dropdowns/sucursalCbo';
+import { SucursalCbo } from '../../../models/dto/dropdowns/sucursalCbo';
 import { ComboService } from '../../../services/combos/combo.service';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { NotificationService } from '../../../core/services/notification/notification.service';

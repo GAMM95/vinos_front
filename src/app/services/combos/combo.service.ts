@@ -4,14 +4,14 @@ import { catchError, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { LoggerService } from '../../core/services/logger.service';
 import { ResponseVO } from '../../core/models/response-vo.model';
-import { UnidadVolumenCbo } from '../../models/dropdowns/unidadVolumenCbo';
-import { CategoriaCbo } from '../../models/dropdowns/categoriaCbo';
-import { SucursalCbo } from '../../models/dropdowns/sucursalCbo';
-import { VinoCbo } from '../../models/dropdowns/vinoCbo';
-import { PresentacionCbo } from '../../models/dropdowns/presentacionCbo';
-import { PresentacionChk } from '../../models/dropdowns/presentacionChk';
-import { ProveedorCbo } from '../../models/dropdowns/ProveedorCbo';
-import { UsuarioCbo } from '../../models/dropdowns/usuarioCbo';
+import { UnidadVolumenCbo } from '../../models/dto/dropdowns/unidadVolumenCbo';
+import { CategoriaCbo } from '../../models/dto/dropdowns/categoriaCbo';
+import { SucursalCbo } from '../../models/dto/dropdowns/sucursalCbo';
+import { VinoCbo } from '../../models/dto/dropdowns/vinoCbo';
+import { PresentacionCbo } from '../../models/dto/dropdowns/presentacionCbo';
+import { PresentacionChk } from '../../models/dto/dropdowns/presentacionChk';
+import { ProveedorCbo } from '../../models/dto/dropdowns/ProveedorCbo';
+import { UsuarioCbo } from '../../models/dto/dropdowns/usuarioCbo';
 
 @Injectable({
   providedIn: 'root',

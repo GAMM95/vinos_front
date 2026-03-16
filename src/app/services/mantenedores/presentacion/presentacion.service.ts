@@ -5,7 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { Presentacion } from '../../../models/presentacion';
-import { PresentacionView } from '../../../models/views/presentacionView';
+import { PresentacionView } from '../../../models/dto/views/presentacionView';
 @Injectable({
   providedIn: 'root',
 })

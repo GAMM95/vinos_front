@@ -1,19 +1,19 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AlmacenView } from '../../../models/views/almacenView';
+import { AlmacenView } from '../../../models/dto/views/almacenView';
 import { AlmacenService } from '../../../services/logistica/almacen/almacen.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
-import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from '../../../models/enum/origenVino';
 import { ButtonDirective, CardBodyComponent, CardComponent, CardHeaderComponent, ModalBodyComponent, ModalComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, TableDirective, TooltipDirective } from '@coreui/angular';
 import { IconDirective } from '@coreui/icons-angular';
 import { FormDistribucionComponent } from './form-distribucion/form-distribucion.component';
 import { LoginService } from '../../../auth/services/login/login.service';
 import { DistribucionSucursal } from '../../../models/distribucion';
 import { DistribucionService } from '../../../services/logistica/distribucion/distribucion.service';
+import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from 'src/app/models/enum/origenVino';
 @Component({
   selector: 'app-consultar-mercaderia',
   standalone: true,
