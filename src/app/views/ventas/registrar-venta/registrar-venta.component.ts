@@ -7,9 +7,9 @@ import { SelectorVinoComponent } from './selector-vino/selector-vino.component';
 import { StockView } from '../../../models/dto/views/StockView';
 import { IconDirective } from '@coreui/icons-angular';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { VentasService } from 'src/app/services/ventas/ventas/ventas.service';
-import { Venta } from 'src/app/models/venta';
-import { CarritoVentaView } from 'src/app/models/dto/views/CarritoVentaView';
+import { CarritoVentaView } from '../../../models/dto/views/CarritoVentaView';
+import { VentasService } from '../../../services/ventas/ventas/ventas.service';
+import { Venta } from '../../../models/venta';
 
 @Component({
   selector: 'app-registrar-venta',
