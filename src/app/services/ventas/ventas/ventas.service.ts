@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { LoggerService } from '../../../core/services/logger.service';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import { ResponseVO } from '../../../core/models/response-vo.model';
@@ -64,4 +64,56 @@ export class VentasService {
       )
     );
   }
+
+  /** Eliminar producto del carrito */
+  retirarProductoCarrito(idVenta: number, idVino: number): Observable<ResponseVO> {
+    const params = new HttpParams()
+      .set('idVenta', idVenta)
+      .set('idVino', idVino);
+    return this.http.delete<ResponseVO>(`${this.baseUrl}/carrito`, { params }).pipe(
+      tap((res) => {
+        if (res.success) {
+          this.logger.info(`🗑️ Producto eliminado del carrito (venta ${idVenta}, vino ${idVino})`);
+        } else {
+          this.logger.warn(`⚠️ No se pudo eliminar el producto`, res.message);
+        }
+      }),
+      catchError((err) =>
+        of({
+          success: false,
+          message: err?.error?.message || 'Error al eliminar producto del carrito',
+          data: null,
+        })
+      )
+    );
+  }
+
+  /** Confirmar la venta (checkout) */
+  confirmarVenta(idVenta: number, metodoPago: string): Observable<ResponseVO> {
+    const params = new HttpParams()
+      .set('idVenta', idVenta)
+      .set('metodoPago', metodoPago);
+
+    return this.http.post<ResponseVO>(
+      `${this.baseUrl}/confirmar`,
+      null, // 🔥 importante: SIN body
+      { params }
+    ).pipe(
+      tap((res) => {
+        if (res.success) {
+          this.logger.info(`✅ Venta ${idVenta} confirmada`, res);
+        } else {
+          this.logger.warn(`⚠️ No se pudo confirmar la venta ${idVenta}`, res.message);
+        }
+      }),
+      catchError((err) =>
+        of({
+          success: false,
+          message: err?.error?.message || `Error al confirmar la venta ${idVenta}`,
+          data: null,
+        })
+      )
+    );
+  }
+
 }

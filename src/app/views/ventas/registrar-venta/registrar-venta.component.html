@@ -118,81 +118,187 @@
   </c-card>
   <!-- Fin de card de producto seleccionado -->
 
-  <!-- Card de producto agregado -->
-  <c-card class="shadow-sm border-0 rounded-4">
-    <!-- Titulo del card -->
-    <c-card-header>
-      <small> Agregar producto </small>
-    </c-card-header>
 
-    <!-- Cuerpo del card -->
-    <c-card-body>
-      <div class="d-none d-md-block">
-        <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
-          <!-- Cabecera de la tabla -->
-          <thead class="text-muted small">
-            <tr>
-              <th class="text-center">N°</th>
-              <th class="text-center">Descripción</th>
-              <th class="text-center">Precio Unitario</th>
-              <th class="text-center">Cantidad</th>
-              <th class="text-center">Precio Total</th>
-              <th class="text-center">Accion</th>
-            </tr>
-          </thead>
+  <ng-container *ngIf="carritoUsuario.length > 0; else sinProductos">
+    <!-- Card de producto agregado -->
+    <c-card class="shadow-sm border-0 rounded-4">
+      <!-- Titulo del card -->
+      <c-card-header>
+        <small> Productos en el carrito </small>
+      </c-card-header>
 
-          <tbody>
-            <!-- Data -->
-            <tr *ngFor="let producto of carritoUsuario; let i = index">
-              <!-- N° -->
-              <td class="text-center text-muted">{{ i + 1 }}</td>
-              <!-- Descripcion del vino -->
-              <td class="text-center">{{ producto.nombreVino }}</td>
-              <!-- Precio Unitario -->
-              <td class="text-center">
-                S/. {{ producto.precioLitro | number:'1.2-2' }}
-              </td>
-              <!-- Cantidad -->
-              <td class="text-center">{{ producto.cantidadLitros }}</td>
-              <!-- Precio Total -->
-              <td class="text-center"> S/. {{ producto.subTotal | number:'1.2-2' }}</td>
-              <!-- Boton de eliminar -->
-              <td class="text-center">
-                <div class="d-flex justify-content-center gap-2">
-                  <!-- Boton de eliminar -->
-                  <button class="btn btn-outline-danger btn-sm" cTooltip="Eliminar producto" cTooltipPlacement="bottom">
-                    <svg cIcon name="cilTrash"></svg>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- Cuerpo del card -->
+      <c-card-body>
+        <div class="d-none d-md-block">
+          <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+            <!-- Cabecera de la tabla -->
+            <thead class="text-muted small">
+              <tr>
+                <th class="text-center">N°</th>
+                <th class="text-center">Descripción</th>
+                <th class="text-center">Precio Unitario</th>
+                <th class="text-center">Cantidad</th>
+                <th class="text-center">Precio Total</th>
+                <th class="text-center">Accion</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <!-- Data -->
+              <tr *ngFor="let producto of carritoUsuario; let i = index">
+                <!-- N° -->
+                <td class="text-center text-muted">{{ i + 1 }}</td>
+                <!-- Descripcion del vino -->
+                <td class="text-center">{{ producto.nombreVino }}</td>
+                <!-- Precio Unitario -->
+                <td class="text-center">
+                  S/. {{ producto.precioLitro | number:'1.2-2' }}
+                </td>
+                <!-- Cantidad -->
+                <td class="text-center">{{ producto.cantidadLitros }}</td>
+                <!-- Precio Total -->
+                <td class="text-center"> S/. {{ producto.subTotal | number:'1.2-2' }}</td>
+                <!-- Boton de eliminar -->
+                <td class="text-center">
+                  <div class="d-flex justify-content-center gap-2">
+                    <!-- Boton de eliminar -->
+                    <button class="btn btn-outline-danger btn-sm" cTooltip="Eliminar producto"
+                      cTooltipPlacement="bottom" (click)="eliminarProducto(producto)">
+                      <svg cIcon name="cilTrash"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </c-card-body>
+    </c-card>
+    <!-- Fin de card de producto agregado -->
+
+    <!-- Metodo de pago -->
+    <div class="d-flex justify-content-between align-items-start mt-2 mb-3">
+
+      <!-- IZQUIERDA: Card descuentos y método de pago -->
+      <c-card class="p-3 shadow-sm rounded-3" style="min-width: 300px;">
+        <c-card-body class="d-flex flex-column gap-3">
+
+          <!-- Checkbox Descuento -->
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="aplicarDescuento" (change)="onDescuentoChange($event)">
+            <label class="form-check-label fw-medium" for="aplicarDescuento">Aplicar descuento</label>
+          </div>
+
+          <!-- Título Método de Pago -->
+          <div class="fw-semibold">Método de Pago:</div>
+
+          <!-- Método de pago -->
+          <div class="btn-group d-flex flex-column flex-md-row gap-2">
+            <!-- EFECTIVO -->
+            <input type="radio" class="btn-check" name="metodoPago" id="efectivo"
+              (change)="onMetodoPagoChange(MetodoPago.EFECTIVO)">
+            <label class="btn btn-outline-primary d-flex align-items-center gap-1" for="efectivo">
+              <img src="assets/images/efectivo.png" width="30"> Efectivo
+            </label>
+
+            <!-- YAPE -->
+            <input type="radio" class="btn-check" name="metodoPago" id="yape"
+              (change)="onMetodoPagoChange(MetodoPago.YAPE)">
+            <label class="btn btn-outline-primary d-flex align-items-center gap-1" for="yape">
+              <img src="assets/images/yape.png" width="25"> Yape
+            </label>
+
+            <!-- PLIN -->
+            <input type="radio" class="btn-check" name="metodoPago" id="plin"
+              (change)="onMetodoPagoChange(MetodoPago.PLIN)">
+            <label class="btn btn-outline-primary d-flex align-items-center gap-1" for="plin">
+              <img src="assets/images/plin.png" width="25"> Plin
+            </label>
+
+          </div>
+
+          <!-- SOLO EFECTIVO -->
+          <div *ngIf="esEfectivo" class="d-flex flex-column gap-2 mt-3">
+
+            <!-- Monto recibido -->
+            <div class="d-flex justify-content-between align-items-center">
+              <label>Monto recibido:</label>
+              <input type="number" class="form-control form-control-sm w-50" [(ngModel)]="montoRecibido"
+                (input)="calcularCambio()" min="0">
+            </div>
+
+            <!-- Faltante -->
+            <div *ngIf="faltante > 0" class="d-flex justify-content-between">
+              <span class="text-danger">Faltante:</span>
+              <span class="text-danger">S/. {{ faltante | number:'1.2-2' }}</span>
+            </div>
+
+            <!-- Cambio -->
+            <div *ngIf="cambio > 0" class="d-flex justify-content-between">
+              <span class="text-success">Cambio:</span>
+              <span class="text-success">S/. {{ cambio | number:'1.2-2' }}</span>
+            </div>
+
+            <!-- Pago exacto -->
+            <div *ngIf="montoRecibido > 0 && cambio === 0 && faltante === 0" class="text-success text-center">
+              Pago exacto
+            </div>
+
+          </div>
+
+        </c-card-body>
+      </c-card>
+
+      <!-- DERECHA: Subtotal, Descuento, Total + Botón -->
+      <div class="p-3 rounded-4 shadow-sm bg-tertiary" style="min-width: 280px;">
+
+        <!-- Totales -->
+        <div class="d-flex flex-column gap-2">
+
+          <!-- Subtotal -->
+          <div class="d-flex justify-content-between text-muted small">
+            <span>Subtotal</span>
+            <span>S/. {{ subtotal | number:'1.2-2' }}</span>
+          </div>
+
+          <!-- Descuento -->
+          <div *ngIf="descuento > 0" class="d-flex justify-content-between text-warning small fw-medium">
+            <span>Descuento</span>
+            <span>- S/. {{ descuento | number:'1.2-2' }}</span>
+          </div>
+
+          <hr class="my-2">
+
+          <!-- Total -->
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold fs-5">Total</span>
+            <span class="fw-bold fs-4 text-success">
+              S/. {{ total | number:'1.2-2' }}
+            </span>
+          </div>
+
+        </div>
+
+        <!-- Botón -->
+        <button class="btn btn-success w-100 mt-3 py-2 fw-semibold shadow-sm" (click)="confirmarVenta()" [disabled]="
+        carritoUsuario.length === 0 ||
+        !metodoPagoSeleccionado ||
+        (metodoPagoSeleccionado === MetodoPago.EFECTIVO && montoRecibido < total)">
+
+          <i class="bi bi-check-circle me-1"></i>
+          Confirmar Venta
+        </button>
+
       </div>
-    </c-card-body>
-  </c-card>
-  <!-- Fin de card de producto agregado -->
 
-  <!-- Metodo de pago -->
-
-  <!-- Subtotal y total -->
-  <div class="row mt-3 px-2">
-    <div class="col-md-6"></div>
-    <div class="col-md-6">
-      <table class="table table-sm text-end">
-        <tr>
-          <td class="fw-semibold">Subtotal:</td>
-          <td>S/. 0.00</td>
-        </tr>
-        <tr class="fs-5">
-          <td class="fw-bold">Total:</td>
-          <td class="fw-bold text-success">
-            S/. 0.00
-          </td>
-        </tr>
-      </table>
     </div>
-  </div>
+  </ng-container>
 
-  
+  <!-- Sin resultados -->
+  <ng-template #sinProductos>
+    <div class="d-flex justify-content-center py-3">
+      <app-empty-results [visible]="true" text="No has agregado productos al carrito">
+      </app-empty-results>
+    </div>
+  </ng-template>
 </div>

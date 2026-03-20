@@ -1,6 +1,6 @@
 import { Component, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CardComponent, CardHeaderComponent, CardBodyComponent, TableDirective, TooltipDirective, ModalHeaderComponent, ModalFooterComponent, ModalComponent, ModalBodyComponent, ButtonDirective, DropdownComponent, ButtonGroupComponent, DropdownToggleDirective, DropdownMenuDirective, DropdownItemDirective, DropdownDividerDirective } from '@coreui/angular';
+import { CardComponent, CardHeaderComponent, CardBodyComponent, TableDirective, TooltipDirective, ModalHeaderComponent, ModalFooterComponent, ModalComponent, ModalBodyComponent, ButtonDirective, DropdownComponent, ButtonGroupComponent, DropdownToggleDirective, DropdownMenuDirective, DropdownItemDirective, DropdownDividerDirective, FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective } from '@coreui/angular';
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { SelectorVinoComponent } from './selector-vino/selector-vino.component';
@@ -10,14 +10,17 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { CarritoVentaView } from '../../../models/dto/views/CarritoVentaView';
 import { VentasService } from '../../../services/ventas/ventas/ventas.service';
 import { Venta } from '../../../models/venta';
+import { FormsModule } from '@angular/forms';
+import { MetodoPago } from '../../../models/enum/metodoPago';
+import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 
 @Component({
   selector: 'app-registrar-venta',
   standalone: true,
-  imports: [CommonModule, IconDirective,
+  imports: [CommonModule, IconDirective, FormsModule,
     CardComponent, CardHeaderComponent, CardBodyComponent, TableDirective, TooltipDirective,
     ModalComponent, ModalBodyComponent, ModalFooterComponent, ModalHeaderComponent, ButtonDirective,
-    ButtonDirective, SelectorVinoComponent, ReactiveFormsModule
+    ButtonDirective, SelectorVinoComponent, ReactiveFormsModule, EmptyResultsComponent,
   ],
   templateUrl: './registrar-venta.component.html',
   styleUrl: './registrar-venta.component.scss',
@@ -33,6 +36,23 @@ export class RegistrarVentaComponent {
 
   // Data seleccionada
   carritoUsuario: CarritoVentaView[] = [];
+  venta: Venta | null = null;
+
+  // Totales
+  subtotal: number = 0;
+  descuento: number = 0;
+  total: number = 0;
+  aplicarDescuento: boolean = false;
+
+
+  // Método de pago
+  metodoPagoSeleccionado: MetodoPago | null = null;
+
+  // Campos efectivo
+  MetodoPago = MetodoPago;
+  montoRecibido: number = 0;
+  faltante: number = 0;
+  cambio: number = 0;
 
   // Modal
   @ViewChild(SelectorVinoComponent) selectorVino!: SelectorVinoComponent;
@@ -61,6 +81,7 @@ export class RegistrarVentaComponent {
       next: data => {
         this.carritoUsuario = data;
         this.logger.debug('Carrito usuario', data);
+        this.recalcularTotales();
       },
       error: err => {
         this.logger.error('Error al cargar carrito', err);
@@ -169,6 +190,95 @@ export class RegistrarVentaComponent {
     });
   }
 
+  /** Retirar producto del carrito */
+  eliminarProducto(item: CarritoVentaView) {
+    const idVenta = item.idVenta;
+    const idVino = item.idVino;
+    this.logger.debug('Intentando eliminar producto', { idVenta, idVino });
+    this.ventasService.retirarProductoCarrito(idVenta, idVino).subscribe({
+      next: (res) => {
+        this.logger.info('Respuesta al eliminar producto', res);
+        if (res.success) {
+          this.notify.success(res.message || 'Producto eliminado del carrito');
+          // Recargar carrito
+          this.cargarCarritoUsuario();
+        } else {
+          this.notify.warning(res.message || 'No se pudo eliminar el producto');
+        }
+      },
+      error: (err) => {
+        this.logger.error('Error al eliminar producto', err);
+        this.notify.error(err.error?.message || 'Error al eliminar producto');
+      }
+    });
+  }
+
+  /** Confirmar la venta completa (checkout) */
+  confirmarVenta() {
+    if (!this.carritoUsuario || this.carritoUsuario.length === 0) {
+      this.logger.warn('Carrito vacío');
+      this.notify.warning('No hay productos en el carrito para confirmar');
+      return;
+    }
+
+    const idVenta = this.carritoUsuario[0].idVenta;
+    this.logger.debug('ID Venta obtenido:', idVenta);
+
+    if (!idVenta) {
+      this.logger.warn('ID Venta no encontrado');
+      this.notify.warning('No se encontró la venta del usuario');
+      return;
+    }
+
+    const metodoPago = this.metodoPagoSeleccionado;
+    this.logger.debug('Método de pago seleccionado:', metodoPago);
+
+    if (!metodoPago) {
+      this.logger.warn('Método de pago no seleccionado');
+      this.notify.warning('Seleccione un método de pago');
+      return;
+    }
+
+    // Validación efectivo
+    if (metodoPago === MetodoPago.EFECTIVO && this.montoRecibido < this.total) {
+      this.logger.warn('Monto insuficiente', {
+        montoRecibido: this.montoRecibido,
+        total: this.total
+      });
+      this.notify.warning('El monto recibido es insuficiente');
+      return;
+    }
+
+    // Carga el payload
+    const payload = {
+      idVenta: idVenta,
+      metodoPago: metodoPago
+    };
+
+    this.logger.info('Payload enviado al backend:', payload);
+
+    // Llamada al servicio
+    this.ventasService.confirmarVenta(idVenta, metodoPago).subscribe({
+      next: (res) => {
+        this.logger.info('Respuesta del backend:', res);
+        if (res.success) {
+          this.logger.debug('Venta confirmada correctamente');
+          this.notify.success(res.message || 'Venta confirmada correctamente');
+          this.carritoUsuario = [];
+          this.form.reset();
+          this.recalcularTotales();
+        } else {
+          this.logger.warn('Backend respondió con error lógico:', res.message);
+          this.notify.error(res.message || 'No se pudo confirmar la venta');
+        }
+      },
+      error: (err) => {
+        this.logger.error('Error HTTP al confirmar venta:', err);
+        this.notify.error(err.error?.message || 'Error al confirmar la venta');
+      }
+    });
+  }
+
   /* Helpers */
   incrementar(): void {
     const cantidad = this.cantidadCtrl.value ?? 0;
@@ -193,4 +303,48 @@ export class RegistrarVentaComponent {
     const cantidad = this.cantidadCtrl.value ?? 0;
     return precio * cantidad;
   }
+
+  // =================== Totales ===================
+  recalcularTotales() {
+    // subtotal
+    this.subtotal = this.carritoUsuario.reduce((acc, item) => acc + (item.subTotal || 0), 0);
+    // descuento
+    this.descuento = this.aplicarDescuento ? this.subtotal * 0.10 : 0; // 10% ejemplo
+    // total
+    this.total = this.subtotal - this.descuento;
+  }
+
+  onDescuentoChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.aplicarDescuento = input.checked;
+    this.recalcularTotales();
+  }
+
+  // Getter (CLAVE)
+  get esEfectivo(): boolean {
+    return this.metodoPagoSeleccionado === MetodoPago.EFECTIVO;
+  }
+
+  // Cambio de método de pago
+  onMetodoPagoChange(metodo: MetodoPago) {
+    this.metodoPagoSeleccionado = metodo;
+    this.logger.debug('Método seleccionado (ENUM):', metodo);
+    this.montoRecibido = 0;
+    this.faltante = 0;
+    this.cambio = 0;
+  }
+
+  // Calcular cambio
+  calcularCambio() {
+    const totalFinal = this.total;
+
+    if (this.montoRecibido >= totalFinal) {
+      this.cambio = this.montoRecibido - totalFinal;
+      this.faltante = 0;
+    } else {
+      this.cambio = 0;
+      this.faltante = totalFinal - this.montoRecibido;
+    }
+  }
+
 }
