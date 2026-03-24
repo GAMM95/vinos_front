@@ -1,3 +1,29 @@
+<!-- Modal de detalle de venta -->
+<c-modal [(visible)]="modalDetalleVenta" alignment="center" id="modalDetalleVenta">
+  <c-modal-header>
+    <h5 cModalTitle>Detalle de venta - <strong>{{ ventaSeleccionada?.codVenta }}</strong></h5>
+  </c-modal-header>
+
+  <c-modal-body>
+    <app-detalle-venta [venta]="ventaSeleccionada" (close)="cerrarModalDetalleVenta()">
+    </app-detalle-venta>
+  </c-modal-body>
+
+  <c-modal-footer>
+    <button cButton color="secondary" (click)="cerrarModalDetalleVenta()">
+      Cerrar
+    </button>
+  </c-modal-footer>
+</c-modal>
+<!-- Fin de modal de detalle de venta -->
+
+<!-- Modal de cancelar venta -->
+<app-confirm-dialog [visible]="mostrarAnularVenta" title="Anular venta"
+  [message]="'¿Desea anular la venta ' + ventaAEliminar?.codVenta + '?'" confirmText="Anular" confirmColor="danger"
+  [loading]="loadingAnular" (confirm)="confirmarCancelarVenta()" (cancel)="resetConfirmAnular()">
+</app-confirm-dialog>
+<!-- Fin confirmación de cancelar venta-->
+
 <!-- Panel informativo -->
 <app-data-state-panel [loading]="loading" [totalItems]="totalRegistros" [error]="errorMessage"
   infoText="Desde aquí podrás ver y modificar los precios de los productos que tienes en tu stock."
@@ -6,16 +32,232 @@
 <!-- Fin de panel informativo -->
 
 <!-- Contenido principal -->
-<div class="container-fluid mt-4">
+<div class="container-fluid ">
 
-  <!-- Loading... -->
-  <div *ngIf="loading" class="d-flex justify-content-center py-3">
-    <app-loading-spinner [visible]="true" text="Cargando mis ventas..."></app-loading-spinner>
+  <!-- Filtro de fechas -->
+  <div class="row justify-content-center mb-4">
+    <div class="col-12 col-md-8 col-lg-6">
+      <form [formGroup]="filtroFechasForm">
+        <!-- FILA PRINCIPAL -->
+        <div class="row g-2 align-items-end justify-content-center">
+          <!-- Fecha inicio -->
+          <div class="col-6 col-md-4">
+            <div class="form-floating">
+              <input type="date" class="form-control" id="fechaInicio" formControlName="fechaInicio"
+                placeholder="Desde" />
+              <label for="fechaInicio">Desde</label>
+            </div>
+          </div>
+
+          <!-- Fecha fin -->
+          <div class="col-6 col-md-4">
+            <div class="form-floating">
+              <input type="date" class="form-control" id="fechaFin" formControlName="fechaFin" placeholder="Hasta" />
+              <label for="fechaFin">Hasta</label>
+            </div>
+          </div>
+
+          <!-- Botón filtrar/recargar -->
+          <div class="col-12 col-md-4 d-flex justify-content-center mt-2 mt-md-0">
+            <!-- Tooltip solo en desktop -->
+            <span class="d-none d-md-inline" [cTooltip]="filtroAplicado ? 'Recargar tabla' : 'Filtrar ventas'"
+              cTooltipPlacement="bottom">
+              <button type="button" class="btn btn-md w-auto"
+                [ngClass]="filtroAplicado ? 'btn-outline-secondary' : 'btn-primary'"
+                (click)="filtroAplicado ? limpiarFiltros() : filtrarVentas()">
+                <svg cIcon [name]="filtroAplicado ? 'cil-reload' : 'cilFilter'"
+                  [class.icon-rotate]="filtroAplicado"></svg>
+              </button>
+            </span>
+
+            <!-- Mobile sin tooltip -->
+            <span class="d-inline d-md-none">
+              <button type="button" class="btn btn-md w-auto"
+                [ngClass]="filtroAplicado ? 'btn-outline-secondary' : 'btn-primary'"
+                (click)="filtroAplicado ? limpiarFiltros() : filtrarVentas()">
+                <svg cIcon [name]="filtroAplicado ? 'cil-reload' : 'cilFilter'"
+                  [class.icon-rotate]="filtroAplicado"></svg>
+              </button>
+            </span>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
+  <!-- Fin de filtro de fechas -->
 
-  <!-- Sin resultados -->
-  <div *ngIf="!loading && totalRegistros === 0" class="d-flex justify-content-center py-3">
-    <app-empty-results [visible]="true" text="No hay ventas registradas."></app-empty-results>
-  </div>
+  <!-- Contenido de la tabla -->
+  <c-card class="mb-4 shadow-sm border-0 rounded-4">
+    <!-- Titulo de la cabecera de la tabla -->
+    <c-card-header>
+      <div class="d-flex align-items-center justify-content-between">
+        <small> <strong>Tus ventas realizadas</strong></small>
+        <!-- Paginacion -->
+        <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+          [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+        </app-pagination>
+        <!-- Fin de paginacion -->
+      </div>
+    </c-card-header>
 
+    <!-- Cuerpo de la tabla -->
+    <c-card-body>
+      <!-- Tabla de ventas para desktop -->
+      <div class="d-none d-md-block">
+        <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+          <!-- Cabecera de la tabla -->
+          <thead class="text-muted text-uppercase small">
+            <tr>
+              <th class="bg-body-tertiary text-center d-none">ID</th>
+              <th class="bg-body-tertiary text-center">N°</th>
+              <th class="bg-body-tertiary text-center">Código</th>
+              <th class="bg-body-tertiary text-center">Fecha</th>
+              <th class="bg-body-tertiary text-center">Método de pago</th>
+              <th class="bg-body-tertiary text-end">Total</th>
+              <th class="bg-body-tertiary text-center">Estado</th>
+              <th class="bg-body-tertiary text-center">Acciones</th>
+            </tr>
+          </thead>
+          <!-- Fin de la cabecera de la tabla -->
+
+          <!-- Cuerpo de la tabla -->
+          <tbody>
+            <!-- Carga con spinner -->
+            @if (loading) {
+            <tr>
+              <td colspan="8">
+                <app-loading-spinner [visible]="true" text="Cargando mis ventas...">
+                </app-loading-spinner>
+              </td>
+            </tr>
+            }
+            <!-- Fin de la carga con spinner -->
+
+            <!-- Tabla con resultados -->
+            @else if (misVentas.length > 0) {
+            @for (venta of misVentas; track venta.idVenta; let i = $index) {
+            <tr>
+              <td class="text-center text-muted">{{ i + 1 }}</td>
+              <td class="text-center d-none">{{ venta.idVenta }}</td>
+              <td class="text-center">{{ venta.codVenta }}</td>
+              <td class="text-center">
+                <span>{{ venta.fechaVenta | date:'dd MMM yyyy' }}</span>,
+                <small>{{ venta.fechaVenta | date:'HH:mm:ss' }}</small>
+              </td>
+              <td class="text-center">
+                <span class="badge rounded-pill fw-semibold px-3" [ngClass]="metodoPagoBadgeClass[venta.metodoPago]">
+                  {{ metodoPagoLabel[venta.metodoPago] }}
+                </span>
+              </td>
+              <td class="text-end text-muted small">
+                S/. {{ venta.total | number:'1.2-2' }}
+              </td>
+              <td class="text-center">
+                <span class="badge rounded-pill fw-semibold px-3" [ngClass]="
+                          estadoBadgeClass[normalizarEstado(venta.estado)]
+                        ">
+                  {{ venta.estado }}
+                </span>
+              </td>
+              <td class="text-center">
+                <div class="d-flex justify-content-center align-items-center gap-2">
+                  <!-- Botón de ver detalles -->
+                  <button class="btn btn-light btn-sm" cTooltip="Ver detalles de venta" cTooltipPlacement="bottom"
+                    (click)="mostrarModalDetalleVenta(venta)">
+                    <img src="assets/icons/eye-open.svg" alt="Ver" width="20" height="20" />
+                  </button>
+
+                  <!-- Boton de cancelar venta -->
+                  @if ( normalizarEstado(venta.estado) === estadoVenta.PAGADA ) {
+                  <button class="btn btn-outline-danger btn-sm" cTooltip="Anular venta" cTooltipPlacement="bottom"
+                    (click)="mostrarConfirmacionAnular(venta)">
+                    <svg cIcon name="cilTrash"></svg>
+                  </button>
+                  }
+                  <!-- Fin de botón ver detalle -->
+                </div>
+              </td>
+            </tr>
+            }
+            <!-- Fin de contenido de la tabla -->
+            }
+
+            <!-- Sin resultados -->
+            @else {
+            <tr>
+              <td colspan="8">
+                <app-empty-results [visible]="true" text="No se encontraron tus ventas realizadas.">
+                </app-empty-results>
+              </td>
+            </tr>
+            }
+            <!-- Fin de sin resultados -->
+          </tbody>
+          <!-- Fin del cuerpo de la tabla -->
+        </table>
+      </div>
+      <!-- Fin de tabla de ventas para desktop -->
+
+      <!-- Cards responsive para mobile (solo en sm/md) -->
+      <div class="d-block d-md-none">
+        <!-- Spinner de carga -->
+        @if (loading) {
+        <div class="d-flex justify-content-center py-3">
+          <app-loading-spinner [visible]="true" text="Cargando mis ventas..."></app-loading-spinner>
+        </div>
+        }
+
+        <!-- Cards cuando hay ventas -->
+        @else if (misVentas.length > 0) {
+        <div class="d-flex flex-column gap-3">
+          @for (venta of misVentas; track venta.idVenta) {
+          <c-card class="shadow-sm border-0 rounded-4 p-2 bg-body-tertiary">
+            <c-card-body class="p-2">
+              <!-- Cabecera: Código y Estado -->
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="fw-bold text-primary">{{ venta.codVenta }}</div>
+                <div>
+                  <span class="badge rounded-pill fw-semibold px-3 py-1"
+                    [ngClass]="estadoBadgeClass[normalizarEstado(venta.estado)]">
+                    {{ venta.estado }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Fecha -->
+              <div class="text-muted small mb-2">
+                {{ venta.fechaVenta | date: "dd MMMM yyyy HH:mm" }}
+              </div>
+
+              <!-- Costos -->
+              <div class="mb-3 small">
+                <div class="d-flex justify-content-between border-bottom border-dashed pb-1">
+                  <span>Subtotal</span>
+                  <span>S/. {{ venta.total | number:'1.2-2' }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Botones centrados -->
+              <div class="d-flex justify-content-center gap-2 flex-wrap mt-2">
+                <!-- Ver detalles -->
+                <button class="btn btn-light btn-sm" (click)="mostrarModalDetalleVenta(venta)">
+                  <img src="assets/icons/eye-open.svg" alt="Ver" width="20" height="20" />
+                </button>
+              </div>
+            </c-card-body>
+          </c-card>
+          }
+        </div>
+        }
+
+        <!-- Sin resultados -->
+        @else {
+        <app-empty-results [visible]="true" text="No se encontraron tus ventas realizadas."></app-empty-results>
+        }
+      </div>
+      <!-- Fin de card responsive -->
+
+    </c-card-body>
+  </c-card>
 </div>

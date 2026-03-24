@@ -6,6 +6,8 @@ import { catchError, map, Observable, of, tap } from 'rxjs';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { CarritoVentaView } from '../../../models/dto/views/CarritoVentaView';
 import { Venta } from '../../../models/venta';
+import { VentasView } from '../../../models/dto/views/VentasView';
+import { DetalleVentaView } from '../../../models/dto/views/DetalleVentaView';
 
 @Injectable({
   providedIn: 'root',
@@ -114,6 +116,157 @@ export class VentasService {
         })
       )
     );
+  }
+
+  /** Anular venta  */
+  anularVenta(idVenta: number) {
+    const params = new HttpParams().set('idVenta', idVenta);
+
+    return this.http.post<ResponseVO>(`${this.baseUrl}/anular`, null, { params })
+      .pipe(
+        tap(res => this.logger.info(`🛑 [VentasService] ${res.message}`)),
+        catchError(err => of({
+          success: false,
+          message: err?.error?.message || `Error al anular la venta ${idVenta}`,
+          data: null,
+        })),
+      );
+  }
+
+  /** Listar ventas del usuario logueado */
+  listarVentasUsuario(pagina = 1, limite = 5) {
+    const params = { pagina, limite };
+
+    return this.http
+      .get<ResponseVO<VentasView[]>>(`${this.baseUrl}/ventas-user`, { params })
+      .pipe(
+        catchError((err) => {
+          this.logger.error('❌ Error listarVentasUsuario:', err);
+          return of({
+            success: false,
+            message: err?.error?.message || 'Error al listar ventas',
+            data: [],
+            pagina,
+            limite,
+            totalPaginas: 1,
+            totalRegistros: 0,
+          } as ResponseVO<VentasView[]>);
+        }),
+      );
+  }
+
+
+  listarVentas(options?: {
+    pagina?: number;
+    limite?: number;
+    admin?: boolean;
+  }): Observable<ResponseVO> {
+
+    const params = new HttpParams()
+      .set('pagina', options?.pagina ?? 1)
+      .set('limite', options?.limite ?? 5);
+
+    const endpoint = options?.admin
+      ? `${this.baseUrl}/total-ventas`
+      : `${this.baseUrl}/ventas-user`;
+
+    return this.http.get<ResponseVO>(endpoint, { params }).pipe(
+      tap((res) => {
+        if (res.success) {
+          this.logger.info('📊 Ventas cargadas', res.data);
+        } else {
+          this.logger.warn('⚠️ Error en ventas', res.message);
+        }
+      }),
+      catchError((err) =>
+        of({
+          success: false,
+          message: err?.error?.message || 'Error al listar ventas',
+          data: [],
+        })
+      )
+    );
+  }
+
+  /** Listar detalle de una venta */
+  listarDetalleVenta(idVenta: number): Observable<DetalleVentaView[]> {
+    const params = new HttpParams().set('idVenta', idVenta);
+
+    return this.http
+      .get<ResponseVO<DetalleVentaView[]>>(`${this.baseUrl}/detalle-venta`, { params })
+      .pipe(
+        map(res => res.data ?? []), // 🔥 clave
+        tap((data) => {
+          this.logger.info('🛒 Detalle de venta cargado', data);
+        }),
+        catchError((err) => {
+          this.logger.error('❌ Error al listar detalle de venta', err);
+          return of([]);
+        })
+      );
+  }
+
+  /** Filtrar  mis ventas por fechas */
+  filtrarMisVentasPorFechas(
+    fechaInicio: string,
+    fechaFin: string,
+    pagina = 1,
+    limite = 5,
+  ) {
+    const params = { fechaInicio, fechaFin, pagina, limite };
+
+    return this.http
+      .get<ResponseVO<VentasView[]>>(`${this.baseUrl}/mis-ventas/filtro`, { params })
+      .pipe(
+        catchError((err) => {
+          this.logger.error('❌ Error filtrarMisVentasPorFechas:', err);
+          return of({
+            success: false,
+            message: err?.error?.message || 'Error al filtrar ventas',
+            data: [],
+            pagina,
+            limite,
+            totalPaginas: 1,
+            totalRegistros: 0,
+          } as ResponseVO<VentasView[]>);
+        }),
+      );
+  }
+
+  /** Filtrar ventas por usuario y fechas */
+  filtrarVentasPorUsuarioYFechas(
+    idUsuario?: number,
+    fechaInicio?: string,
+    fechaFin?: string,
+    pagina = 1,
+    limite = 5,
+  ) {
+    const params: any = {
+      pagina,
+      limite,
+    };
+
+    if (idUsuario) params.idUsuario = idUsuario;
+    if (fechaInicio) params.fechaInicio = fechaInicio;
+    if (fechaFin) params.fechaFin = fechaFin;
+
+    return this.http
+      .get<ResponseVO<VentasView[]>>(`${this.baseUrl}/filtro`, { params })
+      .pipe(
+        catchError((err) => {
+          this.logger.error('❌ Error filtrarVentasPorUsuarioYFechas:', err);
+
+          return of({
+            success: false,
+            message: err?.error?.message || 'Error al filtrar ventas',
+            data: [],
+            pagina,
+            limite,
+            totalPaginas: 1,
+            totalRegistros: 0,
+          } as ResponseVO<VentasView[]>);
+        }),
+      );
   }
 
 }

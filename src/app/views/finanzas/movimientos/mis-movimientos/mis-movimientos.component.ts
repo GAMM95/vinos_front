@@ -10,10 +10,9 @@ import { DataStatePanelComponent } from '../../../../shared/components/data-stat
 import { MovimientosService } from '../../../../services/movimientos/movimientos.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
-import { MovimientosView } from 'src/app/models/dto/views/movimientosView';
-import { TIPO_MOVIMIENTO_BADGE_CLASS, TIPO_MOVIMIENTO_LABEL, TipoMovimiento } from 'src/app/models/enum/tipoMovimiento';
-import { METODO_PAGO_BADGE_CLASS, METODO_PAGO_LABEL, MetodoPago } from 'src/app/models/enum/metodoPago';
-
+import { MovimientosView } from '../../../../models/dto/views/movimientosView';
+import { TIPO_MOVIMIENTO_BADGE_CLASS, TIPO_MOVIMIENTO_LABEL, TipoMovimiento } from '../../../../models/enum/tipoMovimiento';
+import { METODO_PAGO_BADGE_CLASS, METODO_PAGO_LABEL, MetodoPago } from '../../../../models/enum/metodoPago';
 @Component({
   selector: 'app-mis-movimientos',
   standalone: true,

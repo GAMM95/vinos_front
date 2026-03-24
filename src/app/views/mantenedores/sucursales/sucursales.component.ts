@@ -65,7 +65,7 @@ export class SucursalesComponent {
     private logger: LoggerService,
     private sanitizer: DomSanitizer,
     private notify: NotificationService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.setupSearch();
@@ -178,4 +178,8 @@ export class SucursalesComponent {
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
 
+  /** Helpers */
+  getImageNombre(nombre?: string): string {
+    return (nombre ?? 'sucursal-default').toLowerCase();
+  }
 }

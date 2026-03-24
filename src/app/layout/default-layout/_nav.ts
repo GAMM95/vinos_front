@@ -39,6 +39,7 @@ export const navItems: NavItem[] = [
       {
         name: 'Mis ventas',
         url: '/ventas/mis-ventas',
+        roles: [Rol.Vendedor],
         icon: 'nav-icon-bullet',
       },
       {

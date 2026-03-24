@@ -103,7 +103,7 @@
       <div class="position-relative">
 
         <!-- Imagen -->
-        <img [src]="'assets/images/' + suc.nombre.toLowerCase() + '.jpg'" class="card-img-top"
+        <img [src]="'assets/images/' + getImageNombre(suc.nombre) + '.jpg'" class="card-img-top"
           style="height: 240px; object-fit: cover;" (error)="$event.target.src = 'assets/images/sucursal-default.png'"
           alt="Imagen sucursal">
 
