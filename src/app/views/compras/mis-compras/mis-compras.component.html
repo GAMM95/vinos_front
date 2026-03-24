@@ -129,8 +129,9 @@
       <div class="d-none d-md-block">
         <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
           <!-- Cabecera de la tabla -->
-          <thead class="text-muted text-uppercase small">
+          <thead class="text-muted small">
             <tr>
+              <th class="bg-body-tertiary text-center">N°</th>
               <th class="bg-body-tertiary text-center d-none">ID</th>
               <th class="bg-body-tertiary text-center">Código</th>
               <th class="bg-body-tertiary text-center">Fecha y Hora</th>
@@ -158,8 +159,10 @@
 
             <!-- Tabla con resultados -->
             @else if (compras.length > 0) {
-            @for (compra of compras; track compra.idCompra) {
+            @for (compra of compras; track compra.idCompra; let i = $index) {
             <tr>
+              <!-- N° -->
+              <td class="text-center text-muted">{{ i + 1 }}</td>
               <td class="text-center d-none">{{ compra.idCompra }}</td>
               <td class="text-center">{{ compra.codCompra }}</td>
 

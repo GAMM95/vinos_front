@@ -69,8 +69,9 @@
     <div class="d-none d-md-block">
       <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
         <!-- Cabecera de la tabla -->
-        <thead class="text-muted text-uppercase small">
+        <thead class="text-muted small">
           <tr>
+            <th class="bg-body-tertiary text-center">N°</th>
             <th class="bg-body-tertiary text-center d-none">ID</th>
             <th class="bg-body-tertiary text-center">Usuario</th>
             <th class="bg-body-tertiary text-center">Email</th>
@@ -86,8 +87,9 @@
         <tbody>
           <!-- Contenido de la tabla -->
           @if (!loading && usuariosView.length > 0) {
-          @for (usuario of usuariosView; track usuario) {
+          @for (usuario of usuariosView; track usuario; let i = $index) {
           <tr>
+            <td class="text-center text-muted">{{ i + 1 }}</td>
             <td class="text-center d-none">{{ usuario.idUsuario }} </td>
             <td class="align-middle py-3">
               <div class="d-flex align-items-center gap-3">

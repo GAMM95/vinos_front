@@ -95,11 +95,12 @@
           <!-- Encabezado de la tabla -->
           <thead class="text-muted small">
             <tr>
-              <th class="text-center">Sucursal</th>
-              <th class="text-center">Vino</th>
-              <th class="text-center">Presentación</th>
-              <th class="text-center">Cantidad</th>
-              <th class="text-center">Fecha</th>
+              <th class="bg-body-tertiary text-center">N°</th>
+              <th class="bg-body-tertiary text-center">Sucursal</th>
+              <th class="bg-body-tertiary text-center">Vino</th>
+              <th class="bg-body-tertiary text-center">Presentación</th>
+              <th class="bg-body-tertiary text-center">Cantidad</th>
+              <th class="bg-body-tertiary text-center">Fecha</th>
             </tr>
           </thead>
           <!-- Fin de encabezado de la tabla -->
@@ -109,7 +110,7 @@
 
             <!-- Cargando -->
             <tr *ngIf="loading">
-              <td colspan="6" class="text-center py-5">
+              <td colspan="7" class="text-center py-5">
                 <app-loading-spinner [visible]="true" text="Cargando repartos...">
                 </app-loading-spinner>
               </td>
@@ -118,7 +119,8 @@
 
             <!-- Datos -->
             <ng-container *ngIf="!loading && repartos.length > 0">
-              <tr *ngFor="let reparto of repartos">
+              <tr *ngFor="let reparto of repartos; let i = index">
+                <td class="text-center text-muted">{{ i + 1 }}</td>
                 <td class="text-center"> {{ reparto.sucursal }} </td>
                 <td class="text-center">
                   {{ reparto.vino }} -

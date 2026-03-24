@@ -84,13 +84,14 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
     <div class="d-none d-md-block">
       <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
         <!-- Cabecera de la tabla -->
-        <thead class="text-muted text-uppercase small">
+        <thead class="text-muted small">
           <tr>
-            <th class="text-center">Nombre</th>
-            <th class="text-center">Categoría</th>
-            <th class="text-center">Descripción</th>
-            <th class="text-center">Estado</th>
-            <th class="text-center">Acciones</th>
+            <th class="bg-body-tertiary text-center">N°</th>
+            <th class="bg-body-tertiary text-center">Nombre</th>
+            <th class="bg-body-tertiary text-center">Categoría</th>
+            <th class="bg-body-tertiary text-center">Descripción</th>
+            <th class="bg-body-tertiary text-center">Estado</th>
+            <th class="bg-body-tertiary text-center">Acciones</th>
           </tr>
         </thead>
         <!-- Fin de la cabecera de la tabla -->
@@ -98,8 +99,9 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
         <!-- Cuerpo de la tabla -->
         <tbody>
           @if (!loading && vinosView.length > 0) {
-          @for (v of vinosView; track v) {
+          @for (v of vinosView; track v; let i = $index) {
           <tr>
+            <td class="text-center text-muted">{{ i + 1 }}</td>
             <td class="text-center">{{ v.nombre }}</td>
             <td class="text-center">{{ v.nombreCategoria }}</td>
             <td class="text-center"> {{ v.descripcionVino || 'Sin descripción' }}</td>

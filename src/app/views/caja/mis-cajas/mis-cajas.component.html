@@ -108,28 +108,30 @@
         <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
           <thead class="text-muted small">
             <tr>
-              <th class="text-center d-none">idCaja</th>
-              <th class="text-center">Código</th>
-              <th class="text-center">Fecha apertura</th>
-              <th class="text-center">Fecha cierre</th>
-              <th class="text-center">Saldo inicial</th>
+              <th class="bg-body-tertiary text-center">N°</th>
+              <th class="bg-body-tertiary text-center d-none">idCaja</th>
+              <th class="bg-body-tertiary text-center">Código</th>
+              <th class="bg-body-tertiary text-center">Fecha apertura</th>
+              <th class="bg-body-tertiary text-center">Fecha cierre</th>
+              <th class="bg-body-tertiary text-center">Saldo inicial</th>
               <!-- <th class="text-center">Saldo actual</th> -->
-              <th class="text-center">Saldo final</th>
-              <th class="text-center">Estado</th>
-              <th class="text-center">Acciones</th>
+              <th class="bg-body-tertiary text-center">Saldo final</th>
+              <th class="bg-body-tertiary text-center">Estado</th>
+              <th class="bg-body-tertiary text-center">Acciones</th>
             </tr>
           </thead>
 
           <tbody>
             <!-- Loading -->
             <tr *ngIf="loading">
-              <td colspan="9" class="text-center">
+              <td colspan="10" class="text-center">
                 <app-loading-spinner [visible]="true" text="Cargando mis cajas..."></app-loading-spinner>
               </td>
             </tr>
 
             <!-- Data -->
-            <tr *ngFor="let cajas of listaCajas">
+            <tr *ngFor="let cajas of listaCajas; let i = index">
+              <td class="text-center text-muted">{{ i + 1 }}</td>
               <td class="text-center d-none">{{ cajas.idCaja }}</td>
               <td class="text-center">{{ cajas.codCaja }}</td>
               <td class="text-center">

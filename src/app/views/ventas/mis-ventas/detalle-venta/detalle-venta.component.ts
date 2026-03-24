@@ -5,11 +5,12 @@ import { LoggerService } from '../../../../core/services/logger.service';
 import { VentasService } from '../../../../services/ventas/ventas/ventas.service';
 import { TableDirective } from '@coreui/angular';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import { EmptyResultsComponent } from '../../../../shared/components/empty-results/empty-results.component';
 
 @Component({
   selector: 'app-detalle-venta',
   standalone: true,
-  imports: [CommonModule, TableDirective, LoadingSpinnerComponent],
+  imports: [CommonModule, TableDirective, LoadingSpinnerComponent, EmptyResultsComponent],
   templateUrl: './detalle-venta.component.html',
   styleUrl: './detalle-venta.component.scss',
 })

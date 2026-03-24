@@ -1,17 +1,19 @@
 // src/scss/styles.scss
 
-// 1️⃣ Importa tus variables primero
-@use "variables" as *;
-
-// 2️⃣ Importa CoreUI
+// Importa CoreUI y sobrescribe variables directamente
 @use "@coreui/coreui/scss/coreui" as * with (
+  $primary: #745a94,
+  $secondary: #c1abd1,
+  $success: #28a745,
+  $danger: #d32f2f,
+  $warning: #ffc107,
   $enable-deprecation-messages: false
 );
 
-// 3️⃣ Importa Chart.js si lo usas
+// Chart.js (si lo usas)
 @use "@coreui/chartjs/scss/coreui-chartjs";
 
-// 4️⃣ Tus estilos personalizados
+// Tus estilos personalizados
 @use "theme";
 @use "custom";
 @use "examples";

@@ -41,7 +41,7 @@
 
 <!-- Modal de confirmación de cierre de sesión -->
 <app-confirm-dialog [visible]="mostrarConfirmLogout" title="Cerrar sesión"
-  message="¿Está seguro que desea cerrar sesión?" confirmText="Cerrar sesión" confirmColor="danger"
+  message="¿Está seguro que desea cerrar sesión?" confirmText="Cerrar sesión" confirmColor="primary"
   [loading]="loadingLogout" (confirm)="confirmarLogout()" (cancel)="resetConfirmLogout()">
 </app-confirm-dialog>
 <!-- Fin modal de confirmación de cierre de sesión -->

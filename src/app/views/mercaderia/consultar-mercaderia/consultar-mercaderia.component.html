@@ -57,22 +57,24 @@
         <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
           <thead class="text-muted small">
             <tr>
-              <th class="text-center">Origen</th>
-              <th class="text-center">Vino</th>
-              <th class="text-center">Presentación</th>
-              <th class="text-end">Stock</th>
-              <th class="text-end">Total Litros</th>
-              <th class="text-center" *ngIf="isAdmin">Acciones</th>
+              <th class="bg-body-tertiary text-center">N°</th>
+              <th class="bg-body-tertiary text-center">Origen</th>
+              <th class="bg-body-tertiary text-center">Vino</th>
+              <th class="bg-body-tertiary text-center">Presentación</th>
+              <th class="bg-body-tertiary text-end">Stock</th>
+              <th class="bg-body-tertiary text-end">Total Litros</th>
+              <th class="bg-body-tertiary text-center" *ngIf="isAdmin">Acciones</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngIf="loading">
-              <td colspan="6">
+              <td colspan="7">
                 <app-loading-spinner [visible]="true" text="Cargando stock..."></app-loading-spinner>
               </td>
             </tr>
 
-            <tr *ngFor="let item of stockDetallado">
+            <tr *ngFor="let item of stockDetallado; let i = index">
+              <td class="text-center text-muted">{{ i + 1 }}</td>
               <td class="text-center">
                 <span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[item.origen]">
                   {{ origenVinoLabel[item.origen] }}

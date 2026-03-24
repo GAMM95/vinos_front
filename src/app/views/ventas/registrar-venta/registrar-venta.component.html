@@ -33,15 +33,15 @@
             <thead class="text-muted small">
               <tr>
                 <th class="text-center"></th>
-                <th class="text-center d-none">idVino</th>
-                <th class="text-center d-none">idSucursal</th>
-                <th class="text-center">Descripción</th>
-                <th class="text-center">Tipo</th>
-                <th class="text-center">Stock</th>
-                <th class="text-center">Cantidad</th>
-                <th class="text-center">Precio Unitario</th>
-                <th class="text-center">Precio Total</th>
-                <th class="text-center">Acciones</th>
+                <th class="bg-body-tertiary text-center d-none">idVino</th>
+                <th class="bg-body-tertiary text-center d-none">idSucursal</th>
+                <th class="bg-body-tertiary text-center">Descripción</th>
+                <th class="bg-body-tertiary text-center">Tipo</th>
+                <th class="bg-body-tertiary text-center">Stock</th>
+                <th class="bg-body-tertiary text-center">Cantidad</th>
+                <th class="bg-body-tertiary text-center">Precio Unitario</th>
+                <th class="bg-body-tertiary text-center">Precio Total</th>
+                <th class="bg-body-tertiary text-center">Acciones</th>
               </tr>
             </thead>
 
@@ -134,12 +134,12 @@
             <!-- Cabecera de la tabla -->
             <thead class="text-muted small">
               <tr>
-                <th class="text-center">N°</th>
-                <th class="text-center">Descripción</th>
-                <th class="text-center">Precio Unitario</th>
-                <th class="text-center">Cantidad</th>
-                <th class="text-center">Precio Total</th>
-                <th class="text-center">Accion</th>
+                <th class="bg-body-tertiary text-center">N°</th>
+                <th class="bg-body-tertiary text-center">Descripción</th>
+                <th class="bg-body-tertiary text-center">Precio Unitario</th>
+                <th class="bg-body-tertiary text-center">Cantidad</th>
+                <th class="bg-body-tertiary text-center">Precio Total</th>
+                <th class="bg-body-tertiary text-center">Accion</th>
               </tr>
             </thead>
 
@@ -280,7 +280,7 @@
         </div>
 
         <!-- Botón -->
-        <button class="btn btn-success w-100 mt-3 py-2 fw-semibold shadow-sm" (click)="confirmarVenta()" [disabled]="
+        <button class="btn btn-primary w-100 mt-3 py-2 fw-semibold shadow-sm" (click)="confirmarVenta()" [disabled]="
         carritoUsuario.length === 0 ||
         !metodoPagoSeleccionado ||
         (metodoPagoSeleccionado === MetodoPago.EFECTIVO && montoRecibido < total)">

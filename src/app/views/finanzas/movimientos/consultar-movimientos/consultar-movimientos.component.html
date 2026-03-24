@@ -5,8 +5,7 @@
 </app-data-state-panel>
 <!-- Fin de panel informativo -->
 
-
-<div class="container mt-4">
+<div class="container mb-4">
 
   <!-- Filtro por fechas y usuario-->
   <div class="row mb-3">
@@ -89,22 +88,24 @@
       <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
         <thead class="text-muted small">
           <tr>
-            <th class="text-center">Fecha</th>
-            <th class="text-center">Usuario</th>
-            <th class="text-center">Caja</th>
-            <th class="text-center">Tipo</th>
-            <th class="text-center">Método</th>
-            <th class="text-end">Monto</th>
-            <th class="text-center">Concepto</th>
+            <th class="bg-body-tertiary text-center">N°</th>
+            <th class=" bg-body-tertiary text-center">Fecha</th>
+            <th class="bg-body-tertiary text-center">Usuario</th>
+            <th class="bg-body-tertiary text-center">Caja</th>
+            <th class="bg-body-tertiary text-center">Tipo</th>
+            <th class="bg-body-tertiary text-center">Método</th>
+            <th class="bg-body-tertiary text-end">Monto</th>
+            <th class="bg-body-tertiary text-center">Concepto</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngIf="loading">
-            <td colspan="7">
+            <td colspan="8">
               <app-loading-spinner [visible]="true" text="Cargando movimientos..."></app-loading-spinner>
             </td>
           </tr>
-          <tr *ngFor="let movimiento of movimientos">
+          <tr *ngFor="let movimiento of movimientos; let i = index">
+            <td class="text-center text-muted">{{ i + 1 }}</td>
             <td class="text-center">
               <span>{{ movimiento.fechaMovimiento | date:'dd MMM yyyy' }}</span>,
               <small>{{ movimiento.fechaMovimiento | date:'HH:mm' }}</small>

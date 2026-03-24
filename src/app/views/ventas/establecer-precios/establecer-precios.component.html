@@ -143,21 +143,23 @@
 
               <thead class="text-muted small">
                 <tr>
-                  <th>Vino</th>
-                  <th class="text-center" style=>Origen</th>
-                  <th class="text-center">Estado</th>
-                  <th>Precio</th>
-                  <th class="text-center">Acción</th>
+                  <th class="bg-body-tertiary text-center">N°</th>
+                  <th class="bg-body-tertiary text-center">Vino</th>
+                  <th class="bg-body-tertiary text-center" style=>Origen</th>
+                  <th class="bg-body-tertiary text-center">Estado</th>
+                  <th class="bg-body-tertiary text-center">Precio</th>
+                  <th class="bg-body-tertiary text-center">Acción</th>
                 </tr>
               </thead>
 
               <tbody>
                 <tr *ngIf="grupo.value.length === 0">
-                  <td colspan="5" class="text-center text-muted py-3">
+                  <td colspan="6" class="text-center text-muted py-3">
                     No hay productos en esta sucursal
                   </td>
                 </tr>
-                <tr *ngFor="let stock of grupo.value">
+                <tr *ngFor="let stock of grupo.value; let i = index">
+                  <td class="text-center text-muted">{{ i + 1 }}</td>
                   <td>{{ stock.nombreVino }}</td>
                   <td class="text-center">
                     <span class="badge" [ngClass]="origenBadgeClass[normalizeOrigen(stock.origen)]">

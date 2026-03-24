@@ -126,23 +126,25 @@
         <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
           <thead class="text-muted small">
             <tr>
-              <th class="text-center d-none">idCaja</th>
-              <th class="text-center">Código</th>
-              <th class="text-center">Sucursal</th>
-              <th class="text-center">Usuario</th>
-              <th class="text-center">Fecha Apertura</th>
-              <th class="text-center">Fecha Cierre</th>
-              <th class="text-center">Saldo Inicial</th>
+              <th class="bg-body-tertiary text-center">N°</th>
+              <th class="bg-body-tertiary text-center d-none">idCaja</th>
+              <th class="bg-body-tertiary text-center">Código</th>
+              <th class="bg-body-tertiary text-center">Sucursal</th>
+              <th class="bg-body-tertiary text-center">Usuario</th>
+              <th class="bg-body-tertiary text-center">Fecha Apertura</th>
+              <th class="bg-body-tertiary text-center">Fecha Cierre</th>
+              <th class="bg-body-tertiary text-center">Saldo Inicial</th>
               <!-- <th class="text-center">Saldo Actual</th> -->
-              <th class="text-center">Saldo Final</th>
-              <th class="text-center">Estado</th>
-              <th class="text-center">Acciones</th>
+              <th class="bg-body-tertiary text-center">Saldo Final</th>
+              <th class="bg-body-tertiary text-center">Estado</th>
+              <th class="bg-body-tertiary text-center">Acciones</th>
             </tr>
           </thead>
 
           <tbody>
             <!-- Data -->
-            <tr *ngFor="let item of listaCajas">
+            <tr *ngFor="let item of listaCajas; let i = index">
+              <td class="text-center text-muted">{{ i + 1 }}</td>
               <td class="text-center d-none">{{ item.idCaja }}</td>
               <td class="text-center">{{ item.codCaja }}</td>
               <td class="text-center">{{ item.sucursal }}</td>
@@ -179,7 +181,7 @@
 
             <!-- Empty -->
             <tr *ngIf="!loading && listaCajas.length === 0">
-              <td colspan="11" class="text-center">
+              <td colspan="12" class="text-center">
                 <app-empty-results [visible]="true" text="No hay cajas registradas.">
                 </app-empty-results>
               </td>

@@ -13,7 +13,7 @@
     <div class="col-12 col-lg-10 mx-auto">
       <form [formGroup]="filtroFechasForm">
         <!-- FILA PRINCIPAL -->
-      <div class="row g-2 align-items-end justify-content-center">
+        <div class="row g-2 align-items-end justify-content-center">
 
           <!-- Fecha inicio -->
           <div class="col-6 col-md-3">
@@ -31,7 +31,7 @@
             </div>
           </div>
           <!-- Botón filtrar/recargar -->
-					<div class="col-12 col-md-auto d-flex justify-content-center justify-content-md-start ">
+          <div class="col-12 col-md-auto d-flex justify-content-center justify-content-md-start ">
             <!-- Tooltip solo en desktop -->
             <span class="d-none d-md-inline" [cTooltip]="filtroAplicado ? 'Recargar tabla' : 'Filtrar movimientos'"
               cTooltipPlacement="bottom">
@@ -79,12 +79,13 @@
       <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
         <thead class="text-muted small">
           <tr>
-            <th class="text-center">Fecha</th>
-            <th class="text-center">Caja</th>
-            <th class="text-center">Tipo</th>
-            <th class="text-center">Método de pago</th>
-            <th class="text-end">Monto</th>
-            <th class="text-center">Concepto</th>
+            <th class="bg-body-tertiary text-center">N°</th>
+            <th class="bg-body-tertiary text-center">Fecha</th>
+            <th class="bg-body-tertiary text-center">Caja</th>
+            <th class="bg-body-tertiary text-center">Tipo</th>
+            <th class="bg-body-tertiary text-center">Método de pago</th>
+            <th class="bg-body-tertiary text-end">Monto</th>
+            <th class="bg-body-tertiary text-center">Concepto</th>
           </tr>
         </thead>
         <tbody>
@@ -93,7 +94,9 @@
               <app-loading-spinner [visible]="true" text="Cargando movimientos..."></app-loading-spinner>
             </td>
           </tr>
-          <tr *ngFor="let movimiento of movimientos">
+          <tr *ngFor="let movimiento of movimientos; let i = index">
+            <!-- N° -->
+            <td class="text-center text-muted">{{ i + 1 }}</td>
             <td class="text-center">
               {{ movimiento.fechaMovimiento | date:'dd/MM/yyyy HH:mm' }}
             </td>
@@ -119,7 +122,7 @@
                 <!-- Icono -->
                 <img [src]="getMontoIcon(movimiento.tipo)" style="width: 20px; height: 20px" alt="tipo-movimiento" />
                 <!-- Monto -->
-                 S/. {{ getMontoDisplay(movimiento)| number:'1.2-2' }}
+                S/. {{ getMontoDisplay(movimiento)| number:'1.2-2' }}
               </span>
             </td>
 

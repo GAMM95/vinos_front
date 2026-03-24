@@ -1,108 +1,110 @@
 <div class="container-fluid">
 
-	<!-- Spinner -->
-	<app-loading-spinner *ngIf="loading" [visible]="true" text="Cargando detalle de stock...">
-	</app-loading-spinner>
+  <!-- Spinner -->
+  <app-loading-spinner *ngIf="loading" [visible]="true" text="Cargando detalle de stock...">
+  </app-loading-spinner>
 
-	<!-- Tabla de detalle -->
-	<div *ngIf="!loading && detalleStock.length > 0" class="table-responsive">
+  <!-- Tabla de detalle -->
+  <div *ngIf="!loading && detalleStock.length > 0" class="table-responsive">
 
-		<!-- ================= DESKTOP ================= -->
-		<div class="d-none d-md-block">
-			<table class="table table-hover align-middle">
+    <!-- ================= DESKTOP ================= -->
+    <div class="d-none d-md-block">
+      <table class="table table-hover align-middle">
 
-				<thead>
-					<tr>
-						<th class="text-center">Vino</th>
-						<th class="text-center">Origen</th>
-						<th class="text-center">Presentación</th>
-						<th class="text-center">Galones</th>
-						<th class="text-center">Litros</th>
-						<th class="text-center">Estado</th>
-					</tr>
-				</thead>
+        <thead>
+          <tr>
+            <th class="bg-body-tertiary text-center">N°</th>
+            <th class="bg-body-tertiary text-center">Vino</th>
+            <th class="bg-body-tertiary text-center">Origen</th>
+            <th class="bg-body-tertiary text-center">Presentación</th>
+            <th class="bg-body-tertiary text-center">Galones</th>
+            <th class="bg-body-tertiary text-center">Litros</th>
+            <th class="bg-body-tertiary text-center">Estado</th>
+          </tr>
+        </thead>
 
-				<tbody>
+        <tbody>
 
-					<!-- Tabla con resultados -->
-					@for (item of detalleStock; track $index) {
-					<tr>
-						<td class="fw-semibold"> {{ item.nombreVino }} </td>
-						<td class="text-center">
-							<span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[item.origen]">
-								{{ origenVinoLabel[item.origen] }}
-							</span>
-						</td>
-						<td class="text-center"> {{ item.presentacion }} </td>
-						<td class="text-center"> {{ item.stockGalones }} </td>
-						<td class="text-center fw-bold"> {{ item.stockLitros }} </td>
-						<td class="text-center">
-							<span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[item.estado]"> {{
-								estadoStockLabel[item.estado] }} </span>
-						</td>
-					</tr>
-					}
+          <!-- Tabla con resultados -->
+          @for (item of detalleStock; track $index) {
+          <tr>
+            <td class="text-center text-muted">{{ $index + 1 }}</td>
+            <td class="fw-semibold"> {{ item.nombreVino }} </td>
+            <td class="text-center">
+              <span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[item.origen]">
+                {{ origenVinoLabel[item.origen] }}
+              </span>
+            </td>
+            <td class="text-center"> {{ item.presentacion }} </td>
+            <td class="text-center"> {{ item.stockGalones }} </td>
+            <td class="text-center fw-bold"> {{ item.stockLitros }} </td>
+            <td class="text-center">
+              <span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[item.estado]"> {{
+                estadoStockLabel[item.estado] }} </span>
+            </td>
+          </tr>
+          }
 
-				</tbody>
-			</table>
-		</div>
+        </tbody>
+      </table>
+    </div>
 
-		<!-- ================= MOBILE ================= -->
-		<div class="d-block d-md-none">
+    <!-- ================= MOBILE ================= -->
+    <div class="d-block d-md-none">
 
-			@if (detalleStock.length > 0) {
+      @if (detalleStock.length > 0) {
 
-			<div class="d-flex flex-column gap-3">
+      <div class="d-flex flex-column gap-3">
 
-				@for (item of detalleStock; track $index) {
+        @for (item of detalleStock; track $index) {
 
-				<div class="card shadow-sm border-0 rounded-4">
-					<div class="card-body">
-						<!-- Cabecera -->
-						<div class="d-flex justify-content-between mb-2">
-							<div class="fw-bold text-primary"> {{ item.nombreVino }} </div>
-							<span class="badge rounded-pill px-3" [ngClass]="estadoBadgeClass[item.estado]">
-								{{ estadoStockLabel[item.estado] }} </span>
-						</div>
+        <div class="card shadow-sm border-0 rounded-4">
+          <div class="card-body">
+            <!-- Cabecera -->
+            <div class="d-flex justify-content-between mb-2">
+              <div class="fw-bold text-primary"> {{ item.nombreVino }} </div>
+              <span class="badge rounded-pill px-3" [ngClass]="estadoBadgeClass[item.estado]">
+                {{ estadoStockLabel[item.estado] }} </span>
+            </div>
 
-						<!-- Datos -->
-						<div class="small text-muted mb-1">
-							<strong>Origen:</strong> {{ item.origen }}
-						</div>
+            <!-- Datos -->
+            <div class="small text-muted mb-1">
+              <strong>Origen:</strong> {{ item.origen }}
+            </div>
 
-						<div class="small text-muted mb-1">
-							<strong>Presentación:</strong> {{ item.presentacion }}
-						</div>
+            <div class="small text-muted mb-1">
+              <strong>Presentación:</strong> {{ item.presentacion }}
+            </div>
 
-						<div class="d-flex justify-content-between mt-2">
+            <div class="d-flex justify-content-between mt-2">
 
-							<div>
-								<strong>Galones</strong><br>
-								{{ item.stockGalones }}
-							</div>
+              <div>
+                <strong>Galones</strong><br>
+                {{ item.stockGalones }}
+              </div>
 
-							<div class="text-end">
-								<strong>Litros</strong><br>
-								<span class="fw-bold">
-									{{ item.stockLitros }}
-								</span>
-							</div>
-						</div>
-					</div>
-				</div>
-				}
-			</div>
+              <div class="text-end">
+                <strong>Litros</strong><br>
+                <span class="fw-bold">
+                  {{ item.stockLitros }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
 
-			} @else {
-			<app-empty-results [visible]="true" text="No se encontraron detalles de stock."></app-empty-results>
-			}
+      } @else {
+      <app-empty-results [visible]="true" text="No se encontraron detalles de stock."></app-empty-results>
+      }
 
-		</div>
-	</div>
+    </div>
+  </div>
 
-	<!-- Sin resultados -->
-	<div *ngIf="!loading && detalleStock.length === 0">
-		<app-empty-results [visible]="true" text="No se encontraron detalles de stock."></app-empty-results>
-	</div>
-	<!-- Fin de sin resultados -->
+  <!-- Sin resultados -->
+  <div *ngIf="!loading && detalleStock.length === 0">
+    <app-empty-results [visible]="true" text="No se encontraron detalles de stock."></app-empty-results>
+  </div>
+  <!-- Fin de sin resultados -->
 </div>
