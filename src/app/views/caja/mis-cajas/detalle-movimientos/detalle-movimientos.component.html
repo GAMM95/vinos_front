@@ -12,54 +12,111 @@
 }
 
 @else {
-  <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
 
-    <thead class="text-muted small">
-      <tr>
-        <th class="bg-body-tertiary text-center">N°</th>
-        <th class="bg-body-tertiary text-center">Fecha</th>
-        <th class="bg-body-tertiary text-center">Tipo</th>
-        <th class="bg-body-tertiary text-center">Método de Pago</th>
-        <th class="bg-body-tertiary text-center">Monto</th>
-        <th class="bg-body-tertiary text-center">Concepto</th>
-      </tr>
-    </thead>
+  <!-- DESKTOP -->
+  <div class="d-none d-md-block">
+    <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
 
-    <tbody>
-      @for (movimiento of detalleMovimientos; track movimiento.idMovimiento ?? $index; let i = $index) {
+      <thead class="text-muted small">
         <tr>
-          <td class="text-center text-muted">{{ i + 1 }}</td>
-
-          <td class="text-center">
-            <span>{{ movimiento.fechaMovimiento | date:'dd MMM yyyy' }}</span>,
-            <small>{{ movimiento.fechaMovimiento | date:'HH:mm' }}</small>
-          </td>
-
-          <td class="text-center">
-            <span class="badge"
-              [ngClass]="tipoMovimientoBadgeClass[normalizarTipoMovimiento(movimiento.tipo)]">
-              {{ tipoMovimientoLabel[normalizarTipoMovimiento(movimiento.tipo)] }}
-            </span>
-          </td>
-
-          <td class="text-center">
-            <span class="badge"
-              [ngClass]="metodoPagoBadgeClass[normalizarMetodoPago(movimiento.metodoPago)]">
-              {{ metodoPagoLabel[normalizarMetodoPago(movimiento.metodoPago)] }}
-            </span>
-          </td>
-
-          <td class="text-end fw-bold" [ngClass]="getMontoClass(movimiento.tipo)">
-            <span class="d-inline-flex align-items-center gap-3">
-              <img [src]="getMontoIcon(movimiento.tipo)" style="width: 20px; height: 20px" />
-              S/. {{ getMontoDisplay(movimiento) | number:'1.2-2' }}
-            </span>
-          </td>
-
-          <td class="text-center">{{ movimiento.concepto }}</td>
+          <th class="text-center">N°</th>
+          <th class="text-center">Fecha</th>
+          <th class="text-center">Tipo</th>
+          <th class="text-center">Método de Pago</th>
+          <th class="text-center">Monto</th>
+          <th class="text-center">Concepto</th>
         </tr>
-      }
-    </tbody>
+      </thead>
 
-  </table>
+      <tbody>
+        @for (movimiento of detalleMovimientos; track movimiento.idMovimiento ?? $index; let i = $index) {
+          <tr>
+            <td class="text-center text-muted">{{ i + 1 }}</td>
+
+            <td class="text-center">
+              {{ movimiento.fechaMovimiento | date:'dd MMM yyyy HH:mm' }}
+            </td>
+
+            <td class="text-center">
+              <span class="badge"
+                [ngClass]="tipoMovimientoBadgeClass[normalizarTipoMovimiento(movimiento.tipo)]">
+                {{ tipoMovimientoLabel[normalizarTipoMovimiento(movimiento.tipo)] }}
+              </span>
+            </td>
+
+            <td class="text-center">
+              <span class="badge"
+                [ngClass]="metodoPagoBadgeClass[normalizarMetodoPago(movimiento.metodoPago)]">
+                {{ metodoPagoLabel[normalizarMetodoPago(movimiento.metodoPago)] }}
+              </span>
+            </td>
+
+            <td class="text-end fw-bold" [ngClass]="getMontoClass(movimiento.tipo)">
+              S/. {{ getMontoDisplay(movimiento) | number:'1.2-2' }}
+            </td>
+
+            <td class="text-center">{{ movimiento.concepto }}</td>
+          </tr>
+        }
+      </tbody>
+
+    </table>
+  </div>
+
+  <!-- MOBILE -->
+  <div class="d-md-none">
+    <div class="d-flex flex-column gap-3">
+
+      @for (movimiento of detalleMovimientos; track movimiento.idMovimiento ?? $index; let i = $index) {
+
+        <c-card class="shadow-sm border-0 rounded-4 bg-body-tertiary">
+          <c-card-body>
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <small class="text-muted">#{{ i + 1 }}</small>
+
+              <span class="badge"
+                [ngClass]="tipoMovimientoBadgeClass[normalizarTipoMovimiento(movimiento.tipo)]">
+                {{ tipoMovimientoLabel[normalizarTipoMovimiento(movimiento.tipo)] }}
+              </span>
+            </div>
+
+            <!-- Fecha -->
+            <div class="small text-muted mb-2">
+              {{ movimiento.fechaMovimiento | date:'dd MMM yyyy HH:mm' }}
+            </div>
+
+            <!-- Método -->
+            <div class="mb-2">
+              <span class="badge"
+                [ngClass]="metodoPagoBadgeClass[normalizarMetodoPago(movimiento.metodoPago)]">
+                {{ metodoPagoLabel[normalizarMetodoPago(movimiento.metodoPago)] }}
+              </span>
+            </div>
+
+            <!-- Concepto -->
+            <div class="mb-2">
+              <strong>Concepto:</strong><br>
+              <span class="small">{{ movimiento.concepto }}</span>
+            </div>
+
+            <!-- Monto -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+              <div class="d-flex align-items-center gap-2">
+                <img [src]="getMontoIcon(movimiento.tipo)" style="width: 20px;" />
+                <span class="fw-bold" [ngClass]="getMontoClass(movimiento.tipo)">
+                  S/. {{ getMontoDisplay(movimiento) | number:'1.2-2' }}
+                </span>
+              </div>
+            </div>
+
+          </c-card-body>
+        </c-card>
+
+      }
+
+    </div>
+  </div>
+
 }

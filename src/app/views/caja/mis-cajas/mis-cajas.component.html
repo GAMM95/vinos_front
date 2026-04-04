@@ -92,63 +92,62 @@
   <!-- Card porincipal -->
   <c-card class="mb-4 shadow-sm border-0 rounded-4">
     <c-card-header>
-      <div class="d-flex align-items-center justify-content-between">
-        <small>Mis cajas</small>
-        <!-- Paginacion -->
-        <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
-          [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
-        </app-pagination>
-        <!-- Fin de paginacion -->
+      <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2">
+
+        <!-- Título -->
+        <div class="fw-semibold text-nowrap">
+          🧾 Mis cajas
+        </div>
+
+        <!-- Paginación -->
+        <div class="w-100 w-md-auto d-flex justify-content-center justify-content-md-end">
+          <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+            [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+          </app-pagination>
+        </div>
+
       </div>
     </c-card-header>
 
     <c-card-body>
-      <!-- Tabla para desktop -->
+
+      <!-- DESKTOP -->
       <div class="d-none d-md-block">
         <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
           <thead class="text-muted small">
             <tr>
-              <th class="bg-body-tertiary text-center">N°</th>
-              <th class="bg-body-tertiary text-center d-none">idCaja</th>
-              <th class="bg-body-tertiary text-center">Código</th>
-              <th class="bg-body-tertiary text-center">Fecha apertura</th>
-              <th class="bg-body-tertiary text-center">Fecha cierre</th>
-              <th class="bg-body-tertiary text-center">Saldo inicial</th>
-              <!-- <th class="text-center">Saldo actual</th> -->
-              <th class="bg-body-tertiary text-center">Saldo final</th>
-              <th class="bg-body-tertiary text-center">Estado</th>
-              <th class="bg-body-tertiary text-center">Acciones</th>
+              <th class="text-center">N°</th>
+              <th class="text-center">Código</th>
+              <th class="text-center">Fecha apertura</th>
+              <th class="text-center">Fecha cierre</th>
+              <th class="text-center">Saldo inicial</th>
+              <th class="text-center">Saldo final</th>
+              <th class="text-center">Estado</th>
+              <th class="text-center">Acciones</th>
             </tr>
           </thead>
 
           <tbody>
-            <!-- Loading -->
             <tr *ngIf="loading">
-              <td colspan="10" class="text-center">
+              <td colspan="8" class="text-center">
                 <app-loading-spinner [visible]="true" text="Cargando mis cajas..."></app-loading-spinner>
               </td>
             </tr>
 
-            <!-- Data -->
             <tr *ngFor="let cajas of listaCajas; let i = index">
               <td class="text-center text-muted">{{ i + 1 }}</td>
-              <td class="text-center d-none">{{ cajas.idCaja }}</td>
               <td class="text-center">{{ cajas.codCaja }}</td>
               <td class="text-center">
-                <span>{{ cajas.fechaApertura | date:'dd MMM yyyy' }}</span>,
-                <small>{{ cajas.fechaApertura | date:'HH:mm' }}</small>
+                {{ cajas.fechaApertura | date:'dd MMM yyyy HH:mm' }}
               </td>
               <td class="text-center">
-                <ng-container *ngIf="cajas.fechaCierre; else sinFechaCierre">
-                  <span>{{ cajas.fechaCierre | date:'dd MMM yyyy' }}</span>,
-                  <small>{{ cajas.fechaCierre | date:'HH:mm' }}</small>
-                </ng-container>
-                <ng-template #sinFechaCierre>
-                  <span>—</span>
-                </ng-template>
+                @if (cajas.fechaCierre) {
+                {{ cajas.fechaCierre | date:'dd MMM yyyy HH:mm' }}
+                } @else {
+                <span class="text-muted">—</span>
+                }
               </td>
               <td class="text-end">S/ {{ cajas.saldoInicial | number:'1.2-2' }}</td>
-              <!-- <td class="text-end">S/ {{ cajas.saldoActual | number:'1.2-2' }}</td> -->
               <td class="text-end">
                 {{ cajas.saldoFinal !== null ? ('S/ ' + (cajas.saldoFinal | number:'1.2-2')) : '—' }}
               </td>
@@ -158,28 +157,97 @@
                 </span>
               </td>
               <td class="text-center">
-                <div class="d-flex justify-content-center gap-2">
-                  <!-- Boton de ver movimientos -->
-                  <button class="btn btn-light btn-sm" cTooltip="Ver movimientos"
-                    (click)="visualizarMovimientos(cajas)">
-                    <img src="assets/icons/eye-open.svg" width="20" />
-                  </button>
-                </div>
-
+                <button class="btn btn-light btn-sm" (click)="visualizarMovimientos(cajas)">
+                  <img src="assets/icons/eye-open.svg" width="20" />
+                </button>
               </td>
             </tr>
 
-            <!-- Empty -->
             <tr *ngIf="!loading && listaCajas.length === 0">
-              <td colspan="11" class="text-center">
-                <app-empty-results [visible]="true" text="No has abierto ninguna caja.">
-                </app-empty-results>
+              <td colspan="8" class="text-center">
+                <app-empty-results [visible]="true" text="No has abierto ninguna caja."></app-empty-results>
               </td>
             </tr>
-            <!-- Fin de la tabla -->
           </tbody>
         </table>
       </div>
+
+      <!-- MOBILE -->
+      <div class="d-md-none">
+
+        <!-- Loading -->
+        <div *ngIf="loading" class="text-center">
+          <app-loading-spinner [visible]="true" text="Cargando mis cajas..."></app-loading-spinner>
+        </div>
+
+        <!-- Empty -->
+        <div *ngIf="!loading && listaCajas.length === 0" class="text-center">
+          <app-empty-results [visible]="true" text="No has abierto ninguna caja."></app-empty-results>
+        </div>
+
+        <!-- Cards -->
+        <div class="d-flex flex-column gap-3 " *ngIf="!loading && listaCajas.length > 0">
+          <c-card *ngFor="let cajas of listaCajas; let i = index"
+            class="shadow-sm border-0 rounded-4 p-2 bg-body-tertiary" (click)="visualizarMovimientos(cajas)"
+            style="cursor: pointer;">
+
+            <c-card-body class="shadow-sm border-0 rounded-2 bg-body-tertiary">
+              <!-- Header -->
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>#{{ i + 1 }} - {{ cajas.codCaja }}</strong>
+
+                <span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[cajas.estado]">
+                  {{ EstadoCajaLabel[cajas.estado] }}
+                </span>
+              </div>
+
+              <!-- Fechas -->
+              <div class="small text-muted mb-2">
+                <div>
+                  <strong>Apertura:</strong>
+                  {{ cajas.fechaApertura | date:'dd MMM yyyy HH:mm' }}
+                </div>
+
+                <div>
+                  <strong>Cierre:</strong>
+                  {{ cajas.fechaCierre ? (cajas.fechaCierre | date:'dd MMM yyyy HH:mm') : '—' }}
+                </div>
+              </div>
+
+              <!-- Montos -->
+              <div class="mb-2">
+                <div>
+                  <strong>Saldo inicial:</strong>
+                  S/ {{ cajas.saldoInicial | number:'1.2-2' }}
+                </div>
+
+                <div>
+                  <strong>Saldo final:</strong>
+                  {{ cajas.saldoFinal !== null ? ('S/ ' + (cajas.saldoFinal | number:'1.2-2')) : '—' }}
+                </div>
+              </div>
+
+              <!-- Acción -->
+              <div class="d-flex justify-content-end mt-3">
+                <button class="btn btn-light btn-sm" (click)="$event.stopPropagation(); visualizarMovimientos(cajas)">
+                  <img src="assets/icons/eye-open.svg" width="20" /> Ver movimientos
+                </button>
+              </div>
+
+            </c-card-body>
+          </c-card>
+
+        </div>
+        <div class="mt-3 d-block d-md-none">
+          <!-- Paginacion -->
+          <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+            [maxPaginasVisibles]="maxPaginasVisibles" align="center" (paginaChange)="cambiarPagina($event)">
+          </app-pagination>
+          <!-- Fin de paginacion -->
+        </div>
+      </div>
+
     </c-card-body>
+
   </c-card>
 </div>

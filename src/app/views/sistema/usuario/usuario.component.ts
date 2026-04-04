@@ -37,7 +37,7 @@ import { SucursalCbo } from '../../../models/dto/dropdowns/sucursalCbo';
 import { ComboService } from '../../../services/combos/combo.service';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { NotificationService } from '../../../core/services/notification/notification.service';
-import { ESTADO_REGISTRO_BADGE_CLASS, ESTADO_REGISTRO_LABEL, EstadoRegistro } from 'src/app/models/enum/estadoRegistro';
+import { ESTADO_REGISTRO_BADGE_CLASS, ESTADO_REGISTRO_LABEL, EstadoRegistro } from '../../../models/enum/estadoRegistro';
 @Component({
   selector: 'app-usuario',
   standalone: true,
@@ -81,6 +81,7 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
   limite = 5;
   totalPaginas = 1;
   totalRegistros = 0;
+   maxPaginasVisibles = 5;
 
   usuarios: Usuario[] = []; // Lista de usuarios
   usuariosView: UsuarioView[] = []; // Lista de usuarios con vista

@@ -17,10 +17,11 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
 @Component({
   selector: 'app-registrar-venta',
   standalone: true,
-  imports: [CommonModule, IconDirective, FormsModule,
+  imports: [CommonModule, IconDirective, FormsModule, FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective,
     CardComponent, CardHeaderComponent, CardBodyComponent, TableDirective, TooltipDirective,
     ModalComponent, ModalBodyComponent, ModalFooterComponent, ModalHeaderComponent, ButtonDirective,
     ButtonDirective, SelectorVinoComponent, ReactiveFormsModule, EmptyResultsComponent,
+    
   ],
   templateUrl: './registrar-venta.component.html',
   styleUrl: './registrar-venta.component.scss',
@@ -69,7 +70,7 @@ export class RegistrarVentaComponent {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      cantidad: [null, [Validators.min(1)]],
+      cantidad: [{ value: null, disabled: true }, [Validators.min(1)]],
       precioUnitario: [null, [Validators.required, Validators.min(0)]]
     });
     this.cargarCarritoUsuario();
@@ -104,6 +105,7 @@ export class RegistrarVentaComponent {
       Validators.max(this.stockDisponible)
     ]);
 
+    cantidadCtrl.enable(); // 👈 AQUI
     cantidadCtrl.setValue(1);
     cantidadCtrl.updateValueAndValidity();
 
@@ -120,6 +122,7 @@ export class RegistrarVentaComponent {
     // Limpiar selección
     if (this.selectorVino) {
       this.selectorVino.limpiarSeleccion();
+      this.selectorVino.cargarStockVentas();
     }
     this.modalSelectorVino = true;
   }
@@ -177,6 +180,7 @@ export class RegistrarVentaComponent {
           this.logger.debug('Limpiando selección actual');
           this.vinoSeleccionadoActual = undefined;
           this.form.reset();
+          this.cantidadCtrl.enable();
 
         } else {
           this.logger.warn('No se pudo agregar el producto al carrito', res.message);
@@ -252,13 +256,14 @@ export class RegistrarVentaComponent {
     // Carga el payload
     const payload = {
       idVenta: idVenta,
+      descuento: this.descuento,
       metodoPago: metodoPago
     };
 
     this.logger.info('Payload enviado al backend:', payload);
 
     // Llamada al servicio
-    this.ventasService.confirmarVenta(idVenta, metodoPago).subscribe({
+    this.ventasService.confirmarVenta(idVenta, metodoPago, this.descuento).subscribe({
       next: (res) => {
         this.logger.info('Respuesta del backend:', res);
         if (res.success) {
@@ -306,11 +311,15 @@ export class RegistrarVentaComponent {
 
   // =================== Totales ===================
   recalcularTotales() {
-    // subtotal
-    this.subtotal = this.carritoUsuario.reduce((acc, item) => acc + (item.subTotal || 0), 0);
-    // descuento
-    this.descuento = this.aplicarDescuento ? this.subtotal * 0.10 : 0; // 10% ejemplo
-    // total
+    this.subtotal = this.carritoUsuario.reduce(
+      (acc, item) => acc + (item.subTotal || 0),
+      0
+    );
+
+    if (this.descuento > this.subtotal) {
+      this.descuento = this.subtotal;
+    }
+
     this.total = this.subtotal - this.descuento;
   }
 

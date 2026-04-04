@@ -69,92 +69,172 @@
   <!-- Fin de filtro por fechas -->
 
   <!-- Contenido principal -->
-  <c-card>
+   <c-card class="mb-4 shadow-sm border-0 rounded-4">
     <c-card-header>
-      <div class="d-flex align-items-center justify-content-between">
-        <small>Lista de movimientos</small>
+      <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2">
+
+        <!-- Título -->
+        <div class="fw-semibold text-nowrap">
+          🔄 Lista de movimientos
+        </div>
+
+        <!-- Paginación -->
+        <div class="w-100 w-md-auto d-flex justify-content-center justify-content-md-end">
+          <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+            [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+          </app-pagination>
+        </div>
+
+      </div>
+    </c-card-header>
+
+    <c-card-body>
+      <!-- Tabla desktop -->
+      <div class="d-none d-md-block">
+        <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+          <thead class="text-muted small">
+            <tr>
+              <th class="bg-body-tertiary text-center">N°</th>
+              <th class=" bg-body-tertiary text-center">Fecha</th>
+              <th class="bg-body-tertiary text-center">Usuario</th>
+              <th class="bg-body-tertiary text-center">Caja</th>
+              <th class="bg-body-tertiary text-center">Tipo</th>
+              <th class="bg-body-tertiary text-center">Método</th>
+              <th class="bg-body-tertiary text-end">Monto</th>
+              <th class="bg-body-tertiary text-center">Concepto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="loading">
+              <td colspan="8">
+                <app-loading-spinner [visible]="true" text="Cargando movimientos..."></app-loading-spinner>
+              </td>
+            </tr>
+            <tr *ngFor="let movimiento of movimientos; let i = index">
+              <td class="text-center text-muted">{{ i + 1 }}</td>
+              <td class="text-center">
+                <span>{{ movimiento.fechaMovimiento | date:'dd MMM yyyy' }}</span>,
+                <small>{{ movimiento.fechaMovimiento | date:'HH:mm' }}</small>
+              </td>
+
+              <td class="text-center fw-semibold">
+                {{ movimiento.usuario }}
+              </td>
+
+              <td class="text-center">
+                {{ movimiento.codCaja }}
+              </td>
+
+              <td class="text-center">
+                <span class="badge rounded-pill fw-semibold px-3" [ngClass]="tipoMovimientoBadgeClass[movimiento.tipo]">
+                  {{ tipoMovimientoLabel[movimiento.tipo] }}
+                </span>
+              </td>
+
+              <td class="text-center">
+                <span class="badge rounded-pill fw-semibold px-3"
+                  [ngClass]="metodoPagoBadgeClass[movimiento.metodoPago]">
+                  {{ metodoPagoLabel[movimiento.metodoPago] }}
+                </span>
+              </td>
+
+              <td class="text-end fw-bold" [ngClass]="getMontoClass(movimiento.tipo)">
+                <span class="d-inline-flex align-items-center gap-3">
+                  <!-- Icono -->
+                  <img [src]="getMontoIcon(movimiento.tipo)" style="width: 20px; height: 20px" alt="tipo-movimiento" />
+                  <!-- Monto -->
+                  S/. {{ getMontoDisplay(movimiento)| number:'1.2-2' }}
+                </span>
+              </td>
+
+              <td class="text-center">
+                {{ movimiento.concepto }}
+              </td>
+            </tr>
+
+            <tr *ngIf="!loading && movimientos.length === 0">
+              <td colspan="8">
+                <app-empty-results [visible]="true" text="No se encontraron movimientos."></app-empty-results>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cards responsive para mobile (solo en sm/md) -->
+      <div class="d-block d-md-none">
+        <c-card *ngFor="let movimiento of movimientos; let i = index"
+          class="shadow-sm border-0 rounded-4 overflow-hidden bg-body-tertiary mt-2 mb-2">
+
+          <!-- Barra lateral tipo fintech -->
+          <div class="d-flex ">
+
+            <!-- Indicador lateral -->
+            <div class="flex-shrink-0" [ngClass]="getMontoClass(movimiento.tipo)" style="width: 6px;">
+            </div>
+
+            <c-card-body class="w-100">
+
+              <!-- TOP: Tipo + monto -->
+              <div class="d-flex justify-content-between align-items-start mb-2">
+
+                <div>
+                  <span class="badge rounded-pill fw-semibold px-3"
+                    [ngClass]="tipoMovimientoBadgeClass[movimiento.tipo]">
+                    {{ tipoMovimientoLabel[movimiento.tipo] }}
+                  </span>
+
+                  <div class="small text-muted mt-1">
+                    {{ movimiento.fechaMovimiento | date:'dd MMM yyyy • HH:mm' }}
+                  </div>
+                </div>
+
+                <!-- Monto destacado -->
+                <div class="text-end">
+                  <div class="fw-bold fs-5" [ngClass]="getMontoClass(movimiento.tipo)">
+                    S/. {{ getMontoDisplay(movimiento) | number:'1.2-2' }}
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Concepto (protagonista secundario) -->
+              <div class="mb-2">
+                <div class="fw-semibold">
+                  {{ movimiento.concepto || 'Sin concepto' }}
+                </div>
+              </div>
+
+              <!-- Metadata -->
+              <div class="d-flex flex-wrap gap-2 small text-muted">
+
+                <span class="d-flex align-items-center gap-1">
+                  👤 {{ movimiento.usuario }}
+                </span>
+
+                <span class="d-flex align-items-center gap-1">
+                  🧾 {{ movimiento.codCaja }}
+                </span>
+
+                <span class="badge rounded-pill" [ngClass]="metodoPagoBadgeClass[movimiento.metodoPago]">
+                  {{ metodoPagoLabel[movimiento.metodoPago] }}
+                </span>
+              </div>
+            </c-card-body>
+          </div>
+        </c-card>
+      </div>
+
+      <div class="mt-3 d-block d-md-none">
         <!-- Paginacion -->
         <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
-          [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+          [maxPaginasVisibles]="maxPaginasVisibles" align="center" (paginaChange)="cambiarPagina($event)">
         </app-pagination>
         <!-- Fin de paginacion -->
       </div>
-    </c-card-header>
+
+    </c-card-body>
   </c-card>
-
-  <c-card-body>
-    <!-- Tabla desktop -->
-    <div class="d-none d-md-block">
-      <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
-        <thead class="text-muted small">
-          <tr>
-            <th class="bg-body-tertiary text-center">N°</th>
-            <th class=" bg-body-tertiary text-center">Fecha</th>
-            <th class="bg-body-tertiary text-center">Usuario</th>
-            <th class="bg-body-tertiary text-center">Caja</th>
-            <th class="bg-body-tertiary text-center">Tipo</th>
-            <th class="bg-body-tertiary text-center">Método</th>
-            <th class="bg-body-tertiary text-end">Monto</th>
-            <th class="bg-body-tertiary text-center">Concepto</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngIf="loading">
-            <td colspan="8">
-              <app-loading-spinner [visible]="true" text="Cargando movimientos..."></app-loading-spinner>
-            </td>
-          </tr>
-          <tr *ngFor="let movimiento of movimientos; let i = index">
-            <td class="text-center text-muted">{{ i + 1 }}</td>
-            <td class="text-center">
-              <span>{{ movimiento.fechaMovimiento | date:'dd MMM yyyy' }}</span>,
-              <small>{{ movimiento.fechaMovimiento | date:'HH:mm' }}</small>
-            </td>
-
-            <td class="text-center fw-semibold">
-              {{ movimiento.usuario }}
-            </td>
-
-            <td class="text-center">
-              {{ movimiento.codCaja }}
-            </td>
-
-            <td class="text-center">
-              <span class="badge rounded-pill fw-semibold px-3" [ngClass]="tipoMovimientoBadgeClass[movimiento.tipo]">
-                {{ tipoMovimientoLabel[movimiento.tipo] }}
-              </span>
-            </td>
-
-            <td class="text-center">
-              <span class="badge rounded-pill fw-semibold px-3" [ngClass]="metodoPagoBadgeClass[movimiento.metodoPago]">
-                {{ metodoPagoLabel[movimiento.metodoPago] }}
-              </span>
-            </td>
-
-            <td class="text-end fw-bold" [ngClass]="getMontoClass(movimiento.tipo)">
-              <span class="d-inline-flex align-items-center gap-3">
-                <!-- Icono -->
-                <img [src]="getMontoIcon(movimiento.tipo)" style="width: 20px; height: 20px" alt="tipo-movimiento" />
-                <!-- Monto -->
-                S/. {{ getMontoDisplay(movimiento)| number:'1.2-2' }}
-              </span>
-            </td>
-
-            <td class="text-center">
-              {{ movimiento.concepto }}
-            </td>
-          </tr>
-
-          <tr *ngIf="!loading && movimientos.length === 0">
-            <td colspan="7">
-              <app-empty-results [visible]="true" text="No se encontraron movimientos."></app-empty-results>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </c-card-body>
-
 </div>
 
 <!-- Sin resultados -->

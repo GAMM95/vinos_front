@@ -26,6 +26,7 @@
 
     <!-- Cuerpo del card -->
     <c-card-body>
+      <!-- Tabla para desktop -->
       <div class="d-none d-md-block">
         <form [formGroup]="form">
           <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
@@ -79,8 +80,7 @@
                       −
                     </button>
 
-                    <input type="number" class="form-control text-center" formControlName="cantidad"
-                      [disabled]="!vinoSeleccionadoActual" />
+                    <input type="number" class="form-control text-center" formControlName="cantidad" />
 
                     <button type="button" class="btn btn-outline-secondary" (click)="incrementar()"
                       [disabled]="!cantidadCtrl.value || cantidadCtrl.value >= stockDisponible">
@@ -114,10 +114,81 @@
           </table>
         </form>
       </div>
+      <!-- Fin de tabla para desktop -->
+
+      <!-- Cards responsive para mobile (solo en sm/md) -->
+      <div class="d-block d-md-none">
+        <form [formGroup]="form">
+          <c-card class="shadow-sm border-0 rounded-4 overflow-hidden mb-3">
+            <!-- TOP: Selección producto -->
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-body-secondary">
+              <strong class="text-truncate">
+                {{ vinoSeleccionadoActual?.nombreVino || 'Sin producto seleccionado' }}
+              </strong>
+
+              <button class="btn btn-primary btn-sm" (click)="mostrarModalSelectorVino()">
+                <svg cIcon name="cilFindInPage"></svg>
+              </button>
+            </div>
+
+            <c-card-body class="px-3 py-2">
+              <!-- Categoria / Stock -->
+              <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
+                <span>{{ vinoSeleccionadoActual?.categoria || '—' }}</span>
+                <span>Stock: {{ vinoSeleccionadoActual ? (vinoSeleccionadoActual.stockLitros + ' L') : '—' }}</span>
+              </div>
+
+              <!-- Cantidad -->
+              <div class="mb-3">
+                <label class="form-label small text-muted">Cantidad</label>
+                <div class="input-group input-group-sm">
+                  <button type="button" class="btn btn-outline-secondary" (click)="decrementar()"
+                    [disabled]="!cantidadCtrl.value || cantidadCtrl.value <= 1">
+                    −
+                  </button>
+                  <input type="number" class="form-control text-center" formControlName="cantidad" />
+                  <button type="button" class="btn btn-outline-secondary" (click)="incrementar()"
+                    [disabled]="!cantidadCtrl.value || cantidadCtrl.value >= stockDisponible">
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <!-- Precios -->
+              <div class="d-flex justify-content-between mb-1 small text-muted">
+                <span>Precio Unitario</span>
+                <span>
+                  {{ vinoSeleccionadoActual?.precioVenta !== null
+                  ? ('S/. ' + (vinoSeleccionadoActual?.precioVenta | number:'1.2-2'))
+                  : '—' }}
+                </span>
+              </div>
+
+              <div class="d-flex justify-content-between fw-semibold fs-6 mb-2 border-top pt-2">
+                <span>Total</span>
+                <span>
+                  {{ precioTotal ? ('S/. ' + (precioTotal | number:'1.2-2')) : '—' }}
+                </span>
+              </div>
+
+              <!-- Acciones -->
+              <button class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2"
+                (click)="agregarAlCarrito()">
+                <svg cIcon name="cilPlus"></svg> Agregar al carrito
+              </button>
+
+              <!-- Mensaje si no hay producto seleccionado -->
+              <div *ngIf="!vinoSeleccionadoActual" class="mt-2 small text-danger text-center">
+                Selecciona un producto para continuar
+              </div>
+            </c-card-body>
+          </c-card>
+        </form>
+      </div>
+      <!-- Fin de card responsive -->
     </c-card-body>
   </c-card>
   <!-- Fin de card de producto seleccionado -->
-
 
   <ng-container *ngIf="carritoUsuario.length > 0; else sinProductos">
     <!-- Card de producto agregado -->
@@ -129,9 +200,9 @@
 
       <!-- Cuerpo del card -->
       <c-card-body>
-        <div class="d-none d-md-block">
+        <!-- Desktop: tabla -->
+        <div class="d-none d-md-block table-responsive">
           <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
-            <!-- Cabecera de la tabla -->
             <thead class="text-muted small">
               <tr>
                 <th class="bg-body-tertiary text-center">N°</th>
@@ -139,156 +210,197 @@
                 <th class="bg-body-tertiary text-center">Precio Unitario</th>
                 <th class="bg-body-tertiary text-center">Cantidad</th>
                 <th class="bg-body-tertiary text-center">Precio Total</th>
-                <th class="bg-body-tertiary text-center">Accion</th>
+                <th class="bg-body-tertiary text-center">Acción</th>
               </tr>
             </thead>
-
             <tbody>
-              <!-- Data -->
               <tr *ngFor="let producto of carritoUsuario; let i = index">
-                <!-- N° -->
                 <td class="text-center text-muted">{{ i + 1 }}</td>
-                <!-- Descripcion del vino -->
                 <td class="text-center">{{ producto.nombreVino }}</td>
-                <!-- Precio Unitario -->
-                <td class="text-center">
-                  S/. {{ producto.precioLitro | number:'1.2-2' }}
-                </td>
-                <!-- Cantidad -->
+                <td class="text-center">S/. {{ producto.precioLitro | number:'1.2-2' }}</td>
                 <td class="text-center">{{ producto.cantidadLitros }}</td>
-                <!-- Precio Total -->
-                <td class="text-center"> S/. {{ producto.subTotal | number:'1.2-2' }}</td>
-                <!-- Boton de eliminar -->
+                <td class="text-center">S/. {{ producto.subTotal | number:'1.2-2' }}</td>
                 <td class="text-center">
-                  <div class="d-flex justify-content-center gap-2">
-                    <!-- Boton de eliminar -->
-                    <button class="btn btn-outline-danger btn-sm" cTooltip="Eliminar producto"
-                      cTooltipPlacement="bottom" (click)="eliminarProducto(producto)">
-                      <svg cIcon name="cilTrash"></svg>
-                    </button>
-                  </div>
+                  <button class="btn btn-outline-danger btn-sm" cTooltip="Eliminar producto" cTooltipPlacement="bottom"
+                    (click)="eliminarProducto(producto)">
+                    <svg cIcon name="cilTrash"></svg>
+                  </button>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+        <!-- Fin de tabla desktop -->
+
+        <!-- Mobile: cards -->
+        <div class="d-block d-md-none">
+          <div class="d-flex flex-column gap-3">
+            <c-card *ngFor="let producto of carritoUsuario; let i = index"
+              class="shadow-sm border-0 rounded-4 bg-body-tertiary overflow-hidden">
+              <c-card-body class="p-3">
+
+                <!-- Header: nombre + N° -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div class="fw-semibold">{{ i + 1 }}. {{ producto.nombreVino }}</div>
+                  <span class="badge bg-primary">Producto</span>
+                </div>
+
+                <!-- Precio Unitario + Cantidad -->
+                <div class="d-flex justify-content-between mb-1 small text-muted">
+                  <span>Precio Unitario: S/. {{ producto.precioLitro | number:'1.2-2' }}</span>
+                  <span>Cantidad: {{ producto.cantidadLitros }}</span>
+                </div>
+
+                <!-- Precio Total -->
+                <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
+                  <span>Total:</span>
+                  <span class="fw-bold">S/. {{ producto.subTotal | number:'1.2-2' }}</span>
+                </div>
+
+                <!-- Accion: eliminar -->
+                <div class="d-flex justify-content-end">
+                  <button class="btn btn-outline-danger btn-sm" (click)="eliminarProducto(producto)">
+                    <svg cIcon name="cilTrash"></svg> Eliminar
+                  </button>
+                </div>
+
+              </c-card-body>
+            </c-card>
+          </div>
+
+          <!-- Sin resultados -->
+          <ng-container *ngIf="carritoUsuario.length === 0">
+            <app-empty-results [visible]="true" text="No hay productos en el carrito."></app-empty-results>
+          </ng-container>
+        </div>
+        <!-- Fin de mobile -->
       </c-card-body>
     </c-card>
     <!-- Fin de card de producto agregado -->
 
     <!-- Metodo de pago -->
-    <div class="d-flex justify-content-between align-items-start mt-2 mb-3">
+    <div class="row g-3 mt-2 mb-3 align-items-start">
 
-      <!-- IZQUIERDA: Card descuentos y método de pago -->
-      <c-card class="p-3 shadow-sm rounded-3" style="min-width: 300px;">
-        <c-card-body class="d-flex flex-column gap-3">
+      <!-- MÉTODO DE PAGO -->
+      <div class="col-12 col-lg-8">
+        <c-card class="shadow-sm border-0 rounded-4 mx-auto" style="max-width: 480px;">
+          <c-card-body class="p-3 d-flex flex-column gap-3">
 
-          <!-- Checkbox Descuento -->
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="aplicarDescuento" (change)="onDescuentoChange($event)">
-            <label class="form-check-label fw-medium" for="aplicarDescuento">Aplicar descuento</label>
-          </div>
-
-          <!-- Título Método de Pago -->
-          <div class="fw-semibold">Método de Pago:</div>
-
-          <!-- Método de pago -->
-          <div class="btn-group d-flex flex-column flex-md-row gap-2">
-            <!-- EFECTIVO -->
-            <input type="radio" class="btn-check" name="metodoPago" id="efectivo"
-              (change)="onMetodoPagoChange(MetodoPago.EFECTIVO)">
-            <label class="btn btn-outline-primary d-flex align-items-center gap-1" for="efectivo">
-              <img src="assets/images/efectivo.png" width="30"> Efectivo
-            </label>
-
-            <!-- YAPE -->
-            <input type="radio" class="btn-check" name="metodoPago" id="yape"
-              (change)="onMetodoPagoChange(MetodoPago.YAPE)">
-            <label class="btn btn-outline-primary d-flex align-items-center gap-1" for="yape">
-              <img src="assets/images/yape.png" width="25"> Yape
-            </label>
-
-            <!-- PLIN -->
-            <input type="radio" class="btn-check" name="metodoPago" id="plin"
-              (change)="onMetodoPagoChange(MetodoPago.PLIN)">
-            <label class="btn btn-outline-primary d-flex align-items-center gap-1" for="plin">
-              <img src="assets/images/plin.png" width="25"> Plin
-            </label>
-
-          </div>
-
-          <!-- SOLO EFECTIVO -->
-          <div *ngIf="esEfectivo" class="d-flex flex-column gap-2 mt-3">
-
-            <!-- Monto recibido -->
+            <!-- HEADER -->
             <div class="d-flex justify-content-between align-items-center">
-              <label>Monto recibido:</label>
-              <input type="number" class="form-control form-control-sm w-50" [(ngModel)]="montoRecibido"
-                (input)="calcularCambio()" min="0">
+              <span class="fw-semibold">Pago</span>
+
+              <!-- Descuento compacto -->
+              <div class="d-flex align-items-center gap-2">
+                <c-form-check class="mb-0">
+                  <input cFormCheckInput type="checkbox" id="checkDescuento" [(ngModel)]="aplicarDescuento">
+                  <label *ngIf="!aplicarDescuento" cFormCheckLabel for="checkDescuento" class="text-muted small"
+                    style="cursor: pointer;">
+                    Aplicar descuento
+                  </label>
+                </c-form-check>
+                <input *ngIf="aplicarDescuento" type="number" class="form-control form-control-sm" style="width: 90px;"
+                  placeholder="Desc." [(ngModel)]="descuento" (ngModelChange)="recalcularTotales()" min="0">
+              </div>
             </div>
 
-            <!-- Faltante -->
-            <div *ngIf="faltante > 0" class="d-flex justify-content-between">
-              <span class="text-danger">Faltante:</span>
-              <span class="text-danger">S/. {{ faltante | number:'1.2-2' }}</span>
+            <!-- MÉTODOS DE PAGO -->
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+
+              <!-- EFECTIVO -->
+              <input type="radio" class="btn-check" name="metodoPago" id="efectivo"
+                (change)="onMetodoPagoChange(MetodoPago.EFECTIVO)">
+              <label class="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center px-3 py-2"
+                for="efectivo">
+                <img src="assets/images/efectivo.png" width="40">
+              </label>
+
+              <!-- YAPE -->
+              <input type="radio" class="btn-check" name="metodoPago" id="yape"
+                (change)="onMetodoPagoChange(MetodoPago.YAPE)">
+              <label class="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center px-3 py-2"
+                for="yape">
+                <img src="assets/images/yape.png" width="38">
+              </label>
+
+              <!-- PLIN -->
+              <input type="radio" class="btn-check" name="metodoPago" id="plin"
+                (change)="onMetodoPagoChange(MetodoPago.PLIN)">
+              <label class="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center px-3 py-2"
+                for="plin">
+                <img src="assets/images/plin.png" width="38">
+              </label>
+
             </div>
 
-            <!-- Cambio -->
-            <div *ngIf="cambio > 0" class="d-flex justify-content-between">
-              <span class="text-success">Cambio:</span>
-              <span class="text-success">S/. {{ cambio | number:'1.2-2' }}</span>
+            <!-- EFECTIVO -->
+            <div *ngIf="esEfectivo"
+              class="border-top pt-1 mt-1 small d-flex flex-column flex-md-row align-items-start align-items-md-center">
+
+              <!-- INPUT -->
+              <div class="form-floating mb-2 mb-md-0 me-md-3" style="width: 100%; max-width: 140px;">
+                <input type="number" class="form-control form-control-sm text-end" [(ngModel)]="montoRecibido"
+                  (input)="calcularCambio()" min="0">
+                <label class="small">Recibido</label>
+              </div>
+
+              <!-- RESULTADOS -->
+              <div class="d-flex flex-column flex-md-row gap-2">
+                <div *ngIf="faltante > 0" class="d-flex align-items-center gap-1 text-danger">
+                  <span>Faltante:</span>
+                  <span>S/. {{ faltante | number:'1.2-2' }}</span>
+                </div>
+
+                <div *ngIf="cambio > 0" class="d-flex align-items-center gap-1 text-warning">
+                  <span>Cambio:</span>
+                  <span>S/. {{ cambio | number:'1.2-2' }}</span>
+                </div>
+              </div>
+
             </div>
 
-            <!-- Pago exacto -->
-            <div *ngIf="montoRecibido > 0 && cambio === 0 && faltante === 0" class="text-success text-center">
-              Pago exacto
+          </c-card-body>
+        </c-card>
+      </div>
+
+      <!-- 💰 TOTALES -->
+      <div class="col-12 col-lg-4">
+        <c-card class="shadow-sm border-0 rounded-4 totales-card">
+          <c-card-body class="d-flex flex-column gap-3">
+
+            <div class="d-flex flex-column gap-2">
+
+              <div class="d-flex justify-content-between text-muted small">
+                <span>Subtotal</span>
+                <span>S/. {{ subtotal | number:'1.2-2' }}</span>
+              </div>
+
+              <div *ngIf="descuento > 0" class="d-flex justify-content-between text-warning small">
+                <span>Descuento</span>
+                <span>- S/. {{ descuento | number:'1.2-2' }}</span>
+              </div>
+
+              <hr class="my-2">
+
+              <div class="text-center">
+                <div class="small text-muted fw-semibold">TOTAL</div>
+                <div class="fw-bold fs-2 text-success">
+                  S/. {{ total | number:'1.2-2' }}
+                </div>
+              </div>
+
             </div>
 
-          </div>
+            <button class="btn btn-primary w-100 py-2 fw-semibold shadow-sm" (click)="confirmarVenta()" [disabled]="
+            carritoUsuario.length === 0 ||
+            !metodoPagoSeleccionado ||
+            (metodoPagoSeleccionado === MetodoPago.EFECTIVO && montoRecibido < total)
+          ">
+              Confirmar Venta
+            </button>
 
-        </c-card-body>
-      </c-card>
-
-      <!-- DERECHA: Subtotal, Descuento, Total + Botón -->
-      <div class="p-3 rounded-4 shadow-sm bg-tertiary" style="min-width: 280px;">
-
-        <!-- Totales -->
-        <div class="d-flex flex-column gap-2">
-
-          <!-- Subtotal -->
-          <div class="d-flex justify-content-between text-muted small">
-            <span>Subtotal</span>
-            <span>S/. {{ subtotal | number:'1.2-2' }}</span>
-          </div>
-
-          <!-- Descuento -->
-          <div *ngIf="descuento > 0" class="d-flex justify-content-between text-warning small fw-medium">
-            <span>Descuento</span>
-            <span>- S/. {{ descuento | number:'1.2-2' }}</span>
-          </div>
-
-          <hr class="my-2">
-
-          <!-- Total -->
-          <div class="d-flex justify-content-between align-items-center">
-            <span class="fw-semibold fs-5">Total</span>
-            <span class="fw-bold fs-4 text-success">
-              S/. {{ total | number:'1.2-2' }}
-            </span>
-          </div>
-
-        </div>
-
-        <!-- Botón -->
-        <button class="btn btn-primary w-100 mt-3 py-2 fw-semibold shadow-sm" (click)="confirmarVenta()" [disabled]="
-        carritoUsuario.length === 0 ||
-        !metodoPagoSeleccionado ||
-        (metodoPagoSeleccionado === MetodoPago.EFECTIVO && montoRecibido < total)">
-
-          <i class="bi bi-check-circle me-1"></i>
-          Confirmar Venta
-        </button>
-
+          </c-card-body>
+        </c-card>
       </div>
 
     </div>

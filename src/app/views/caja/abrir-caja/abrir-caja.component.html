@@ -99,7 +99,8 @@
   </div>
 
   <!-- TABLA CAJA APERTURADA -->
-  <div class="mt-4" *ngIf="totalRegistros > 0">
+ 
+  <div class="mt-4 d-none d-md-block" *ngIf="totalRegistros > 0">
 
     <c-card class="mb-4 shadow-sm border-0 rounded-4">
       <c-card-header class="d-flex align-items-center justify-content-between">
@@ -165,6 +166,67 @@
 
       </c-card-body>
     </c-card>
+  </div>
+
+  <!-- Vista mobile en cards -->
+  <div class="d-md-none">
+    <div class="row g-3">
+      <div class="col-12" *ngFor="let caja of cajaView; trackBy: trackByCaja">
+
+        <c-card class="shadow-sm border-0 rounded-4">
+          <c-card-body>
+
+            <!-- Código + Estado -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong>{{ caja.codCaja }}</strong>
+              <span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[caja.estado]">
+                {{ EstadoCajaLabel[caja.estado] }}
+              </span>
+            </div>
+
+            <!-- Fechas -->
+            <div class="mb-2 small">
+              <div>
+                <strong>Apertura:</strong>
+                {{ caja.fechaApertura | date:'dd MMM yyyy HH:mm' }}
+              </div>
+              <div *ngIf="caja.fechaCierre; else sinCierre">
+                <strong>Cierre:</strong>
+                {{ caja.fechaCierre | date:'dd MMM yyyy HH:mm' }}
+              </div>
+              <ng-template #sinCierre>
+                <strong>Cierre:</strong> —
+              </ng-template>
+            </div>
+
+            <!-- Montos -->
+            <div class="mb-2 small">
+              <div>
+                <strong>Saldo Inicial:</strong>
+                S/ {{ caja.saldoInicial | number:'1.2-2' }}
+              </div>
+              <div>
+                <strong>Saldo Final:</strong>
+                {{ caja.saldoFinal !== null ? ('S/ ' + (caja.saldoFinal | number:'1.2-2')) : '—' }}
+              </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="d-flex justify-content-end gap-2 mt-3">
+              <button class="btn btn-light btn-sm" (click)="visualizarMovimientos(caja)">
+                <img src="assets/icons/eye-open.svg" width="20" /> Ver movimientos
+              </button>
+
+              <button class="btn btn-warning btn-sm" (click)="mostrarConfirmacionCerrar(caja)">
+                <svg cIcon name="cilX"></svg> Cerrar caja
+              </button>
+            </div>
+
+          </c-card-body>
+        </c-card>
+
+      </div>
+    </div>
   </div>
 </div>
 

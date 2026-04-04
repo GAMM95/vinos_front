@@ -104,13 +104,18 @@
   <!-- Contenido principal -->
   <c-card class="mb-4 shadow-sm border-0 rounded-4">
     <c-card-header>
-      <div class="d-flex align-items-center justify-content-between">
-        <small>Lista de <strong>cajas</strong> </small>
-        <!-- Paginacion -->
-        <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
-          [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
-        </app-pagination>
-        <!-- Fin de paginacion -->
+      <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2">
+        <!-- Título -->
+        <div class="fw-semibold text-nowrap">
+          🧾 Lista de cajas
+        </div>
+        <!-- Paginación -->
+        <div class="w-100 w-md-auto d-flex justify-content-center justify-content-md-end">
+          <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+            [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+          </app-pagination>
+        </div>
+
       </div>
     </c-card-header>
 
@@ -190,7 +195,93 @@
         </table>
       </div>
 
+
       <!-- Cards responsive mobile -->
+      <div class="d-md-none">
+
+        <!-- Loading -->
+        <div *ngIf="loading" class="text-center py-4">
+          <app-loading-spinner [visible]="true" text="Cargando cajas..."></app-loading-spinner>
+        </div>
+
+        <!-- Empty -->
+        <div *ngIf="!loading && listaCajas.length === 0" class="text-center">
+          <app-empty-results [visible]="true" text="No hay cajas registradas."></app-empty-results>
+        </div>
+
+        <!-- Cards -->
+        <div class="d-flex flex-column gap-3" *ngIf="!loading && listaCajas.length > 0">
+
+          <c-card *ngFor="let item of listaCajas; let i = index"
+            class="shadow-sm border-0 rounded-4 border-start border-4" [ngClass]="estadoBadgeClass[item.estado]"
+            (click)="visualizarMovimientos(item)" style="cursor: pointer;">
+
+            <c-card-body>
+
+              <!-- Header -->
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>#{{ i + 1 }} - {{ item.codCaja }}</strong>
+
+                <span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[item.estado]">
+                  {{ EstadoCajaLabel[item.estado] }}
+                </span>
+              </div>
+
+              <!-- Usuario / Sucursal -->
+              <div class="small  mb-2">
+                <div><strong>Usuario:</strong> {{ item.usuario }}</div>
+                <div><strong>Sucursal:</strong> {{ item.sucursal }}</div>
+              </div>
+
+              <!-- Fechas -->
+              <div class="small mb-2">
+                <div>
+                  <strong>Apertura:</strong>
+                  {{ item.fechaApertura | date:'dd MMM yyyy HH:mm' }}
+                </div>
+
+                <div>
+                  <strong>Cierre:</strong>
+                  {{ item.fechaCierre
+                  ? (item.fechaCierre | date:'dd MMM yyyy HH:mm')
+                  : '—' }}
+                </div>
+              </div>
+
+              <!-- Montos -->
+              <div class="mb-2">
+                <div>
+                  <strong>Saldo inicial:</strong>
+                  S/ {{ item.saldoInicial | number:'1.2-2' }}
+                </div>
+
+                <div>
+                  <strong>Saldo final:</strong>
+                  {{ item.saldoFinal !== null
+                  ? ('S/ ' + (item.saldoFinal | number:'1.2-2'))
+                  : '—' }}
+                </div>
+              </div>
+
+              <!-- Acción -->
+              <!-- <div class="d-flex justify-content-end mt-3">
+                <button class="btn btn-light btn-sm" (click)="$event.stopPropagation(); visualizarMovimientos(item)">
+                  <img src="assets/icons/eye-open.svg" width="20" /> Ver movimientos
+                </button>
+              </div> -->
+
+            </c-card-body>
+          </c-card>
+        </div>
+      </div>
+
+      <div class="mt-3 d-block d-md-none">
+        <!-- Paginacion -->
+        <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+          [maxPaginasVisibles]="maxPaginasVisibles" align="center" (paginaChange)="cambiarPagina($event)">
+        </app-pagination>
+        <!-- Fin de paginacion -->
+      </div>
 
     </c-card-body>
   </c-card>

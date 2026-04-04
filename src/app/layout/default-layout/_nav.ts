@@ -5,8 +5,19 @@ export const navItems: NavItem[] = [
   // Menu inicio
   {
     name: 'Inicio',
-    url: '/dashboard',
+    url: '/dashboard/inicio',
     iconComponent: { name: 'cil-speedometer' },
+    roles: [Rol.Administrador],
+    // badge: {
+    //   color: 'info',
+    //   text: 'NEW'
+    // }
+  },
+  {
+    name: 'Inicio',
+    url: '/dashboard/inicio',
+    iconComponent: { name: 'cil-speedometer' },
+    roles: [Rol.Vendedor],
     // badge: {
     //   color: 'info',
     //   text: 'NEW'

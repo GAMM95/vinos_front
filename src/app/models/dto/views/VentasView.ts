@@ -7,7 +7,8 @@ export interface VentasView {
   idSucursal: number;
   sucursal: string;
   fechaVenta: string;
-  metodoPago: MetodoPago;
+  metodoPago: MetodoPago | null;
+  descuento: number | null;
   total: number;
   idUsuario: number;
   usuario: string;

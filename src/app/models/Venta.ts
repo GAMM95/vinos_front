@@ -11,6 +11,7 @@ export interface Venta {
 
     fecha?: string;
     metodoPago?: MetodoPago;
+    descuento?: number;
     total?: number;
     observacion?: string;
     estado?: EstadoVenta;

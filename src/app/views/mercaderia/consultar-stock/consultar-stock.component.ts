@@ -4,18 +4,23 @@ import { DataStatePanelComponent } from '../../../shared/components/data-state-p
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { StockService } from '../../../services/logistica/stock/stock.service';
-import { ButtonDirective, CardBodyComponent, CardComponent, CardHeaderComponent, ModalBodyComponent, ModalComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, TooltipDirective } from '@coreui/angular';
+import { ButtonDirective, CardBodyComponent, CardComponent, CardHeaderComponent, ColComponent, ModalBodyComponent, ModalComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, RowComponent, TooltipDirective } from '@coreui/angular';
 import { StockView } from '../../../models/dto/views/StockView';
 import { FormDetalleStockComponent } from './form-detalle-stock/form-detalle-stock.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
+import { IChartProps } from '../../dashboard/dashboard-charts-data';
+import { DashboardService } from 'src/app/services/dashboard/dashboard.service';
+import { DashboardAdmin } from 'src/app/models/Dashboard';
+import { DashboardChartAdminBuilder } from '../../dashboard/admin/dashboard-chart-admin.builder';
+import { ChartjsModule } from '@coreui/angular-chartjs';
 @Component({
   selector: 'app-consultar-stock',
   standalone: true,
   imports: [
     CommonModule,
-    DataStatePanelComponent,
-    CardComponent, CardHeaderComponent, CardBodyComponent, TooltipDirective,
+    DataStatePanelComponent, ChartjsModule,
+    CardComponent, CardHeaderComponent, CardBodyComponent, ColComponent, RowComponent,TooltipDirective,
     ModalComponent, ModalBodyComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective,
     FormDetalleStockComponent,
     ButtonDirective, LoadingSpinnerComponent, EmptyResultsComponent
@@ -30,6 +35,10 @@ export class ConsultarStockComponent {
   errorMessage: string | null = null;
   totalRegistros = 0;
 
+  // Chart
+  public stockVinosSucursalCharts: { sucursal: string; chart: IChartProps }[] = [];
+
+
   // Modal
   modalDetalleStock = false;
   sucursalSeleccionada: StockView | null = null;
@@ -43,11 +52,22 @@ export class ConsultarStockComponent {
   constructor(
     private stockService: StockService,
     private logger: LoggerService,
-    private notify: NotificationService
+    private notify: NotificationService,
+    private dashboardService: DashboardService
   ) { }
 
   ngOnInit(): void {
     this.cargarStock();
+    this.cargarGrafica();
+  }
+
+  // Grafica de litros de vino por cada sucursal
+  cargarGrafica() {
+    this.dashboardService.obtenerDashboardAdmin().subscribe((data: DashboardAdmin | null) => {
+      if (!data) return;
+      this.stockVinosSucursalCharts =
+        DashboardChartAdminBuilder.buildStockVinosPorSucursal(data.stockVinoSucursal);
+    });
   }
 
   /** Cargar listado de sucursales */

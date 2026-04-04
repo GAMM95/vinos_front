@@ -131,7 +131,7 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
           <!-- Carga con spinner -->
           @if (loading) {
           <tr>
-            <td colspan="5">
+            <td colspan="6">
               <app-loading-spinner [visible]="true" text="Cargando vinos...">
               </app-loading-spinner>
             </td>
@@ -142,7 +142,7 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
           <!-- Sin resultados -->
           @if (!loading && vinosView  .length === 0) {
           <tr>
-            <td colspan="5">
+            <td colspan="6">
               <app-empty-results
                 [visible]="!loading && vinosView.length === 0 || (!loading && searchControl.value && vinosView.length === 0)"
                 text="No se encontraron vinos disponibles." [searchTerm]="searchControl.value">

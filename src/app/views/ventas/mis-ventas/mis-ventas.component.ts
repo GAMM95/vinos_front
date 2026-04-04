@@ -196,7 +196,6 @@ export class MisVentasComponent {
         }
 
         // Asignar datos recibidos
-        // 🔥 AQUÍ ESTÁ LA CLAVE (igual que movimientos + protección null)
         this.misVentas = res.data.map(v => ({
           ...v,
           metodoPago: v.metodoPago
@@ -293,7 +292,7 @@ export class MisVentasComponent {
       error: (err) => {
         this.logger.error('❌ Error al anular venta', err);
         this.notify.error(err.error?.message || 'Error inesperado al anular');
-        this.resetConfirmAnular(); // 🔥 cierre consistente del modal
+        this.resetConfirmAnular(); //  cierre consistente del modal
       },
     });
   }

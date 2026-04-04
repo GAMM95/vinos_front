@@ -5,7 +5,7 @@ import { LoadingSpinnerComponent } from '../../../../shared/components/loading-s
 import { MovimientosView } from '../../../../models/dto/views/movimientosView';
 import { TIPO_MOVIMIENTO_BADGE_CLASS, TIPO_MOVIMIENTO_LABEL, TipoMovimiento } from '../../../../models/enum/tipoMovimiento';
 import { METODO_PAGO_BADGE_CLASS, METODO_PAGO_LABEL, MetodoPago } from '../../../../models/enum/metodoPago';
-import { TableDirective } from '@coreui/angular';
+import { CardBodyComponent, CardComponent, CardFooterComponent, CardHeaderComponent, TableDirective } from '@coreui/angular';
 import { Caja } from '../../../../models/caja';
 import { MovimientosService } from '../../../../services/movimientos/movimientos.service';
 import { CajaView } from '../../../../models/dto/views/cajaView';
@@ -13,7 +13,9 @@ import { EmptyResultsComponent } from '../../../../shared/components/empty-resul
 @Component({
   standalone: true,
   selector: 'app-detalle-movimientos',
-  imports: [CommonModule, LoadingSpinnerComponent, TableDirective, EmptyResultsComponent],
+  imports: [CommonModule, LoadingSpinnerComponent, TableDirective, EmptyResultsComponent,
+    CardComponent, CardBodyComponent,
+  ],
   templateUrl: './detalle-movimientos.component.html',
   styleUrl: './detalle-movimientos.component.scss',
 })

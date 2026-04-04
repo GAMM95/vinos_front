@@ -4,15 +4,16 @@ import { LoggerService } from '../../../../core/services/logger.service';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
 import { StockService } from '../../../../services/logistica/stock/stock.service';
 import { StockView } from '../../../../models/dto/views/StockView';
-import { FormCheckComponent, TableDirective } from '@coreui/angular';
+import { CardBodyComponent, CardComponent, FormCheckComponent, TableDirective } from '@coreui/angular';
 import { ESTADO_STOCK_BADGE_CLASS, ESTADO_STOCK_LABEL, EstadoStock } from '../../../../models/enum/estadoStock';
 import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from '../../../../models/enum/origenVino';
 import { FormsModule } from '@angular/forms';
+import { EmptyResultsComponent } from '../../../../shared/components/empty-results/empty-results.component';
 
 @Component({
   selector: 'app-selector-vino',
   standalone: true,
-  imports: [CommonModule, TableDirective, FormCheckComponent, FormsModule],
+  imports: [CommonModule, TableDirective, FormCheckComponent, FormsModule, CardComponent, CardBodyComponent, EmptyResultsComponent],
   templateUrl: './selector-vino.component.html',
   styleUrl: './selector-vino.component.scss'
 })
@@ -50,6 +51,7 @@ export class SelectorVinoComponent implements OnInit {
   cargarStockVentas() {
     this.stockService.listarStockVenta().subscribe({
       next: (data: StockView[]) => {
+        this.logger.info('Stock de ventas cargado', data);
         this.vinos = data;
       },
       error: err => {

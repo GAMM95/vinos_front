@@ -113,13 +113,17 @@
   <c-card class="mb-4 shadow-sm border-0 rounded-4">
     <!-- Titulo de cabecera del card -->
     <c-card-header>
-      <div class="d-flex align-items-center justify-content-between">
-        <small> <strong>Tus compras realizadas</strong></small>
-        <!-- Paginacion -->
-        <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
-          [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
-        </app-pagination>
-        <!-- Fin de paginacion -->
+      <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2">
+        <!-- Título -->
+        <div class="fw-semibold text-nowrap">
+          🛒 Tus compras realizadas
+        </div>
+        <!-- Paginación -->
+        <div class="w-100 w-md-auto d-flex justify-content-center justify-content-md-end">
+          <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+            [maxPaginasVisibles]="maxPaginasVisibles" align="end" (paginaChange)="cambiarPagina($event)">
+          </app-pagination>
+        </div>
       </div>
     </c-card-header>
 
@@ -294,23 +298,24 @@
               <div class="d-flex justify-content-center gap-2 flex-wrap mt-2">
                 <!-- Ver detalles -->
                 <button class="btn btn-light btn-sm" (click)="mostrarModalCompra(compra)">
-                  <img src="assets/icons/eye-open.svg" alt="Ver" width="20" height="20" />
+                  <img src="assets/icons/eye-open.svg" alt="Ver" width="20" height="20" /> Ver detalles
                 </button>
 
                 <!-- ANULAR -->
                 @if (normalizarEstado(compra.estado) === EstadoCompra.CONFIRMADA) {
                 <button class="btn btn-outline-danger btn-sm" (click)="mostrarConfirmacionAnular(compra)">
-                  <svg cIcon name="cilTrash"></svg>
+                  <svg cIcon name="cilTrash"></svg> Anular
                 </button>
                 }
 
                 <!-- REVERTIR -->
                 @if (normalizarEstado(compra.estado) === EstadoCompra.ANULADA) {
                 <button class="btn btn-outline-warning btn-sm" (click)="mostrarConfirmacionRevertir(compra)">
-                  <svg cIcon name="cilReload"></svg>
+                  <svg cIcon name="cilReload"></svg> Revertir
                 </button>
                 }
               </div>
+
             </c-card-body>
           </c-card>
           }
@@ -323,6 +328,14 @@
         }
       </div>
 
+      <div class="mt-3 d-block d-md-none">
+        <!-- Paginacion -->
+        <app-pagination [paginaActual]="paginaActual" [totalPaginas]="totalPaginas"
+          [maxPaginasVisibles]="maxPaginasVisibles" align="center" (paginaChange)="cambiarPagina($event)">
+        </app-pagination>
+        <!-- Fin de paginacion -->
+      </div>
+      
     </c-card-body>
   </c-card>
 </div>
