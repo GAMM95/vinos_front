@@ -16,6 +16,7 @@ import { NotificationService } from '../../../core/services/notification/notific
 import { FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective } from '@coreui/angular';
 import { MetodoPago } from '../../../models/enum/metodoPago';
 import { CajaService } from '../../../services/caja/caja.service';
+import { OffcanvasComponent } from '../../../shared/components/offcanvas/offcanvas.component';
 
 @Component({
   selector: 'app-carrito-compra',
@@ -30,6 +31,7 @@ import { CajaService } from '../../../services/caja/caja.service';
     FormCheckComponent,
     FormCheckInputDirective,
     FormCheckLabelDirective,
+    OffcanvasComponent,
   ],
   templateUrl: './carrito-compra.component.html',
   styleUrls: ['./carrito-compra.component.scss'],

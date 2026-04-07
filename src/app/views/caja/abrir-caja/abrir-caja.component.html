@@ -1,5 +1,12 @@
 <!-- Modal para ver mis movimientos de cada caja -->
-<c-modal size="lg" [(visible)]="modalMovimientosView" alignment="center" id="modalMovimientosView">
+<!-- <c-modal size="lg" [(visible)]="modalMovimientosView" alignment="center" id="modalMovimientosView"> -->
+  <c-modal
+  size="lg"
+  [visible]="modalMovimientosView"
+  (visibleChange)="modalMovimientosView = $event"
+  alignment="center"
+  id="modalMovimientosView"
+>
   <!-- Titulo del modal -->
   <c-modal-header>
     <h5 cModalTitle>
@@ -29,7 +36,7 @@
 
 <!-- Confirmación de cerrar caja -->
 <app-confirm-dialog [visible]="mostrarConfirmCerrar" title="Cerrar caja"
-  [message]="'¿Desea cerrar la ' + cajaACerrar?.codCaja + '?'" confirmText="Cerrar" confirmColor="danger"
+  [message]="'¿Desea cerrar la ' + cajaACerrar?.codCaja + '?'" confirmText="Cerrar" confirmColor="primary"
   [loading]="loadingCerrar" (confirm)="cerrarCaja()" (cancel)="resetConfirmCerrar()">
 </app-confirm-dialog>
 <!-- Fin confirmación de cerrar caja -->
@@ -59,9 +66,9 @@
 
         <c-card-body [formGroup]="formCaja">
           <!-- Codigo de caja disabled -->
-          <div class="mb-2">
+          <div class="mb-2" *ngIf="!isAdmin">
             <div class="form-floating">
-              <input type="text" class="form-control text-center" [value]="codigoCaja" readonly disabled />
+              <input type="text" class="form-control text-center"  [value]="codigoCaja$ | async"  readonly disabled />
               <label>Nueva caja</label>
             </div>
           </div>
@@ -99,9 +106,7 @@
   </div>
 
   <!-- TABLA CAJA APERTURADA -->
- 
   <div class="mt-4 d-none d-md-block" *ngIf="totalRegistros > 0">
-
     <c-card class="mb-4 shadow-sm border-0 rounded-4">
       <c-card-header class="d-flex align-items-center justify-content-between">
         <small>Última caja abierta</small>
@@ -124,7 +129,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let caja of cajaView; trackBy: trackByCaja">
+              <tr *ngFor="let caja of cajaView$ | async; trackBy: trackByCaja">
                 <td class="text-center">{{ caja.codCaja }}</td>
                 <td class="text-center">
                   <span>{{ caja.fechaApertura | date:'dd MMM yyyy' }}</span><br>
@@ -169,57 +174,73 @@
   </div>
 
   <!-- Vista mobile en cards -->
-  <div class="d-md-none">
+  <div class="d-md-none mt-4">
     <div class="row g-3">
-      <div class="col-12" *ngFor="let caja of cajaView; trackBy: trackByCaja">
+      <div class="col-12" *ngFor="let caja of cajaView$ | async; trackBy: trackByCaja">
 
-        <c-card class="shadow-sm border-0 rounded-4">
-          <c-card-body>
+        <c-card class="shadow-sm border-0 rounded-4 overflow-hidden">
 
-            <!-- Código + Estado -->
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <strong>{{ caja.codCaja }}</strong>
-              <span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[caja.estado]">
-                {{ EstadoCajaLabel[caja.estado] }}
-              </span>
-            </div>
+          <!-- HEADER -->
+          <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom">
+            <div class="fw-semibold">{{ caja.codCaja }}</div>
 
-            <!-- Fechas -->
-            <div class="mb-2 small">
-              <div>
-                <strong>Apertura:</strong>
-                {{ caja.fechaApertura | date:'dd MMM yyyy HH:mm' }}
+            <span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[caja.estado]">
+              {{ EstadoCajaLabel[caja.estado] }}
+            </span>
+          </div>
+
+          <c-card-body class="p-3">
+
+            <!-- FECHAS -->
+            <div class="mb-3">
+              <div class="small text-muted mb-1">Fechas</div>
+
+              <div class="d-flex justify-content-between small">
+                <span class="text-muted">Apertura</span>
+                <span>{{ caja.fechaApertura | date:'dd MMM HH:mm' }}</span>
               </div>
-              <div *ngIf="caja.fechaCierre; else sinCierre">
-                <strong>Cierre:</strong>
-                {{ caja.fechaCierre | date:'dd MMM yyyy HH:mm' }}
-              </div>
-              <ng-template #sinCierre>
-                <strong>Cierre:</strong> —
-              </ng-template>
-            </div>
 
-            <!-- Montos -->
-            <div class="mb-2 small">
-              <div>
-                <strong>Saldo Inicial:</strong>
-                S/ {{ caja.saldoInicial | number:'1.2-2' }}
-              </div>
-              <div>
-                <strong>Saldo Final:</strong>
-                {{ caja.saldoFinal !== null ? ('S/ ' + (caja.saldoFinal | number:'1.2-2')) : '—' }}
+              <div class="d-flex justify-content-between small">
+                <span class="text-muted">Cierre</span>
+                <span>
+                  {{ caja.fechaCierre ? (caja.fechaCierre | date:'dd MMM HH:mm') : '—' }}
+                </span>
               </div>
             </div>
 
-            <!-- Acciones -->
-            <div class="d-flex justify-content-end gap-2 mt-3">
-              <button class="btn btn-light btn-sm" (click)="visualizarMovimientos(caja)">
-                <img src="assets/icons/eye-open.svg" width="20" /> Ver movimientos
+            <!-- MONTOS DESTACADOS -->
+            <div class="mb-3 p-2 rounded-3 bg-light">
+              <div class="d-flex justify-content-between">
+                <span class="small text-muted">Inicial</span>
+                <strong>S/ {{ caja.saldoInicial | number:'1.2-2' }}</strong>
+              </div>
+
+              <div class="d-flex justify-content-between mt-1">
+                <span class="small text-muted">Final</span>
+                <strong [ngClass]="{
+          'text-success': caja.saldoFinal >= caja.saldoInicial,
+          'text-danger': caja.saldoFinal < caja.saldoInicial
+        }">
+                  {{ caja.saldoFinal !== null ? ('S/ ' + (caja.saldoFinal | number:'1.2-2')) : '—' }}
+                </strong>
+              </div>
+            </div>
+
+            <!-- ACCIONES -->
+            <div class="d-flex justify-content-between align-items-center mt-2">
+
+              <button class="btn btn-light btn-sm d-flex align-items-center gap-1"
+                (click)="visualizarMovimientos(caja)">
+                <img src="assets/icons/eye-open.svg" width="18" />
+                <span class="small">Movimientos</span>
               </button>
 
-              <button class="btn btn-warning btn-sm" (click)="mostrarConfirmacionCerrar(caja)">
-                <svg cIcon name="cilX"></svg> Cerrar caja
+              <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1"
+                (click)="mostrarConfirmacionCerrar(caja)">
+                <svg cIcon name="cilX"></svg>
+                <span class="small">Cerrar</span>
               </button>
+
             </div>
 
           </c-card-body>

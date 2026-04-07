@@ -169,9 +169,26 @@ export class CajaService {
       );
   }
 
-  obtenerSiguienteCodigoCaja() {
+  /** Obtener siguiente código */
+  obtenerSiguienteCodigoCaja(): Observable<ResponseVO<{ codCaja: string }>> {
     return this.http.get<ResponseVO<{ codCaja: string }>>(
       `${this.baseUrl}/siguiente-codigo`
+    ).pipe(
+      catchError(err => {
+        this.logger.error('Error al obtener código de caja', err);
+        return of({
+          success: false,
+          message: 'Error al obtener código',
+          data: { codCaja: '' }
+        });
+      })
     );
   }
 }
+
+
+// obtenerSiguienteCodigoCaja() {
+//   return this.http.get<ResponseVO<{ codCaja: string }>>(
+//     `${this.baseUrl}/siguiente-codigo`
+//   );
+// }

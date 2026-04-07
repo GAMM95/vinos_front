@@ -1,0 +1,135 @@
+<button cButton cOffcanvasToggle="OffcanvasEnd" class="me-1">Abrir caja</button>
+
+<!-- Confirmación de cerrar caja -->
+<app-confirm-dialog [visible]="mostrarConfirmCerrar" title="Cerrar caja"
+  [message]="'¿Desea cerrar la ' + cajaACerrar?.codCaja + '?'" confirmText="Cerrar" confirmColor="primary"
+  [loading]="loadingCerrar" (confirm)="cerrarCaja()" (cancel)="resetConfirmCerrar()">
+</app-confirm-dialog>
+
+<!-- Loading -->
+<app-loading-spinner *ngIf="loading$ | async"></app-loading-spinner>
+
+<!-- Contenido principal -->
+<c-offcanvas placement="end" id="OffcanvasEnd">
+  <c-offcanvas-header>
+    <h5 cOffcanvasTitle>Abrir caja</h5>
+    <button cButtonClose class="text-reset ms-auto" cOffcanvasToggle="OffcanvasEnd"></button>
+  </c-offcanvas-header>
+
+  <c-offcanvas-body>
+    <div class="container-fluid px-2">
+      <p>
+        Puede aperturar la caja con un monto inicial de S/ 0.00.
+        Este valor se ajustará con los movimientos del día.
+      </p>
+
+      <form [formGroup]="formCaja">
+
+        <!-- Código -->
+        <div class="mb-3" *ngIf="!isAdmin">
+          <div class="form-floating">
+            <input type="text" class="form-control text-center" [value]="codigoCaja$ | async" readonly disabled />
+            <label>Nueva caja</label>
+          </div>
+        </div>
+
+        <!-- Sucursal -->
+        <div class="mb-3" *ngIf="formCaja.get('idSucursal')">
+          <div class="form-floating">
+            <select class="form-select" formControlName="idSucursal">
+              <option value="">Seleccione...</option>
+              @for (s of sucursales; track s.idSucursal) {
+              <option [value]="s.idSucursal">{{ s.nombreSucursal }}</option>
+              }
+            </select>
+            <label>Sucursal</label>
+          </div>
+        </div>
+
+        <!-- Monto -->
+        <div class="mb-3">
+          <div class="form-floating">
+            <input type="number" class="form-control" formControlName="montoInicial" step="0.1" min="0" />
+            <label>Monto inicial (S/.)</label>
+          </div>
+
+          <div class="alert alert-info mt-3 py-2 small">
+            Si el monto inicial resulta insuficiente, puede cerrar la caja y abrir una nueva con el monto adecuado.
+          </div>
+        </div>
+
+        <button class="btn btn-primary w-100" type="button" (click)="abrirCaja()">
+          Aperturar Caja
+        </button>
+      </form>
+    </div>
+
+    <!-- Mi última caja -->
+    <div class="mt-4">
+      <div class="row g-3">
+        <div class="col-12" *ngFor="let caja of (cajaView$ | async); trackBy: trackByCaja">
+
+          <c-card class="shadow-sm border-0 rounded-4 overflow-hidden bg-body-tertiary">
+
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+              <div>
+                <div class="fw-semibold">{{ caja.codCaja }}</div>
+                <small class="text-muted">Caja</small>
+              </div>
+
+              <span class="badge rounded-pill px-3" [ngClass]="estadoBadgeClass[caja.estado]">
+                {{ EstadoCajaLabel[caja.estado] }}
+              </span>
+            </div>
+
+            <c-card-body class="p-3">
+
+              <div class="mb-3">
+                <div class="small text-muted mb-1">Fechas</div>
+
+                <div class="d-flex justify-content-between">
+                  <span>Apertura</span>
+                  <span>{{ caja.fechaApertura | date:'dd MMM yyyy HH:mm' }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                  <span>Cierre</span>
+                  <span>
+                    {{ caja.fechaCierre ? (caja.fechaCierre | date:'dd MMM yyyy HH:mm') : '—' }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <div class="small text-muted mb-1">Montos</div>
+
+                <div class="d-flex justify-content-between">
+                  <span>Inicial</span>
+                  <strong>S/ {{ caja.saldoInicial | number:'1.2-2' }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                  <span>Final</span>
+                  <strong class="text-success">
+                    {{ caja.saldoFinal !== null ? ('S/ ' + (caja.saldoFinal | number:'1.2-2')) : '—' }}
+                  </strong>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-end pt-2 border-top">
+                <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1"
+                  (click)="mostrarConfirmacionCerrar(caja)">
+                  <svg cIcon name="cilX"></svg>
+                  Cerrar
+                </button>
+              </div>
+
+            </c-card-body>
+          </c-card>
+
+        </div>
+      </div>
+    </div>
+
+  </c-offcanvas-body>
+</c-offcanvas>

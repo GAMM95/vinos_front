@@ -45,21 +45,22 @@ export class DetalleMovimientosComponent implements OnChanges {
   }
 
   /** Cargar movimientos */
-  private cargarMovimientos() {
+  cargarMovimientos() {
     this.loading = true;
-    this.detalleMovimientos = [];
 
-    this.movimientoService.filtrarMovimientosPorCaja(this.caja.idCaja).subscribe({
-      next: (res) => {
-        this.detalleMovimientos = res; // puede ser [] si no hay resultados
-        this.loading = false;
-      },
-      error: (err) => {
-        this.logger.error(`Error al cargar movimientos de la caja ${this.caja.codCaja}`, err);
-        this.detalleMovimientos = [];
-        this.loading = false;
-      }
-    });
+    this.movimientoService
+      .filtrarMovimientosPorCaja(this.caja.idCaja)
+      .subscribe({
+        next: (res) => {
+          this.detalleMovimientos = res ?? [];
+          this.loading = false;
+        },
+        error: (err) => {
+          this.logger.error(`Error al cargar movimientos de la caja ${this.caja.codCaja}`, err);
+          this.detalleMovimientos = [];
+          this.loading = false;
+        }
+      });
   }
 
   /** Cerrar modal de detalle de movimientos */

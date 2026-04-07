@@ -13,6 +13,8 @@ import { Venta } from '../../../models/venta';
 import { FormsModule } from '@angular/forms';
 import { MetodoPago } from '../../../models/enum/metodoPago';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
+import { CajaService } from '../../../services/caja/caja.service';
+import { OffcanvasComponent } from '../../../shared/components/offcanvas/offcanvas.component';
 
 @Component({
   selector: 'app-registrar-venta',
@@ -20,8 +22,8 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
   imports: [CommonModule, IconDirective, FormsModule, FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective,
     CardComponent, CardHeaderComponent, CardBodyComponent, TableDirective, TooltipDirective,
     ModalComponent, ModalBodyComponent, ModalFooterComponent, ModalHeaderComponent, ButtonDirective,
-    ButtonDirective, SelectorVinoComponent, ReactiveFormsModule, EmptyResultsComponent,
-    
+    ButtonDirective, SelectorVinoComponent, ReactiveFormsModule, EmptyResultsComponent, OffcanvasComponent,
+
   ],
   templateUrl: './registrar-venta.component.html',
   styleUrl: './registrar-venta.component.scss',
@@ -55,6 +57,8 @@ export class RegistrarVentaComponent {
   faltante: number = 0;
   cambio: number = 0;
 
+  tieneCajaAbierta = false;
+  
   // Modal
   @ViewChild(SelectorVinoComponent) selectorVino!: SelectorVinoComponent;
   modalSelectorVino = false;
@@ -65,6 +69,7 @@ export class RegistrarVentaComponent {
     private fb: FormBuilder,
     private logger: LoggerService,
     private notify: NotificationService,
+    private cajaService: CajaService,
     private ventasService: VentasService,
   ) { }
 
@@ -74,7 +79,31 @@ export class RegistrarVentaComponent {
       precioUnitario: [null, [Validators.required, Validators.min(0)]]
     });
     this.cargarCarritoUsuario();
+    this.verificarCajaAbierta();
   }
+
+  /** Metodo para avisar que el usuario tienen una caja abierta antes de realizar compra */
+  private verificarCajaAbierta(): void {
+    this.cajaService.obtenerMiUltimaCajaAbierta().subscribe({
+      next: (caja) => {
+        this.tieneCajaAbierta = !!caja;
+
+        if (caja) {
+          this.notify.info(
+            `Tienes una caja abierta con saldo S/. ${caja.saldoActual}`
+          );
+        } else {
+          this.notify.warning(
+            'Debes abrir una caja antes de realizar una compra'
+          );
+        }
+      },
+      error: (err) => {
+        this.logger.error('Error verificando caja abierta', err);
+      }
+    });
+  }
+
 
   /** Cargar carrito del usuario logueado */
   cargarCarritoUsuario() {

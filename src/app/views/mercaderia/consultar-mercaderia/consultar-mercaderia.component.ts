@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AlmacenView } from '../../../models/dto/views/almacenView';
 import { AlmacenService } from '../../../services/logistica/almacen/almacen.service';
@@ -13,7 +13,14 @@ import { FormDistribucionComponent } from './form-distribucion/form-distribucion
 import { LoginService } from '../../../auth/services/login/login.service';
 import { DistribucionSucursal } from '../../../models/distribucion';
 import { DistribucionService } from '../../../services/logistica/distribucion/distribucion.service';
-import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from 'src/app/models/enum/origenVino';
+import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from '../../../models/enum/origenVino';
+
+// WebSocket
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
+
+// RxJS
+import { Observable, switchMap, startWith } from 'rxjs';
+
 @Component({
   selector: 'app-consultar-mercaderia',
   standalone: true,
@@ -40,17 +47,18 @@ import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from 'src/app/
   styleUrl: './consultar-mercaderia.component.scss',
 })
 export class ConsultarMercaderiaComponent implements OnInit {
+
+  private websocketService = inject(WebsocketService);
+
   stockDetallado: AlmacenView[] = [];
   stockPorVino: AlmacenView[] = [];
   stockPorOrigen: AlmacenView[] = [];
 
-  // Modal
   modalDistribucion = false;
   productoSeleccionado: AlmacenView | null = null;
 
   @ViewChild(FormDistribucionComponent) formDistribucion!: FormDistribucionComponent;
 
-  /** Origen de los productos */
   origenBadgeClass = ORIGEN_VINO_BADGE_CLASS;
   origenVinoLabel = ORIGEN_VINO_LABEL;
 
@@ -58,33 +66,91 @@ export class ConsultarMercaderiaComponent implements OnInit {
     return origen.toUpperCase() as OrigenVino;
   }
 
-  // Seguridad / roles
   isAdmin = false;
-
 
   loading: boolean = true;
   errorMessage: string | null = null;
 
-  /** Constructor */
+  // Stream reactivo
+  private refresh$!: Observable<void>;
+
+  // Observables (opcionales, pero mantenidos)
+  stockDetallado$!: Observable<AlmacenView[]>;
+  stockPorVino$!: Observable<AlmacenView[]>;
+  stockPorOrigen$!: Observable<AlmacenView[]>;
+
   constructor(
     private loginService: LoginService,
     private almacenService: AlmacenService,
     private logger: LoggerService,
     private distribucionService: DistribucionService,
     private notify: NotificationService
-  ) { }
+  ) {
+    // conectar websocket
+    this.websocketService.connect();
 
-  /** Ciclo de vida */
+    // stream de refresh desde websocket
+    this.refresh$ = this.websocketService.mercaderia$;
+  }
+
   ngOnInit(): void {
     this.validarRol();
     this.cargarDatos();
+    this.initStreams();
   }
 
-  /** Cargar datos */
+  /** Inicializar streams reactivos */
+  private initStreams(): void {
+
+    this.logger.info('📡 Suscribiendo streams de mercadería');
+
+    // Detallado
+    this.stockDetallado$ = this.refresh$.pipe(
+      startWith(void 0),
+      switchMap(() => this.almacenService.listarStockDetallado())
+    );
+
+    this.stockDetallado$.subscribe(data => {
+      this.stockDetallado = data;
+    });
+
+    // Por vino
+    this.stockPorVino$ = this.refresh$.pipe(
+      startWith(void 0),
+      switchMap(() => this.almacenService.listarStockPorVino())
+    );
+
+    this.stockPorVino$.subscribe(data => {
+      this.stockPorVino = data;
+    });
+
+    // Por origen
+    this.stockPorOrigen$ = this.refresh$.pipe(
+      startWith(void 0),
+      switchMap(() => {
+        this.loading = true;
+        return this.almacenService.listarStockPorOrigen();
+      })
+    );
+
+    this.stockPorOrigen$.subscribe(data => {
+      this.stockPorOrigen = data;
+      this.loading = false;
+    });
+
+    // Log WebSocket
+    this.websocketService.mercaderia$.subscribe(() => {
+      this.logger.info('🔄 Evento mercadería recibido → refrescando datos');
+    });
+  }
+
+  /** Carga inicial manual */
   cargarDatos() {
     this.loading = true;
+
     this.almacenService.listarStockDetallado().subscribe(data => this.stockDetallado = data);
     this.almacenService.listarStockPorVino().subscribe(data => this.stockPorVino = data);
+
     this.almacenService.listarStockPorOrigen().subscribe(data => {
       this.stockPorOrigen = data;
       this.loading = false;
@@ -96,13 +162,14 @@ export class ConsultarMercaderiaComponent implements OnInit {
     this.isAdmin = this.loginService.esAdministrador();
     this.logger.info(`🔐 Usuario administrador: ${this.isAdmin}`);
   }
+
   /** Distribuir producto */
   distribuirProducto(): void {
     this.logger.info('🛒 Distribuyendo producto');
     this.formDistribucion.registrarDistribucion();
   }
 
-  /** Enviar formulario de distribución */
+  /** Enviar distribución */
   enviarDistribucion(data: DistribucionSucursal): void {
     this.logger.info('📦 Enviando distribución', data);
 
@@ -115,8 +182,9 @@ export class ConsultarMercaderiaComponent implements OnInit {
             this.notify.success(
               resp.mensaje || 'Distribución realizada correctamente'
             );
-            this.cargarDatos();
+
             this.cerrarModalDistribucion();
+
           } else {
             this.notify.warning(
               resp.mensaje || 'No se pudo realizar la distribución'
@@ -131,14 +199,14 @@ export class ConsultarMercaderiaComponent implements OnInit {
       });
   }
 
-  /** Abrir modal de distribucion */
+  /** Abrir modal */
   mostrarModalDistribucion(producto: AlmacenView) {
     this.logger.info('🛒 Mostrando modal de distribucion');
     this.productoSeleccionado = producto;
     this.modalDistribucion = true;
   }
 
-  /** Cerrar modal de distribucion */
+  /** Cerrar modal */
   cerrarModalDistribucion(): void {
     this.logger.info('❌ Cerrando modal de distribucion');
     this.modalDistribucion = false;

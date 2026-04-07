@@ -36,7 +36,10 @@ import {
   EstadoCaja
 } from '../../../models/enum/estadoCaja';
 import { MovimientosView } from '../../../models/dto/views/movimientosView';
-import { MovimientosService } from '../../../services/movimientos/movimientos.service';
+// import { MovimientosService } from '../../../services/movimientos/movimientos.service';
+
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { switchMap, map, catchError, tap, finalize, shareReplay } from 'rxjs/operators';
 
 @Component({
   selector: 'app-abrir-caja',
@@ -54,7 +57,6 @@ import { MovimientosService } from '../../../services/movimientos/movimientos.se
     ReactiveFormsModule,
     ModalComponent,
     ModalBodyComponent,
-    ModalComponent,
     ModalFooterComponent,
     ModalHeaderComponent,
     ModalTitleDirective,
@@ -68,6 +70,9 @@ import { MovimientosService } from '../../../services/movimientos/movimientos.se
 })
 export class AbrirCajaComponent implements OnInit {
 
+  // 🔁 Trigger global reactivo
+  private refresh$ = new BehaviorSubject<void>(undefined);
+
   // UI state
   modalVisible = false;
   loading = false;
@@ -79,30 +84,29 @@ export class AbrirCajaComponent implements OnInit {
   // Seguridad / roles
   isAdmin = false;
 
-  // Datos
+  // Datos estáticos
   sucursales: SucursalCbo[] = [];
-  cajaView: CajaView[] = [];
 
+  // ✅ Streams reactivos
+  cajaView$!: Observable<CajaView[]>;
+  codigoCaja$!: Observable<string>;
+
+  // Otros estados UI
   detalleMovimientos: MovimientosView[] = [];
   cajaMovimiento: CajaView | null = null;
 
-  // Estadop del componente confirm dialog
   mostrarConfirmCerrar = false;
   cajaACerrar: CajaView | null = null;
 
-  // Código de caja (SOLO INFORMATIVO)
-  codigoCaja = '';
+  modalMovimientosView = false;
 
   // Formulario
   formCaja!: FormGroup;
 
-  // Modal
-  modalMovimientosView = false;
-
+  // ViewChild
   @ViewChild(DetalleMovimientosComponent) modalDetalleMovimientos!: DetalleMovimientosComponent;
 
-
-  // Enums / estilos
+  // Enums
   estadoBadgeClass = ESTADO_CAJA_BADGE_CLASS;
   EstadoCajaLabel = ESTADO_CAJA_LABEL;
 
@@ -115,27 +119,61 @@ export class AbrirCajaComponent implements OnInit {
     private notify: NotificationService
   ) { }
 
-  // CICLO DE VIDA
   ngOnInit(): void {
     this.validarRol();
     this.inicializarFormulario();
-    this.mostrarSiguienteCodCaja();
-    this.cargarMisCajas();
+
+    // ✅ Stream de caja abierta
+    this.cajaView$ = this.refresh$.pipe(
+      switchMap(() =>
+        this.cajaService.obtenerMiUltimaCajaAbierta().pipe(
+          map(caja => {
+            if (caja) {
+              const normalizada = this.normalizarCaja(caja);
+              this.totalRegistros = 1;
+              return [normalizada];
+            }
+            this.totalRegistros = 0;
+            return [];
+          }),
+          catchError(() => {
+            this.errorMessage = 'Error al cargar la última caja abierta';
+            return of([]);
+          })
+        )
+      ),
+      shareReplay(1)
+    );
+
+    // ✅ Stream de código de caja
+    this.codigoCaja$ = this.refresh$.pipe(
+      switchMap(() =>
+        this.cajaService.obtenerSiguienteCodigoCaja().pipe(
+          map(res => (res.success && res.data?.codCaja) ? res.data.codCaja : '—'),
+          catchError(err => {
+            this.logger.error('❌ Error al obtener código de caja', err);
+            return of('—');
+          })
+        )
+      ),
+      shareReplay(1)
+    );
 
     if (this.isAdmin) {
       this.cargarSucursales();
     }
   }
 
-  // FORMULARIO
+  // FORM
   private inicializarFormulario(): void {
     const group: any = {
       montoInicial: [null, [Validators.required, Validators.min(0)]]
     };
-    // Solo admins tienen sucursal
+
     if (this.isAdmin) {
       group.idSucursal = [null, Validators.required];
     }
+
     this.formCaja = this.fb.group(group);
   }
 
@@ -145,31 +183,7 @@ export class AbrirCajaComponent implements OnInit {
     this.logger.info(`🔐 Usuario administrador: ${this.isAdmin}`);
   }
 
-  // CÓDIGO DE CAJA (INFORMATIVO)
-  mostrarSiguienteCodCaja(): void {
-    this.logger.info('📦 Solicitando siguiente código de caja...');
-
-    this.cajaService.obtenerSiguienteCodigoCaja()
-      .subscribe({
-        next: res => {
-          this.logger.debug('✅ Respuesta backend:', res);
-
-          if (res.success && res.data?.codCaja) {
-            this.codigoCaja = res.data.codCaja;
-            this.logger.info(`🆕 Código de caja generado: ${this.codigoCaja}`);
-          } else {
-            this.logger.warn('⚠️ Respuesta sin código de caja', res);
-            this.codigoCaja = '—';
-          }
-        },
-        error: err => {
-          this.logger.error('❌ Error al obtener código de caja', err);
-          this.codigoCaja = '—';
-        }
-      });
-  }
-
-  /** Cargar combo de sucursales */
+  // SUCURSALES
   cargarSucursales(): void {
     this.combosService.listarCboSucursal().subscribe({
       next: data => this.sucursales = data,
@@ -180,31 +194,12 @@ export class AbrirCajaComponent implements OnInit {
     });
   }
 
-  // CAJA ABIERTA
-  cargarMisCajas(): void {
-    this.loading = true;
-
-    this.logger.info('📦 Cargando mi última caja abierta...');
-    this.cajaService.obtenerMiUltimaCajaAbierta().subscribe({
-      next: caja => {
-        if (caja) {
-          caja.estado = this.normalizarEstado(caja.estado as unknown as string);
-          this.cajaView = [caja];
-          this.totalRegistros = 1;
-        } else {
-          this.cajaView = [];
-          this.totalRegistros = 0;
-        }
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-        this.errorMessage = 'Error al cargar la última caja abierta';
-      }
-    });
+  // 🔁 refresh central
+  private refresh(): void {
+    this.refresh$.next();
   }
 
-  // ACCIONES
+  // ABRIR CAJA
   abrirCaja(): void {
     this.formCaja.markAllAsTouched();
 
@@ -227,47 +222,26 @@ export class AbrirCajaComponent implements OnInit {
       };
     }
 
-    this.cajaService.abrirCaja(payload).subscribe({
-      next: res => {
+    this.loading = true;
+
+    this.cajaService.abrirCaja(payload).pipe(
+      tap(res => {
         if (res.success) {
           this.notify.success(res.message);
           this.formCaja.reset();
-          this.mostrarSiguienteCodCaja();
-          this.cargarMisCajas();
         } else {
           this.notify.warning(res.message);
           this.logger.warn('⚠️ No se pudo abrir la caja');
         }
-      },
-      error: err => {
-        this.logger.error('❌ Error al abrir caja', err);
-        this.notify.error(err.error?.message ?? 'No se pudo abrir la caja');
-      }
+      }),
+      finalize(() => this.loading = false)
+    ).subscribe(() => {
+      this.refresh(); // 🔥 recarga reactiva total
     });
   }
 
-  /** Abrir modal de movimientos */
-  visualizarMovimientos(caja: CajaView): void {
-    this.logger.debug(`🔎 Detalle movimientos de caja ${caja.codCaja}`);
-    this.cajaMovimiento = caja;
-    this.modalMovimientosView = true; // esto activa el modal
-    // detalleMovimientosComponent se carga automáticamente vía ngOnChanges
-  }
-
-  /** Cerrar modal de movimientos */
-  cerrarModalMovimientos() {
-    this.logger.debug('🔎 Cerrando modal de detalle de movimientos');
-    this.modalMovimientosView = false;
-  }
-
-  /** Mostrar dialogo de confirmación para cerrar caja */
+  // CERRAR CAJA
   mostrarConfirmacionCerrar(caja: CajaView) {
-    this.logger.debug(
-      '🧨 Solicitud de cerrar:',
-      caja.idCaja,
-      caja.codCaja,
-    );
-    // Fuerza cambio de estado siempre
     this.resetConfirmCerrar();
     setTimeout(() => {
       this.cajaACerrar = caja;
@@ -275,39 +249,41 @@ export class AbrirCajaComponent implements OnInit {
     });
   }
 
-  /** Resetear confirmacion de cerrar caja */
   resetConfirmCerrar() {
-    this.logger.debug('🔁 Reset confirm dialog');
     this.mostrarConfirmCerrar = false;
     this.cajaACerrar = null;
     this.loadingCerrar = false;
   }
 
-  // Cerra caja
   cerrarCaja(): void {
     if (!this.cajaACerrar) return;
 
     this.loadingCerrar = true;
 
-    this.cajaService.cerrarCaja(this.cajaACerrar.idCaja).subscribe({
-      next: (res) => {
-        this.logger.debug(`🔄 [Estado] ${res.message}`);
+    this.cajaService.cerrarCaja(this.cajaACerrar.idCaja).pipe(
+      tap(res => {
         if (res?.success) {
           this.notify.success(res.message);
           this.resetConfirmCerrar();
-          this.cargarMisCajas();
         } else {
-          this.loadingCerrar = false;
           this.notify.warning(res?.message || 'No se pudo cerrar la caja');
-          this.logger.warn('⚠️ No se pudo cerrar la caja');
         }
-      },
-      error: (err) => {
-        this.logger.error('❌ Error inesperado al cerrar la caja', err);
-        this.loadingCerrar = false;
-        this.notify.error('Error inesperado al cerrar la caja');
-      }
+      }),
+      finalize(() => this.loadingCerrar = false)
+    ).subscribe(() => {
+      this.refresh(); // 🔥 recarga reactiva total
     });
+  }
+
+  // MODAL MOVIMIENTOS
+  visualizarMovimientos(caja: CajaView): void {
+    this.logger.debug(`🔎 Detalle movimientos de caja ${caja.codCaja}`);
+    this.cajaMovimiento = caja;
+    this.modalMovimientosView = true;
+  }
+
+  cerrarModalMovimientos() {
+    this.modalMovimientosView = false;
   }
 
   // HELPERS
@@ -315,7 +291,14 @@ export class AbrirCajaComponent implements OnInit {
     return estado.toUpperCase() as EstadoCaja;
   }
 
+  private normalizarCaja(caja: CajaView): CajaView {
+    return {
+      ...caja,
+      estado: this.normalizarEstado(caja.estado as unknown as string)
+    };
+  }
+
   trackByCaja(index: number, item: CajaView): string | number {
-    return item.codCaja; // o item.idCaja si existe
+    return item.codCaja;
   }
 }

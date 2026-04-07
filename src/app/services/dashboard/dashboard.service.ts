@@ -5,6 +5,7 @@ import { ResponseVO } from '../../core/models/response-vo.model';
 import { catchError, map, of } from 'rxjs';
 import { LoggerService } from '../../core/services/logger.service';
 import { DashboardAdmin, DashboardUser } from '../../models/Dashboard';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -12,6 +13,7 @@ export class DashboardService {
   private baseUrl = `${environment.apiUrl}/api/dashboard`;
 
   constructor(private http: HttpClient, private logger: LoggerService) { }
+
   /** Obtener dashboard del usuario */
   obtenerDashboardUser() {
     return this.http
@@ -24,7 +26,7 @@ export class DashboardService {
         }),
       );
   }
-  
+
   /** Obtener dashboard del administrador */
   obtenerDashboardAdmin() {
     return this.http

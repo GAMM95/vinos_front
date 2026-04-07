@@ -1,101 +1,110 @@
-<!-- Desktop: tabla -->
-<div class="d-none d-md-block table-responsive">
-  <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
-    <thead class="text-muted small">
-      <tr>
-        <th class="text-center d-none">idVino</th>
-        <th class="text-center d-none">idSucursal</th>
-        <th class="text-center">N°</th>
-        <th class="text-center">Producto</th>
-        <th class="text-center">Categoría</th>
-        <th class="text-center">Origen</th>
-        <th class="text-center">Stock (L)</th>
-        <th class="text-center">Estado</th>
-      </tr>
-    </thead>
+<ng-container *ngIf="vinos.length === 0">
+  <app-empty-results [visible]="true" text="Aún no tienes stock en tu almacén.">
+  </app-empty-results>
+</ng-container>
 
-    <tbody>
-      <tr *ngFor="let vino of vinos; let i = index" (click)="seleccionarFila(vino)"
-        [class.table-tertiary]="vinoSeleccionado?.idVino === vino.idVino" style="cursor:pointer">
-        <td class="text-center d-none">{{vino.idVino}}</td>
-        <td class="text-center d-none">{{vino.idSucursal}}</td>
-        <td class="text-center text-muted">
-          <div class="d-flex align-items-center justify-content-center gap-4">
-            <c-form-check>
-              <input type="radio" class="form-check-input" name="vinoSeleccionadoDesktop"
-                [checked]="vinoSeleccionado?.idVino === vino.idVino"
-                (click)="$event.stopPropagation(); seleccionarFila(vino)" />
-            </c-form-check>
-            {{i + 1}}
-          </div>
-        </td>
-        <td class="text-center">{{vino.nombreVino}}</td>
-        <td class="text-center">{{vino.categoria}}</td>
-        <!-- <td class="text-center">{{vino.origen}}</td> -->
-        <td class="text-center">
-          <span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[normalizeOrigen(vino.origen)]">
-            {{ origenVinoLabel[normalizeOrigen(vino.origen)] }}
-          </span>
-        </td>
-        <td class="text-center">{{vino.stockLitros}}</td>
-        <td class="text-center">
-          <span class="badge rounded-pill fw-semibold px-3" [ngClass]="estadoBadgeClass[normalizeEstado(vino.estado)]">
-            {{ estadoStockLabel[normalizeEstado(vino.estado)] }}
-          </span>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+<ng-container *ngIf="vinos.length > 0">
+  <!-- Desktop: tabla -->
+  <div class="d-none d-md-block table-responsive">
+    <table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+      <thead class="text-muted small">
+        <tr>
+          <th class="text-center d-none">idVino</th>
+          <th class="text-center d-none">idSucursal</th>
+          <th class="text-center">N°</th>
+          <th class="text-center">Producto</th>
+          <th class="text-center">Categoría</th>
+          <th class="text-center">Origen</th>
+          <th class="text-center">Stock (L)</th>
+          <th class="text-center">Estado</th>
+        </tr>
+      </thead>
 
-<!-- Mobile: cards -->
-<div class="d-block d-md-none">
-  <div class="d-flex flex-column gap-3">
-    <c-card *ngFor="let vino of vinos; let i = index" (click)="seleccionarFila(vino)"
-      [ngClass]="{'border-primary': vinoSeleccionado?.idStock === vino.idStock}"
-      class="shadow-sm border-0 rounded-4 overflow-hidden bg-body-tertiary" style="cursor:pointer">
-
-      <c-card-body class="p-3">
-
-        <!-- Top: Nombre + N° -->
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <div class="fw-semibold text-truncate">
-            {{ i + 1 }}. {{ vino.nombreVino }}
-          </div>
-          <c-form-check>
-            <input type="radio" class="form-check-input" name="vinoSeleccionadoMobile" [value]="vino"
-              [(ngModel)]="vinoSeleccionado" (click)="$event.stopPropagation()" />
-          </c-form-check>
-        </div>
-
-        <!-- Categoria y Origen -->
-        <div class="d-flex justify-content-between mb-2 small text-muted">
-          <span>Categoria: {{ vino.categoria }}</span>
-          <span>
-            <span class="badge rounded-pill fw-semibold px-2"
+      <tbody>
+        <tr *ngFor="let vino of vinos; let i = index" (click)="seleccionarFila(vino)"
+          [class.table-tertiary]="vinoSeleccionado?.idVino === vino.idVino" style="cursor:pointer">
+          <td class="text-center d-none">{{vino.idVino}}</td>
+          <td class="text-center d-none">{{vino.idSucursal}}</td>
+          <td class="text-center text-muted">
+            <div class="d-flex align-items-center justify-content-center gap-4">
+              <c-form-check>
+                <input type="radio" class="form-check-input" name="vinoSeleccionadoDesktop"
+                  [checked]="vinoSeleccionado?.idVino === vino.idVino"
+                  (click)="$event.stopPropagation(); seleccionarFila(vino)" />
+              </c-form-check>
+              {{i + 1}}
+            </div>
+          </td>
+          <td class="text-center">{{vino.nombreVino}}</td>
+          <td class="text-center">{{vino.categoria}}</td>
+          <!-- <td class="text-center">{{vino.origen}}</td> -->
+          <td class="text-center">
+            <span class="badge rounded-pill fw-semibold px-3"
               [ngClass]="origenBadgeClass[normalizeOrigen(vino.origen)]">
               {{ origenVinoLabel[normalizeOrigen(vino.origen)] }}
             </span>
-          </span>
-        </div>
-
-        <!-- Stock y Estado -->
-        <div class="d-flex justify-content-between align-items-center mb-1 small text-muted">
-          <span>Stock: {{ vino.stockLitros }} L</span>
-          <span>
-            <span class="badge rounded-pill fw-semibold px-2"
+          </td>
+          <td class="text-center">{{vino.stockLitros}}</td>
+          <td class="text-center">
+            <span class="badge rounded-pill fw-semibold px-3"
               [ngClass]="estadoBadgeClass[normalizeEstado(vino.estado)]">
               {{ estadoStockLabel[normalizeEstado(vino.estado)] }}
             </span>
-          </span>
-        </div>
-
-      </c-card-body>
-    </c-card>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
-  <!-- Empty state -->
-  <ng-container *ngIf="vinos.length === 0">
-    <app-empty-results [visible]="true" text="No se encontraron vinos."></app-empty-results>
-  </ng-container>
-</div>
+  <!-- Mobile: cards -->
+  <div class="d-block d-md-none">
+    <div class="d-flex flex-column gap-3">
+      <c-card *ngFor="let vino of vinos; let i = index" (click)="seleccionarFila(vino)"
+        [ngClass]="{'border-primary': vinoSeleccionado?.idStock === vino.idStock}"
+        class="shadow-sm border-0 rounded-4 overflow-hidden bg-body-tertiary" style="cursor:pointer">
+
+        <c-card-body class="p-3">
+
+          <!-- Top: Nombre + N° -->
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="fw-semibold text-truncate">
+              {{ i + 1 }}. {{ vino.nombreVino }}
+            </div>
+            <c-form-check>
+              <input type="radio" class="form-check-input" name="vinoSeleccionadoMobile" [value]="vino"
+                [(ngModel)]="vinoSeleccionado" (click)="$event.stopPropagation()" />
+            </c-form-check>
+          </div>
+
+          <!-- Categoria y Origen -->
+          <div class="d-flex justify-content-between mb-2 small text-muted">
+            <span>Categoria: {{ vino.categoria }}</span>
+            <span>
+              <span class="badge rounded-pill fw-semibold px-2"
+                [ngClass]="origenBadgeClass[normalizeOrigen(vino.origen)]">
+                {{ origenVinoLabel[normalizeOrigen(vino.origen)] }}
+              </span>
+            </span>
+          </div>
+
+          <!-- Stock y Estado -->
+          <div class="d-flex justify-content-between align-items-center mb-1 small text-muted">
+            <span>Stock: {{ vino.stockLitros }} L</span>
+            <span>
+              <span class="badge rounded-pill fw-semibold px-2"
+                [ngClass]="estadoBadgeClass[normalizeEstado(vino.estado)]">
+                {{ estadoStockLabel[normalizeEstado(vino.estado)] }}
+              </span>
+            </span>
+          </div>
+
+        </c-card-body>
+      </c-card>
+    </div>
+
+    <!-- Empty state -->
+    <ng-container *ngIf="vinos.length === 0">
+      <app-empty-results [visible]="true" text="No se encontraron vinos."></app-empty-results>
+    </ng-container>
+  </div>
+</ng-container>

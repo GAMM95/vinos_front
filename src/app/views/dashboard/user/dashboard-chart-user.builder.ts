@@ -1,13 +1,14 @@
-import {CantidadComprasAnualUserDTO, CantidadVentasAnualUserDTO, IngresoVentasAnualUserDTO, InversionComprasAnualUserDTO, StockUserDTO } from "../../../models/dto/dashboard/dashboard-user.dto";
+import { CantidadComprasAnualUserDTO, CantidadVentasAnualUserDTO, IngresoVentasAnualUserDTO, InversionComprasAnualUserDTO, StockUserDTO } from "../../../models/dto/dashboard/dashboard-user.dto";
 import { IChartProps } from "../dashboard-charts-data";
 
 export class DashboardChartUserBuilder {
 
   // Labels reutilizables
-  static buildLabels(ventas: IngresoVentasAnualUserDTO[]): string[] {
+  static buildLabels(ventas: any[]): string[] {
     return ventas.map(v => {
       const [year, month, day] = v.mes.split('-').map(Number);
       const date = new Date(year, month - 1, day);
+
       return date.toLocaleDateString('es-PE', {
         month: 'short',
         year: '2-digit'
@@ -58,7 +59,10 @@ export class DashboardChartUserBuilder {
           legend: { display: true }
         },
         scales: {
-          x: { grid: { display: false } },
+          x: {
+            display: true,
+            grid: { display: false }
+          },
           y: {
             beginAtZero: true,
             ticks: {
@@ -74,6 +78,32 @@ export class DashboardChartUserBuilder {
   // 📈 STOCK (DONA)
   // =============================
   static buildStockPieChart(stock: StockUserDTO[]): IChartProps {
+
+    // ✅ caso sin data
+    if (!stock || stock.length === 0) {
+      return {
+        type: 'doughnut',
+        data: {
+          labels: ['Sin datos'],
+          datasets: [
+            {
+              data: [1],
+              backgroundColor: ['#e0e0e0']
+            }
+          ]
+        },
+        options: {
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              enabled: false
+            }
+          }
+        }
+      };
+    }
 
     const labels = stock.map(s =>
       `${s.nombreVino} - ${s.estado}`
@@ -108,7 +138,6 @@ export class DashboardChartUserBuilder {
                 const total = ctx.dataset.data.reduce((a: number, b: number) => a + b, 0);
                 const value = ctx.parsed;
                 const percentage = ((value / total) * 100).toFixed(1);
-
                 return `${ctx.label}: ${value} L (${percentage}%)`;
               }
             }
@@ -314,4 +343,25 @@ export class DashboardChartUserBuilder {
     };
   }
 
+
+  private emptyChart(type: any): IChartProps {
+    return {
+      type,
+      data: {
+        labels: ['Sin datos'],
+        datasets: [
+          {
+            data: [1],
+            backgroundColor: 'rgba(200,200,200,0.3)'
+          }
+        ]
+      },
+      options: {
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false }
+        }
+      }
+    };
+  }
 }

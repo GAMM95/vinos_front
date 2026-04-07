@@ -244,7 +244,7 @@ export class DashboardChartAdminBuilder {
             data: balance.map(b => b.balanceNeto ?? 0),
             borderColor: 'rgba(75, 192, 192, 1)',
             backgroundColor: 'rgba(75, 192, 192, 0.2)',
-            // borderDash: [5, 5], 
+            borderDash: [5, 5], 
             fill:true,
             tension: 0.3
           }
