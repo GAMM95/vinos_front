@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -36,10 +36,10 @@ import {
   EstadoCaja
 } from '../../../models/enum/estadoCaja';
 import { MovimientosView } from '../../../models/dto/views/movimientosView';
-// import { MovimientosService } from '../../../services/movimientos/movimientos.service';
 
-import { BehaviorSubject, Observable, of } from 'rxjs';
-import { switchMap, map, catchError, tap, finalize, shareReplay } from 'rxjs/operators';
+import {  Observable, of } from 'rxjs';
+import { switchMap, map, catchError, tap, finalize, shareReplay, startWith } from 'rxjs/operators';
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
 
 @Component({
   selector: 'app-abrir-caja',
@@ -71,7 +71,12 @@ import { switchMap, map, catchError, tap, finalize, shareReplay } from 'rxjs/ope
 export class AbrirCajaComponent implements OnInit {
 
   // 🔁 Trigger global reactivo
-  private refresh$ = new BehaviorSubject<void>(undefined);
+  private websocketService = inject(WebsocketService);
+
+  private wsRefresh$ = this.websocketService.caja$.pipe(
+    map(() => void 0)
+  );
+
 
   // UI state
   modalVisible = false;
@@ -121,47 +126,59 @@ export class AbrirCajaComponent implements OnInit {
 
   ngOnInit(): void {
     this.validarRol();
+    this.websocketService.connect();
     this.inicializarFormulario();
 
     // ✅ Stream de caja abierta
-    this.cajaView$ = this.refresh$.pipe(
-      switchMap(() =>
-        this.cajaService.obtenerMiUltimaCajaAbierta().pipe(
-          map(caja => {
-            if (caja) {
-              const normalizada = this.normalizarCaja(caja);
-              this.totalRegistros = 1;
-              return [normalizada];
-            }
-            this.totalRegistros = 0;
-            return [];
-          }),
-          catchError(() => {
-            this.errorMessage = 'Error al cargar la última caja abierta';
-            return of([]);
-          })
-        )
-      ),
-      shareReplay(1)
-    );
-
-    // ✅ Stream de código de caja
-    this.codigoCaja$ = this.refresh$.pipe(
-      switchMap(() =>
-        this.cajaService.obtenerSiguienteCodigoCaja().pipe(
-          map(res => (res.success && res.data?.codCaja) ? res.data.codCaja : '—'),
-          catchError(err => {
-            this.logger.error('❌ Error al obtener código de caja', err);
-            return of('—');
-          })
-        )
-      ),
-      shareReplay(1)
-    );
+    this.initStreams();
 
     if (this.isAdmin) {
       this.cargarSucursales();
     }
+  }
+
+  private initStreams(): void {
+    this.logger.info('📡 Inicializando streams de caja');
+
+    // 🔹 Caja abierta
+    this.cajaView$ = this.wsRefresh$.pipe(
+      startWith(void 0),
+      switchMap(() => {
+        this.logger.info('🔄 Recargando caja');
+        return this.cajaService.obtenerMiUltimaCajaAbierta();
+      }),
+      map(caja => {
+        if (caja) {
+          this.totalRegistros = 1;
+          return [this.normalizarCaja(caja)];
+        }
+        this.totalRegistros = 0;
+        return [];
+      }),
+      catchError(err => {
+        this.logger.error('❌ Error cargando caja', err);
+        this.errorMessage = 'Error al cargar la caja';
+        return of([]);
+      })
+    );
+
+    // 🔹 Código caja
+    this.codigoCaja$ = this.wsRefresh$.pipe(
+      startWith(void 0),
+      switchMap(() => {
+        this.logger.info('🔄 Recargando código caja');
+        return this.cajaService.obtenerSiguienteCodigoCaja();
+      }),
+      map(res =>
+        (res.success && res.data?.codCaja)
+          ? res.data.codCaja
+          : '—'
+      ),
+      catchError(err => {
+        this.logger.error('❌ Error código caja', err);
+        return of('—');
+      })
+    );
   }
 
   // FORM
@@ -194,10 +211,6 @@ export class AbrirCajaComponent implements OnInit {
     });
   }
 
-  // 🔁 refresh central
-  private refresh(): void {
-    this.refresh$.next();
-  }
 
   // ABRIR CAJA
   abrirCaja(): void {
@@ -236,7 +249,6 @@ export class AbrirCajaComponent implements OnInit {
       }),
       finalize(() => this.loading = false)
     ).subscribe(() => {
-      this.refresh(); // 🔥 recarga reactiva total
     });
   }
 
@@ -271,7 +283,6 @@ export class AbrirCajaComponent implements OnInit {
       }),
       finalize(() => this.loadingCerrar = false)
     ).subscribe(() => {
-      this.refresh(); // 🔥 recarga reactiva total
     });
   }
 

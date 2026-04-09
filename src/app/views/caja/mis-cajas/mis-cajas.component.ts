@@ -63,7 +63,7 @@ export class MisCajasComponent {
 
   // Paginacion
   paginaActual = 1;
-  limite = 10;
+  limite = 5;
   totalPaginas = 1;
   maxPaginasVisibles = 5;
 
@@ -85,15 +85,16 @@ export class MisCajasComponent {
   }
 
   /** Cargar datos */
-  cargarMisCajas(pagina = 1, limite = 10): void {
+  cargarMisCajas(pagina = this.paginaActual, limite = this.limite): void {
     this.loading = true;
     this.errorMessage = null;
     this.logger.info('📦 Cargando todas las cajas', { pagina, limite });
 
     this.cajaService.listarMisCajas(pagina, limite).subscribe({
-      next: data => {
-        this.listaCajas = this.normalizarLista(data);
-        this.totalRegistros = data.length;
+      next: resp => {
+        this.listaCajas = this.normalizarLista(resp.data ?? []);
+        this.totalRegistros = resp.totalRegistros ?? 0;
+        this.totalPaginas = resp.totalPaginas ?? 1;
         this.loading = false;
 
         this.logger.table('Cajas', this.listaCajas.map(c => ({
@@ -134,26 +135,45 @@ export class MisCajasComponent {
     this.loading = true;
     this.listaCajas = [];
     this.totalRegistros = 0;
+    this.totalPaginas = 1;
 
     this.logger.info('🔎 Filtrando mis cajas', filtros);
 
     this.cajaService.filtrarMisCajasPorRango(filtros).subscribe({
       next: resp => {
-        if (resp.mensaje) {
-          this.notify.warning(resp.mensaje);
+
+        // ❌ Error o respuesta no exitosa
+        if (!resp.success) {
+          this.notify.warning(resp.message || 'No se encontraron resultados');
+
           this.listaCajas = [];
           this.totalRegistros = 0;
-        } else {
-          this.listaCajas = this.normalizarLista(resp.cajas);
-          this.totalRegistros = resp.cajas.length;
+          this.totalPaginas = 1;
+          this.loading = false;
+          return;
         }
+
+        const data = resp.data ?? [];
+
+        // ✅ Asignación de datos
+        this.listaCajas = this.normalizarLista(data);
+
+        // ✅ Metadata real del backend
+        this.totalRegistros = resp.totalRegistros ?? data.length;
+        this.totalPaginas = resp.totalPaginas ?? 1;
+
         this.loading = false;
       },
       error: err => {
         this.logger.error('❌ Error al filtrar mis cajas', err);
-        this.notify.error(err.error?.message || 'Ocurrió un error inesperado');
+
+        this.notify.error(
+          err.error?.message || 'Ocurrió un error inesperado'
+        );
+
         this.listaCajas = [];
         this.totalRegistros = 0;
+        this.totalPaginas = 1;
         this.loading = false;
       }
     });
@@ -229,7 +249,6 @@ export class MisCajasComponent {
     this.logger.debug(`🔎 Detalle movimientos de caja ${caja.codCaja}`);
     this.cajaMovimiento = caja;
     this.modalMovimientosView = true; // esto activa el modal
-    // detalleMovimientosComponent se carga automáticamente vía ngOnChanges
   }
 
   cerrarModalMovimientos() {

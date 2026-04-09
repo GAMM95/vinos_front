@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
@@ -37,6 +37,8 @@ import { AppPaginationComponent } from '../../../shared/components/pagination/pa
 import { UsuarioCbo } from '../../../models/dto/dropdowns/usuarioCbo';
 import { ComboService } from '../../../services/combos/combo.service';
 import { FormsModule } from '@angular/forms';
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
+import { map, startWith, Subscription, switchMap } from 'rxjs';
 @Component({
   selector: 'app-consultar-compra',
   standalone: true,
@@ -94,6 +96,12 @@ export class ConsultarCompraComponent implements OnInit {
   estadoBadgeClass = ESTADO_COMPRA_BADGE_CLASS;
   EstadoCompraLabel = ESTADO_COMPRA_LABEL;
 
+  private websocketService = inject(WebsocketService);
+  private subscription?: Subscription;
+  private refresh$ = this.websocketService.compras$.pipe(
+    map(() => void 0)
+  );
+
   normalizarEstado(estado: string): EstadoCompra {
     return estado.toUpperCase() as EstadoCompra;
   }
@@ -103,7 +111,6 @@ export class ConsultarCompraComponent implements OnInit {
     fechaInicio: null as string | null,
     fechaFin: null as string | null,
   };
-
 
   // Paginacion
   paginaActual = 1;
@@ -117,7 +124,9 @@ export class ConsultarCompraComponent implements OnInit {
 
   ngOnInit(): void {
     this.logger.info('[ConsultarCompraComponent] Inicializando componente');
-    this.cargarComprasConfirmadas();
+    // this.cargarComprasConfirmadas();
+    this.websocketService.connect();
+    this.initStreams();
     this.cargarUsuarios();
   }
 
@@ -140,6 +149,121 @@ export class ConsultarCompraComponent implements OnInit {
     });
   }
 
+  private initStreams(): void {
+    this.logger.info('📡 Suscribiendo stream de compras');
+
+    this.subscription?.unsubscribe(); // 🔥 CLAVE
+
+    this.subscription = this.refresh$
+      .pipe(
+        startWith(void 0),
+        switchMap(() => {
+          this.logger.info('🔄 Recargando compras por evento WS');
+          this.loading = true;
+          return this.getCompras$();
+        })
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.procesarRespuesta(res);
+        },
+        error: (err) => {
+          this.loading = false;
+          this.logger.error('❌ Error en stream de compras', err);
+        }
+      });
+  }
+
+  private getCompras$() {
+
+    if (this.filtroAplicado) {
+      return this.comprasService.filtrarComprasPorUsuarioYFechas(
+        this.idUsuarioSeleccionado || undefined,
+        this.fechaInicio,
+        this.fechaFin,
+        this.paginaActual,
+        this.limite
+      );
+    }
+
+    switch (this.tabActiva) {
+      case 'confirmadas':
+        return this.comprasService.listarComprasConfirmadas(
+          this.paginaActual,
+          this.limite
+        );
+
+      case 'pendientes':
+        return this.comprasService.listarComprasPendientes();
+
+      case 'anuladas':
+        return this.comprasService.listarComprasAnuladas(
+          this.paginaActual,
+          this.limite
+        );
+
+      default:
+        throw new Error('Tab no soportada'); 
+    }
+  }
+
+  private procesarRespuesta(res: any) {
+    this.loading = false;
+
+    // 🔥 limpiar siempre
+    this.comprasPendientes = [];
+    this.comprasRealizadas = [];
+    this.comprasAnuladas = [];
+
+    // 🔥 CASO FILTRO
+    if (this.filtroAplicado) {
+      if (!res.success) {
+        this.notify.warning(res.message);
+        return;
+      }
+
+      const data = res.data ?? [];
+
+      this.comprasRealizadas = data.map((c: any) => ({
+        ...c,
+        estado: this.normalizarEstado(c.estado),
+      }));
+
+      this.totalPaginas = res.totalPaginas ?? 1;
+      this.totalRegistros = res.totalRegistros ?? data.length;
+      return;
+    }
+
+    // 🔥 CASO NORMAL POR TAB
+    switch (this.tabActiva) {
+      case 'confirmadas':
+        this.comprasRealizadas = res.compras.map((c: any) => ({
+          ...c,
+          estado: this.normalizarEstado(c.estado),
+        }));
+        this.totalRegistros = res.total;
+        this.totalPaginas = Math.ceil(res.total / this.limite);
+        break;
+
+      case 'pendientes':
+        this.comprasPendientes = res.map((c: any) => ({
+          ...c,
+          estado: this.normalizarEstado(c.estado),
+        }));
+        this.totalRegistros = this.comprasPendientes.length;
+        break;
+
+      case 'anuladas':
+        this.comprasAnuladas = res.compras.map((c: any) => ({
+          ...c,
+          estado: this.normalizarEstado(c.estado),
+        }));
+        this.totalRegistros = res.total;
+        this.totalPaginas = Math.ceil(res.total / this.limite);
+        break;
+    }
+  }
+
   /** Verificar cualquier cambio en los filtros */
   onFiltroChange() {
     const cambio =
@@ -153,29 +277,38 @@ export class ConsultarCompraComponent implements OnInit {
   }
 
 
+  // handleChange(tab: string | number | undefined) {
+  //   if (!tab) return;
+
+  //   this.tabActiva = tab as TabCompra;
+  //   this.paginaActual = 1;
+
+  //   // Limpiza de las otras listas
+  //   this.comprasAnuladas = [];
+  //   this.comprasPendientes = [];
+  //   this.comprasRealizadas = [];
+
+  //   switch (this.tabActiva) {
+  //     case 'confirmadas':
+  //       this.cargarComprasConfirmadas();
+  //       break;
+  //     case 'pendientes':
+  //       this.cargarComprasPendientes();
+  //       break;
+  //     case 'anuladas':
+  //       this.cargarComprasAnuladas();
+  //       break;
+  //   }
+  //   this.logger.debug(`🔄 Evento de cambio de pestaña ${tab}`);
+  // }
   handleChange(tab: string | number | undefined) {
     if (!tab) return;
 
     this.tabActiva = tab as TabCompra;
     this.paginaActual = 1;
+    this.filtroAplicado = false;
 
-    // Limpiza de las otras listas
-    this.comprasAnuladas = [];
-    this.comprasPendientes = [];
-    this.comprasRealizadas = [];
-
-    switch (this.tabActiva) {
-      case 'confirmadas':
-        this.cargarComprasConfirmadas();
-        break;
-      case 'pendientes':
-        this.cargarComprasPendientes();
-        break;
-      case 'anuladas':
-        this.cargarComprasAnuladas();
-        break;
-    }
-    this.logger.debug(`🔄 Evento de cambio de pestaña ${tab}`);
+    this.initStreams(); // 🔥 re-ejecuta flujo
   }
 
   @ViewChild('modalCompraDetalle') modalCompraDetalle!: ModalComponent;
@@ -197,112 +330,139 @@ export class ConsultarCompraComponent implements OnInit {
   ) { }
 
   /** Cambiar página */
+  // cambiarPagina(pagina: number) {
+  //   if (pagina < 1 || pagina > this.totalPaginas) return;
+
+  //   this.paginaActual = pagina;
+
+  //   // 🔥 si hay filtros activos → filtrar
+  //   if (this.idUsuarioSeleccionado || this.fechaInicio || this.fechaFin) {
+  //     this.filtrarCompras();
+  //     return;
+  //   }
+
+  //   // comportamiento normal por pestaña
+  //   switch (this.tabActiva) {
+  //     case 'confirmadas':
+  //       this.cargarComprasConfirmadas();
+  //       break;
+  //     case 'anuladas':
+  //       this.cargarComprasAnuladas();
+  //       break;
+  //   }
+  // }
   cambiarPagina(pagina: number) {
     if (pagina < 1 || pagina > this.totalPaginas) return;
 
     this.paginaActual = pagina;
 
-    // 🔥 si hay filtros activos → filtrar
-    if (this.idUsuarioSeleccionado || this.fechaInicio || this.fechaFin) {
-      this.filtrarCompras();
-      return;
-    }
-
-    // comportamiento normal por pestaña
-    switch (this.tabActiva) {
-      case 'confirmadas':
-        this.cargarComprasConfirmadas();
-        break;
-      case 'anuladas':
-        this.cargarComprasAnuladas();
-        break;
-    }
+    this.initStreams(); // 🔥
   }
 
   /** Filtrar compras confirmadas por usuario y fechas */
+  // filtrarCompras() {
+  //   if (!this.idUsuarioSeleccionado && !this.fechaInicio && !this.fechaFin) {
+  //     this.notify.warning('Debes seleccionar al menos un filtro');
+  //     return;
+  //   }
+
+  //   this.logger.debug('🔍 Filtrando compras admin', {
+  //     idUsuario: this.idUsuarioSeleccionado,
+  //     fechaInicio: this.fechaInicio,
+  //     fechaFin: this.fechaFin,
+  //   });
+
+  //   if (this.fechaInicio && this.fechaFin && this.fechaInicio > this.fechaFin) {
+  //     this.notify.warning('La fecha inicio no puede ser mayor a la fecha fin');
+  //     return;
+  //   }
+
+  //   this.loading = true;
+
+  //   this.comprasService
+  //     .filtrarComprasPorUsuarioYFechas(
+  //       this.idUsuarioSeleccionado || undefined,
+  //       this.fechaInicio,
+  //       this.fechaFin,
+  //       this.paginaActual,
+  //       this.limite
+  //     )
+  //     .subscribe({
+  //       next: (res) => {
+  //         if (!res.success) {
+  //           this.notify.warning(res.message);
+  //           this.loading = false;
+  //           return;
+  //         }
+
+  //         const data = res.data ?? [];
+
+  //         this.comprasRealizadas = data.map((c) => ({
+  //           ...c,
+  //           estado: this.normalizarEstado(c.estado),
+  //         }));
+
+  //         this.totalPaginas = res.totalPaginas ?? 1;
+  //         this.totalRegistros = res.totalRegistros ?? data.length;
+
+  //         this.filtrosAplicados = {
+  //           idUsuario: this.idUsuarioSeleccionado || null,
+  //           fechaInicio: this.fechaInicio ?? null,
+  //           fechaFin: this.fechaFin ?? null,
+  //         };
+
+  //         this.filtroAplicado = true;
+  //         this.loading = false;
+  //       },
+
+  //       error: (err) => {
+  //         this.loading = false;
+  //         this.notify.error(
+  //           err?.error?.message || 'Ocurrió un error al filtrar las compras'
+  //         );
+  //         this.logger.error('❌ Error filtro admin', err);
+  //       },
+  //     });
+  // }
   filtrarCompras() {
     if (!this.idUsuarioSeleccionado && !this.fechaInicio && !this.fechaFin) {
       this.notify.warning('Debes seleccionar al menos un filtro');
       return;
     }
 
-    this.logger.debug('🔍 Filtrando compras admin', {
-      idUsuario: this.idUsuarioSeleccionado,
-      fechaInicio: this.fechaInicio,
-      fechaFin: this.fechaFin,
-    });
+    this.filtroAplicado = true;
+    this.paginaActual = 1;
 
-    if (this.fechaInicio && this.fechaFin && this.fechaInicio > this.fechaFin) {
-      this.notify.warning('La fecha inicio no puede ser mayor a la fecha fin');
-      return;
-    }
-
-    this.loading = true;
-
-    this.comprasService
-      .filtrarComprasPorUsuarioYFechas(
-        this.idUsuarioSeleccionado || undefined,
-        this.fechaInicio,
-        this.fechaFin,
-        this.paginaActual,
-        this.limite
-      )
-      .subscribe({
-        next: (res) => {
-          if (!res.success) {
-            this.notify.warning(res.message);
-            this.loading = false;
-            return;
-          }
-
-          const data = res.data ?? [];
-
-          this.comprasRealizadas = data.map((c) => ({
-            ...c,
-            estado: this.normalizarEstado(c.estado),
-          }));
-
-          this.totalPaginas = res.totalPaginas ?? 1;
-          this.totalRegistros = res.totalRegistros ?? data.length;
-
-          this.filtrosAplicados = {
-            idUsuario: this.idUsuarioSeleccionado || null,
-            fechaInicio: this.fechaInicio ?? null,
-            fechaFin: this.fechaFin ?? null,
-          };
-
-          this.filtroAplicado = true;
-          this.loading = false;
-        },
-
-        error: (err) => {
-          this.loading = false;
-          this.notify.error(
-            err?.error?.message || 'Ocurrió un error al filtrar las compras'
-          );
-          this.logger.error('❌ Error filtro admin', err);
-        },
-      });
+    this.initStreams(); // 🔥
   }
 
   /** Limpiar filtros */
+  // limpiarFiltros() {
+  //   this.idUsuarioSeleccionado = '';
+  //   this.fechaInicio = undefined;
+  //   this.fechaFin = undefined;
+
+  //   this.filtrosAplicados = {
+  //     idUsuario: this.idUsuarioSeleccionado || null,
+  //     fechaInicio: this.fechaInicio ?? null,
+  //     fechaFin: this.fechaFin ?? null,
+  //   };
+
+  //   this.filtroAplicado = false;
+  //   this.paginaActual = 1;
+
+  //   this.cargarComprasConfirmadas();
+  // }
   limpiarFiltros() {
     this.idUsuarioSeleccionado = '';
     this.fechaInicio = undefined;
     this.fechaFin = undefined;
 
-    this.filtrosAplicados = {
-      idUsuario: this.idUsuarioSeleccionado || null,
-      fechaInicio: this.fechaInicio ?? null,
-      fechaFin: this.fechaFin ?? null,
-    };
-
     this.filtroAplicado = false;
     this.paginaActual = 1;
 
-    this.cargarComprasConfirmadas();
+    this.initStreams(); // 🔥
   }
-
 
   /** Mostrar modal de detalle de compra */
   mostrarModalCompra(compra: compraView) {
@@ -363,7 +523,7 @@ export class ConsultarCompraComponent implements OnInit {
               Código: c.codCompra,
               Usuario: c.usuario,
               Total: c.totalCompra,
-              Estado: c.estado, 
+              Estado: c.estado,
               Fecha: c.fechaCompra,
             })),
           );

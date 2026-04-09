@@ -99,7 +99,6 @@ export class DashboardComponent {
     map(d =>
       d
         ? DashboardChartUserBuilder.buildMovimientosChart(
-          d.ingresoVentasAnuales,
           d.cantidadComprasAnuales,
           d.cantidadVentasAnuales
         )
@@ -126,7 +125,7 @@ export class DashboardComponent {
   gananciaNetaChart$ = this.dashboard$.pipe(
     map(d =>
       d
-        ? DashboardChartUserBuilder.buildGananciaNetaChart(d.ingresoVentasAnuales)
+        ? DashboardChartUserBuilder.buildBalanceNetoChart(d.balanceNetoMensuales)
         : this.emptyChart('line')
     )
   );

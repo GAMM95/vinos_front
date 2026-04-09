@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -17,6 +17,7 @@ import {
   ModalHeaderComponent,
   ModalTitleDirective,
 } from '@coreui/angular';
+
 import { ComprasService } from '../../../services/logistica/compras/compras.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { NotificationService } from '../../../core/services/notification/notification.service';
@@ -31,6 +32,17 @@ import {
   EstadoCompra,
 } from '../../../models/enum/estadoCompra';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
+
+import {
+  combineLatest,
+  map,
+  of,
+  startWith,
+  Subject,
+  switchMap,
+  tap,
+} from 'rxjs';
 
 @Component({
   selector: 'app-mis-compras',
@@ -64,6 +76,9 @@ import { AppPaginationComponent } from '../../../shared/components/pagination/pa
   styleUrl: './mis-compras.component.scss',
 })
 export class MisComprasComponent implements OnInit {
+
+  private filtroTrigger$ = new Subject<void>();
+
   // Datos cargados
   compras: compraView[] = [];
   compraSeleccionada: compraView | null = null;
@@ -82,7 +97,7 @@ export class MisComprasComponent implements OnInit {
   loading = false;
   loadingDetalle = false;
   errorMessage: string | null = null;
-  filtroAplicado = false; // indica si hay un filtro activo
+  filtroAplicado = false;
 
   modalVisible = false;
   modalEditarCompraVisible = false;
@@ -96,6 +111,8 @@ export class MisComprasComponent implements OnInit {
   compraAEliminar: compraView | null = null;
   compraARevertir: compraView | null = null;
 
+  esAdmin = true;
+
   // Paginacion
   paginaActual = 1;
   totalPaginas = 1;
@@ -103,8 +120,15 @@ export class MisComprasComponent implements OnInit {
   limite = 5;
   maxPaginasVisibles = 3;
 
-  // Otros
-  esAdmin = true;
+  // 🔥 STREAMS
+  private pagina$ = new Subject<number>();
+
+  private websocketService = inject(WebsocketService);
+
+  private refresh$ = this.websocketService.compras$.pipe(
+    map(() => null),
+    startWith(null)
+  );
 
   @ViewChild('modalEditarCompra') modalEditarCompra!: ModalComponent;
   @ViewChild('modalCompraDetalle') modalCompraDetalle!: ComprasDetalleComponent;
@@ -114,12 +138,71 @@ export class MisComprasComponent implements OnInit {
     private logger: LoggerService,
     private notify: NotificationService,
     private fb: FormBuilder,
-  ) { }
+  ) {
+    this.websocketService.connect();
+  }
 
   /** Inicializar componente */
   ngOnInit(): void {
     this.initFiltroFechas();
-    this.cargarData();
+    this.initStream();
+  }
+
+  /** 🔥 STREAM PRINCIPAL */
+  private initStream(): void {
+
+    combineLatest([
+      this.refresh$,
+      this.pagina$.pipe(startWith(this.paginaActual)),
+      this.filtroTrigger$.pipe(startWith(null)) // 👈 clave
+    ])
+      .pipe(
+        tap(() => {
+          this.loading = true;
+          this.errorMessage = null;
+        }),
+        switchMap(([_, pagina]) => {
+
+          const { fechaInicio, fechaFin } = this.filtroFechasForm.value;
+
+          const request$ = (fechaInicio && fechaFin)
+            ? this.comprasService.filtrarMisComprasPorFechas(
+              fechaInicio,
+              fechaFin,
+              pagina,
+              this.limite
+            )
+            : this.comprasService.listarComprasUsuario(
+              pagina,
+              this.limite
+            );
+
+          return request$;
+        })
+      )
+      .subscribe({
+        next: (res) => {
+
+          this.loading = false;
+
+          if (!res || !res.success || !res.data?.length) {
+            this.compras = [];
+            this.totalRegistros = 0;
+            this.totalPaginas = 1;
+            return;
+          }
+
+          this.compras = res.data;
+          this.paginaActual = res.pagina ?? 1;
+          this.totalPaginas = res.totalPaginas ?? 1;
+          this.totalRegistros = res.totalRegistros ?? res.data.length;
+        },
+        error: (err) => {
+          this.loading = false;
+          this.logger.error('❌ Error stream compras', err);
+          this.notify.error('Error al cargar compras');
+        }
+      });
   }
 
   /** Helpers */
@@ -129,146 +212,44 @@ export class MisComprasComponent implements OnInit {
 
   private hayFiltroActivo(): boolean {
     const { fechaInicio, fechaFin } = this.filtroFechasForm.value;
-    return !!fechaInicio && !!fechaFin; // solo verdadero si las dos fechas están presentes
+    return !!fechaInicio && !!fechaFin;
   }
 
   /** Filtros */
-  // Inicializar el filtro de fechas
   private initFiltroFechas(): void {
     this.filtroFechasForm = this.fb.group({
       fechaInicio: [''],
       fechaFin: [''],
     });
 
-    // Cada vez que cambia cualquier fecha, volver a mostrar "Filtrar"
-    this.filtroFechasForm.valueChanges.subscribe(
-      ({ fechaInicio, fechaFin }) => {
-        this.logger.debug(
-          `📅 Filtro actualizado → inicio: ${fechaInicio || '—'} | fin: ${fechaFin || '—'}`,
-        );
-        this.filtroAplicado = false; // ❌ vuelve a mostrar el botón de filtrar
-      },
-    );
+    this.filtroFechasForm.valueChanges.subscribe(() => {
+      this.filtroAplicado = false;
+    });
   }
 
-  /** Limpiar filtros */
   limpiarFiltros(): void {
     this.logger.debug('🧹 Limpiando filtros de compras');
     this.filtroFechasForm.reset();
     this.paginaActual = 1;
-    this.cargarData();
     this.filtroAplicado = false;
+    this.pagina$.next(1);
   }
 
-  /** Filtrar compras según fechas seleccionadas */
   filtrarCompras(): void {
-    if (!this.filtroFechasForm.valid) return;
-
     const { fechaInicio, fechaFin } = this.filtroFechasForm.value;
 
-    // Validar que ambas fechas estén presentes
     if (!fechaInicio || !fechaFin) {
-      this.notify.warning('Debes ingresar ambas fechas para filtrar');
-      this.logger.warn('❌ Filtro incompleto', { fechaInicio, fechaFin });
+      this.notify.warning('Debes ingresar ambas fechas');
       return;
     }
 
-    // Reiniciamos la página a la 1 antes de filtrar
     this.paginaActual = 1;
+    this.pagina$.next(1);
 
-    this.logger.debug('🔍 Aplicando filtro de fechas', {
-      fechaInicio,
-      fechaFin,
-    });
+    // 🔥 AQUÍ DISPARAS EL FILTRO
+    this.filtroTrigger$.next();
 
-    // Cargar los datos con el filtro aplicado
-    this.cargarData();
     this.filtroAplicado = true;
-  }
-
-  /** Cargar compras  */
-  private cargarData(): void {
-    const { fechaInicio, fechaFin } = this.filtroFechasForm.value;
-
-    this.logger.info('🔍 Preparando cargarData', {
-      fechaInicio,
-      fechaFin,
-      pagina: this.paginaActual,
-    });
-
-    // Validar rango de fechas: si se quiere filtrar, deben estar ambas
-    if ((fechaInicio && !fechaFin) || (!fechaInicio && fechaFin)) {
-      this.notify.warning('Debes ingresar ambas fechas para filtrar');
-      this.logger.warn('❌ Filtro incompleto', { fechaInicio, fechaFin });
-      return; // salir sin llamar al SP
-    }
-
-    this.loading = true;
-    this.errorMessage = null;
-
-    // Elegir el request según si hay filtro activo
-    const request$ = this.hayFiltroActivo()
-      ? this.comprasService.filtrarMisComprasPorFechas(
-        fechaInicio,
-        fechaFin,
-        this.paginaActual,
-        this.limite,
-      )
-      : this.comprasService.listarComprasUsuario(
-        this.paginaActual,
-        this.limite,
-      );
-
-    request$.subscribe({
-      next: (res) => {
-        this.loading = false;
-        this.logger.info('✅ Response de cargarData', res);
-
-        // Validar exito 
-        if (!res.success) {
-          this.compras = [];
-          this.totalRegistros = 0;
-          this.totalPaginas = 1;
-          this.notify.warning(res.message || 'No se encontraron compras');
-          this.logger.info('🧩 No se encontraron compras', {
-            mensaje: res.message,
-          });
-          return;
-        }
-
-        // Validar si hay datos
-        if (!res.success || !res.data?.length) {
-          this.compras = [];
-          this.totalRegistros = 0;
-          this.totalPaginas = 1;
-
-          // Mostrar advertencia si no hay resultados
-          this.logger.info('🧩 No se encontraron compras', {
-            mensaje: res.message,
-          });
-          return;
-        }
-
-        // Asignar datos recibidos
-        this.compras = res.data;
-        this.paginaActual = res.pagina ?? 1;
-        this.totalPaginas = res.totalPaginas ?? 1;
-        this.totalRegistros = res.totalRegistros ?? res.data.length;
-
-        this.logger.debug('🧩 Compras asignadas al componente', this.compras);
-      },
-      error: (err) => {
-        this.loading = false;
-        this.logger.error('❌ Error cargarData', err);
-        this.notify.error(
-          err?.error?.message || 'Error inesperado al cargar compras',
-        );
-
-        if (err.status === 401 || err.status === 403) {
-          this.logger.warn('🔒 Usuario no autorizado o sesión expirada');
-        }
-      },
-    });
   }
 
   /** Paginacion */
@@ -277,13 +258,12 @@ export class MisComprasComponent implements OnInit {
 
     this.logger.debug(`➡️ Cambio de página → ${pagina}`);
     this.paginaActual = pagina;
-    this.cargarData();
+    this.pagina$.next(pagina);
   }
 
-  /** Mostrar modal de detalle de compra */
-  mostrarModalCompra(compra: compraView): void {
-    this.logger.debug(`🔎 Detalle compra ID=${compra.idCompra}`);
+  /** ===== RESTO IGUAL (NO TOCADO) ===== */
 
+  mostrarModalCompra(compra: compraView): void {
     this.modalVisible = true;
     this.loadingDetalle = true;
     this.detalleCompra = null;
@@ -306,13 +286,10 @@ export class MisComprasComponent implements OnInit {
     });
   }
 
-  /** Cerrar modal de detalle de compra  */
   cerrarModalCompra(): void {
-    this.logger.debug('🔎 Cerrando modal de detalle de compra');
     this.modalVisible = false;
   }
 
-  /** Mostrar reporte de compra */
   mostrarReporte() {
     this.logger.debug('📥 Mostrando reporte de compra...');
   }
@@ -324,8 +301,9 @@ export class MisComprasComponent implements OnInit {
       compra.idCompra,
       compra.codCompra,
     );
-    // Fuerza cambio de estado siempre
+
     this.resetConfirmAnular();
+
     setTimeout(() => {
       this.compraAEliminar = compra;
       this.mostrarConfirmAnular = true;
@@ -348,41 +326,41 @@ export class MisComprasComponent implements OnInit {
 
     this.comprasService.anularCompra(this.compraAEliminar.idCompra).subscribe({
       next: (res) => {
-        this.logger.debug(`🔄 [Estado] ${res.message}`);
         if (res?.success) {
           this.notify.success(res.message);
           this.resetConfirmAnular();
-          this.cargarData();
+
+          // 🔥 IMPORTANTE: ahora esto es reactivo
+          this.pagina$.next(this.paginaActual);
+
         } else {
           this.loadingAnular = false;
-          this.notify.warning(res?.message || 'No se pudo anular la compra');
-          this.logger.warn(res?.message || 'No se pudo anular la compra');
+          this.notify.warning(res?.message);
         }
       },
       error: (err) => {
         this.logger.error('❌ Error al anular compra', err);
         this.resetConfirmAnular();
-        this.notify.error(err.error?.message || 'Error inesperado al anular');
+        this.notify.error(err.error?.message);
       },
     });
   }
 
-  /** Mostrar dialogo de confirmación para revertir compra */
   mostrarConfirmacionRevertir(compra: compraView) {
     this.logger.debug(
       '🧨 Solicitud de revertir:',
       compra.idCompra,
       compra.codCompra,
     );
-    // Fuerza cambio de estado siempre
+
     this.resetConfirmRevertir();
+
     setTimeout(() => {
       this.compraARevertir = compra;
       this.mostrarConfirmRevertir = true;
     });
   }
 
-  /** Resetear confirmacion de revertir compra */
   resetConfirmRevertir(): void {
     this.logger.debug('🔁 Reset confirm dialog');
     this.mostrarConfirmRevertir = false;
@@ -390,35 +368,30 @@ export class MisComprasComponent implements OnInit {
     this.loadingRevertir = false;
   }
 
-  /** Revertir compra */
   confirmarRevertirCompra(): void {
     if (!this.compraARevertir) return;
 
     this.loadingRevertir = true;
 
-    this.comprasService
-      .revertirCompra(this.compraARevertir.idCompra)
+    this.comprasService.revertirCompra(this.compraARevertir.idCompra)
       .subscribe({
         next: (res) => {
-          this.logger.debug(`🔄 [Estado] ${res.message}`);
           if (res?.success) {
             this.notify.success(res.message);
             this.resetConfirmRevertir();
-            this.cargarData();
+
+            // 🔥 reactivo
+            this.pagina$.next(this.paginaActual);
+
           } else {
             this.loadingRevertir = false;
-            this.notify.warning(
-              res?.message || 'No se pudo revertir la compra',
-            );
-            this.logger.warn(res?.message || 'No se pudo revertir la compra');
+            this.notify.warning(res?.message);
           }
         },
         error: (err) => {
           this.logger.error('❌ Error al revertir compra', err);
           this.resetConfirmRevertir();
-          this.notify.error(
-            err.error?.message || 'Error inesperado al revertir',
-          );
+          this.notify.error(err.error?.message);
         },
       });
   }

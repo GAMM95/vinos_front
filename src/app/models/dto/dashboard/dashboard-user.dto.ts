@@ -23,6 +23,14 @@ export interface InversionComprasAnualUserDTO {
   totalRecaudado: number;
 }
 
+export interface BalanceNetoMensualUserDTO {
+  mes: string;
+  balanceNeto: number;
+  ingresos: number;
+  egresos: number;
+  reversos: number;
+}
+
 export interface CantidadComprasAnualUserDTO {
   mes: string;
   cantidadCompras: number;

@@ -53,48 +53,59 @@ export class CajaService {
     );
   }
 
-
   /** Listar mis cajas  */
-  listarMisCajas(pagina = 1, limite = 10): Observable<CajaView[]> {
+  listarMisCajas(pagina = 1, limite = 5): Observable<ResponseVO<CajaView[]>> {
     const params = new HttpParams()
       .set('pagina', pagina)
       .set('limite', limite);
 
-    return this.http.get<ResponseVO>(`${this.baseUrl}/mis-cajas`, { params }).pipe(
-      map(resp => resp.data as CajaView[]),
-      tap(data => this.logger.info('Mis cajas cargadas', data)),
+    return this.http.get<ResponseVO<CajaView[]>>(`${this.baseUrl}/mis-cajas`, { params }).pipe(
+      tap(resp => this.logger.info('Mis cajas cargadas', resp)),
       catchError(err => {
         this.logger.error('Error al listar mis cajas', err);
-        return of([]);
+        return of({
+          success: false,
+          message: 'Error al listar mis cajas',
+          data: [],
+          totalRegistros: 0,
+          totalPaginas: 1,
+          pagina,
+          limite
+        });
       })
     );
   }
 
   /** Listar todas las cajas  */
-  listarTotalCajas(pagina = 1, limite = 10): Observable<CajaView[]> {
+  listarTotalCajas(pagina = 1, limite = 5): Observable<ResponseVO<CajaView[]>> {
     const params = new HttpParams()
       .set('pagina', pagina)
       .set('limite', limite);
 
-    return this.http.get<ResponseVO>(this.baseUrl, { params }).pipe(
-      map(resp => resp.data as CajaView[]),
-      tap(data => this.logger.info('Total de cajas cargadas', data)),
+    return this.http.get<ResponseVO<CajaView[]>>(this.baseUrl, { params }).pipe(
+      tap(resp => this.logger.info('Total de cajas cargadas', resp)),
       catchError(err => {
         this.logger.error('Error al listar todas las cajas', err);
-        return of([]);
+        return of({
+          success: false,
+          message: 'Error al listar cajas',
+          data: [],
+          pagina: 1,
+          limite,
+          totalPaginas: 1,
+          totalRegistros: 0
+        });
       })
     );
   }
 
   /** Filtrar mis cajas por rango de fechas  */
-  filtrarMisCajasPorRango(
-    filtros: {
-      fechaInicio: string;
-      fechaFin: string;
-      pagina?: number;
-      limite?: number;
-    }
-  ): Observable<{ cajas: CajaView[]; mensaje: string | null }> {
+  filtrarMisCajasPorRango(filtros: {
+    fechaInicio: string;
+    fechaFin: string;
+    pagina?: number;
+    limite?: number;
+  }): Observable<ResponseVO<CajaView[]>> {
 
     let params = new HttpParams()
       .set('fechaInicio', filtros.fechaInicio)
@@ -103,13 +114,18 @@ export class CajaService {
       .set('limite', filtros.limite ?? 10);
 
     return this.http.get<ResponseVO<CajaView[]>>(`${this.baseUrl}/mis-cajas/filtrar`, { params }).pipe(
-      map(res => ({
-        cajas: res.success ? res.data || [] : [],
-        mensaje: res.success ? null : res.message
-      })),
+      tap(resp => this.logger.info('Mis cajas filtradas', resp)),
       catchError(err => {
         this.logger.error('Error al filtrar mis cajas', err);
-        return of({ cajas: [], mensaje: 'Error al filtrar mis cajas' });
+        return of({
+          success: false,
+          message: 'Error al filtrar mis cajas',
+          data: [],
+          totalRegistros: 0,
+          totalPaginas: 1,
+          pagina: 1,
+          limite: filtros.limite ?? 10
+        });
       })
     );
   }
@@ -123,9 +139,10 @@ export class CajaService {
       pagina?: number;
       limite?: number;
     }
-  ): Observable<{ cajas: CajaView[]; mensaje: string | null }> {
+  ): Observable<ResponseVO<CajaView[]>> {
 
     let params = new HttpParams();
+
     Object.entries(filtros).forEach(([key, value]) => {
       if (value !== null && value !== undefined) {
         params = params.set(key, value.toString());
@@ -133,15 +150,16 @@ export class CajaService {
     });
 
     return this.http.get<ResponseVO<CajaView[]>>(`${this.baseUrl}/filtrar`, { params }).pipe(
-      map(res => {
-        return {
-          cajas: res.success ? res.data || [] : [],
-          mensaje: res.success ? null : res.message
-        };
-      }),
+      tap(resp => this.logger.info('Cajas filtradas', resp)),
       catchError(err => {
         this.logger.error('Error al filtrar cajas', err);
-        return of({ cajas: [], mensaje: 'Error al filtrar cajas' });
+        return of({
+          success: false,
+          message: 'Error al filtrar cajas',
+          data: [],
+          totalPaginas: 1,
+          totalRegistros: 0
+        });
       })
     );
   }

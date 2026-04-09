@@ -1,5 +1,5 @@
 import { BalanceNetoDTO, CantidadComprasMensualDTO, CantidadVentasMensualDTO, LitrosVendidosTotalDTO, StockLitrosAlmacenDTO, StockTotalLitrosSucursalDTO, StockVinoSucursal } from "./dto/dashboard/dashboard-admin.dto";
-import { CantidadComprasAnualUserDTO, CantidadVentasAnualUserDTO, CantidadVentasUserDTO, IngresoVentasAnualUserDTO, IngresoVentasUserDTO, InversionComprasAnualUserDTO, StockUserDTO, VentasLitrosUserDTO, VinoMasVendidoUserDTO } from "./dto/dashboard/dashboard-user.dto";
+import { BalanceNetoMensualUserDTO, CantidadComprasAnualUserDTO, CantidadVentasAnualUserDTO, CantidadVentasUserDTO, IngresoVentasAnualUserDTO, IngresoVentasUserDTO, InversionComprasAnualUserDTO, StockUserDTO, VentasLitrosUserDTO, VinoMasVendidoUserDTO } from "./dto/dashboard/dashboard-user.dto";
 
 
 
@@ -10,6 +10,7 @@ export interface DashboardUser {
   litros: VentasLitrosUserDTO;
   ingresoVentasAnuales: IngresoVentasAnualUserDTO[];
   inversionComprasAnuales: InversionComprasAnualUserDTO[];
+    balanceNetoMensuales: BalanceNetoMensualUserDTO[];
   cantidadComprasAnuales: CantidadComprasAnualUserDTO[];
   cantidadVentasAnuales: CantidadVentasAnualUserDTO[];
   stock: StockUserDTO[];

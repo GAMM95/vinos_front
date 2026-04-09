@@ -1,4 +1,4 @@
-import { Component, OnInit, Type, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, Type, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import {
@@ -36,11 +36,13 @@ import { OrigenVino } from '../../../models/enum/origenVino';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, Observable, startWith, switchMap } from 'rxjs';
 import { Router } from '@angular/router';
 import { CarritoFormComponent } from './carrito-form/carrito-form.component';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { ComprasService } from '../../../services/logistica/compras/compras.service';
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
+
 @Component({
   selector: 'app-registrar-compra',
   standalone: true,
@@ -114,17 +116,26 @@ export class RegistrarCompraComponent implements OnInit {
   @ViewChild(CarritoFormComponent)
   carritoFormComponent!: CarritoFormComponent;
 
+  private websocketService = inject(WebsocketService);
+  private refresh$ = new Observable<void>;
+
   constructor(
     private logger: LoggerService,
     private comboService: ComboService,
     private vinoService: VinoService,
     private router: Router,
     private compraService: ComprasService,
-  ) {}
+  ) {
+    this.websocketService.connect();
+    this.refresh$ = this.websocketService.compras$.pipe(
+      map(() => void 0)
+    );
+  }
 
   ngOnInit(): void {
     this.cargarFiltros();
-    this.cargarVinosParaCompraPaginado();
+    // this.cargarVinosParaCompraPaginado();
+    this.initStreams();
     this.suscribirseCarrito();
 
     // Auto-filtrado al escribir
@@ -144,6 +155,53 @@ export class RegistrarCompraComponent implements OnInit {
     });
   }
 
+
+  private initStreams(): void {
+    this.logger.info('📡 Suscribiendo streams de compras');
+    this.refresh$.pipe(
+      startWith(void 0),
+      switchMap(() => {
+        this.loading = true;
+        const filtros = this.construirFiltros();
+
+        const hayFiltros =
+          filtros.nombre ||
+          filtros.categorias ||
+          filtros.presentaciones ||
+          filtros.proveedores ||
+          filtros.tiposVino ||
+          filtros.origenVino;
+
+        if (!hayFiltros) {
+          return this.vinoService.listarVinosParaCompraPaginados(this.paginaActual, this.limite);
+        }
+
+        return this.vinoService.filtrarVinosParaCompraPaginados(filtros, this.paginaActual, this.limite);
+      }),
+    ).subscribe({
+      next: (res) => {
+        this.vinosParaCompra = res.items;
+        this.totalPaginas = res.totalPaginas;
+        this.totalRegistros = res.total;
+        this.paginaActual = res.paginaActual;
+        this.loading = false;
+
+        this.logger.info(
+          `✅ Página ${res.paginaActual} de ${res.totalPaginas}, ${res.items.length} resultados filtrados`,
+        );
+      },
+      error: (err) => {
+        this.loading = false;
+        this.logger.error('❌ Error al filtrar vinos para compra', err);
+      },
+    });
+
+    // Log WebSocket
+    this.websocketService.mercaderia$.subscribe(() => {
+      this.logger.info('🔄 Evento mercadería recibido → refrescando datos');
+    });
+  }
+  
   /** Log estado de filtros */
   private logEstadoFiltros(origen: string) {
     const estado = {

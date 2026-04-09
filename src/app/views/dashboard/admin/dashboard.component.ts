@@ -45,12 +45,12 @@ export class DashboardComponent {
   private refresh$ = new BehaviorSubject<void>(undefined);
 
   // ⚠️ STREAM PRINCIPAL (definido una sola vez correctamente)
-  dashboard$: Observable<DashboardAdmin | null> = this.refresh$.pipe(
-    startWith(void 0),
-    switchMap(() => this.dashboardService.obtenerDashboardAdmin()),
-    shareReplay(1)
-  );
-
+  dashboard$: Observable<DashboardAdmin | null> =
+    this.websocketService.refreshDashboard$.pipe(
+      startWith(void 0),
+      switchMap(() => this.dashboardService.obtenerDashboardAdmin()),
+      shareReplay(1)
+    );
   // Data
   stockADistribuir$!: Observable<StockLitrosAlmacenDTO | null>;
   litrosVendidos$!: Observable<LitrosVendidosTotalDTO | null>;
@@ -62,21 +62,10 @@ export class DashboardComponent {
   public balanceNetoChart$!: Observable<IChartProps>;
 
   constructor() {
-    // Inicializar streams primero
-    this.initStreams();
-
     // 🔌 Conexión WebSocket
     this.websocketService.connect();
-
-    // 📡 Reacción a eventos del backend
-    const wsDashboard$ = this.websocketService.refreshDashboard$.pipe(
-      startWith(void 0),
-      switchMap(() => this.dashboardService.obtenerDashboardAdmin()),
-      shareReplay(1)
-    );
-
-    // Reemplazar flujo principal por el del websocket
-    this.dashboard$ = wsDashboard$;
+    // Inicializar streams primero
+    this.initStreams();
   }
 
   // Dashboard

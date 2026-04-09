@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, inject, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
@@ -16,6 +16,8 @@ import { UsuarioCbo } from '../../../models/dto/dropdowns/usuarioCbo';
 import { ComboService } from '../../../services/combos/combo.service';
 import { DetalleMovimientosComponent } from '../mis-cajas/detalle-movimientos/detalle-movimientos.component';
 import { Caja } from '../../../models/caja';
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
+import { map, startWith, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-consultar-cajas',
@@ -50,53 +52,53 @@ export class ConsultarCajasComponent {
   cajaSeleccionada: Caja | null = null;
   cajaMovimiento: CajaView | null = null;
 
-  // UI state
   loading = false;
   errorMessage: string | null = null;
-  totalRegistros = 0;
 
-  // Datos
+  totalRegistros = 0;
+  totalPaginas = 1;
+
   listaCajas: CajaView[] = [];
   filtroFechasForm!: FormGroup;
   usuarios: UsuarioCbo[] = [];
 
-  // Enums / estilos
   estadoBadgeClass = ESTADO_CAJA_BADGE_CLASS;
   EstadoCajaLabel = ESTADO_CAJA_LABEL;
 
-  // Paginacion
   paginaActual = 1;
-  limite = 10;
-  totalPaginas = 1;
-  maxPaginasVisibles = 5;
+  limite = 5;
+  maxPaginasVisibles = 3;
 
-  // Filtros
   idUsuarioSeleccionado: number | '' = '';
   fechaInicio?: string;
   fechaFin?: string;
   filtroAplicado = false;
 
-  // Modal
   modalMovimientosView = false;
 
   @ViewChild(DetalleMovimientosComponent) modalDetalleMovimientos!: DetalleMovimientosComponent;
 
-  /** Constructor */
-  constructor(private cajaService: CajaService,
+  private webSocketService = inject(WebsocketService);
+
+  private refresh$ = this.webSocketService.caja$.pipe(
+    map(() => void 0)
+  );
+
+  constructor(
+    private cajaService: CajaService,
     private logger: LoggerService,
     private notify: NotificationService,
     private comboService: ComboService,
     private fb: FormBuilder,
   ) { }
 
-  /** Ciclo de vida */
   ngOnInit(): void {
     this.initFiltroFechas();
-    this.cargarTodasLasCajas();
+    this.webSocketService.connect();
+    this.initStreams();
     this.cargarUsuarios();
   }
 
-  /** Cargar usuarios en combo */
   private cargarUsuarios(): void {
     this.comboService.listarComboUsuarios().subscribe({
       next: data => this.usuarios = data,
@@ -107,17 +109,65 @@ export class ConsultarCajasComponent {
     });
   }
 
-  /** Cargar todas las cajas */
-  cargarTodasLasCajas(pagina = 1, limite = 10): void {
+  private initStreams(): void {
+    this.logger.info('📡 Suscribiendo stream de cajas');
+
+    this.refresh$
+      .pipe(
+        startWith(void 0),
+        switchMap(() => {
+
+          if (this.filtroAplicado) {
+            const { idUsuario, fechaInicio, fechaFin } = this.filtroFechasForm.value;
+
+            return this.cajaService.filtrarCajasPorUsuarioORango({
+              idUsuario: idUsuario ? Number(idUsuario) : undefined,
+              fechaInicio: fechaInicio || undefined,
+              fechaFin: fechaFin || undefined,
+              pagina: this.paginaActual,
+              limite: this.limite,
+            });
+          }
+
+          return this.cajaService.listarTotalCajas(this.paginaActual, this.limite);
+        })
+      )
+      .subscribe({
+        next: (resp: any) => {
+
+          if (this.filtroAplicado) {
+            if (resp.mensaje) {
+              this.listaCajas = [];
+              this.totalRegistros = 0;
+              this.totalPaginas = 1;
+            } else {
+              this.listaCajas = this.normalizarLista(resp.data ?? []);
+              this.totalRegistros = resp.totalRegistros ?? 0;
+              this.totalPaginas = resp.totalPaginas ?? 1;
+            }
+          } else {
+            this.listaCajas = this.normalizarLista(resp.data ?? []);
+            this.totalRegistros = resp.totalRegistros ?? 0;
+            this.totalPaginas = resp.totalPaginas ?? 1;
+          }
+
+          this.logger.info('✅ Cajas actualizadas en tiempo real');
+        },
+        error: (err) => {
+          this.logger.error('❌ Error en stream de cajas', err);
+        }
+      });
+  }
+
+  cargarTodasLasCajas(pagina = 1, limite = 5): void {
     this.loading = true;
     this.errorMessage = null;
 
-    this.logger.info('📦 Cargando todas las cajas', { pagina, limite });
-
     this.cajaService.listarTotalCajas(pagina, limite).subscribe({
-      next: data => {
-        this.listaCajas = this.normalizarLista(data);
-        this.totalRegistros = data.length;
+      next: resp => {
+        this.listaCajas = this.normalizarLista(resp.data ?? []);
+        this.totalRegistros = resp.totalRegistros ?? 0;
+        this.totalPaginas = resp.totalPaginas ?? 1;
         this.loading = false;
 
         this.logger.info('✅ Cajas cargadas correctamente', this.listaCajas);
@@ -130,7 +180,6 @@ export class ConsultarCajasComponent {
     });
   }
 
-  /** Filtros */
   private filtrarCajas(filtros: {
     idUsuario?: number;
     fechaInicio?: string;
@@ -141,7 +190,6 @@ export class ConsultarCajasComponent {
 
     const { idUsuario, fechaInicio, fechaFin } = filtros;
 
-    // Al menos un filtro debe estar presente
     if (!idUsuario && !fechaInicio && !fechaFin) {
       this.notify.warning('Seleccione al menos un filtro para filtrar las cajas.');
       return;
@@ -150,39 +198,43 @@ export class ConsultarCajasComponent {
     this.loading = true;
     this.listaCajas = [];
     this.totalRegistros = 0;
+    this.totalPaginas = 1;
     this.filtroAplicado = true;
     this.paginaActual = filtros.pagina ?? 1;
-
-    this.logger.info('🔎 Filtrando cajas', filtros);
 
     this.cajaService.filtrarCajasPorUsuarioORango(filtros).subscribe({
       next: resp => {
 
-        if (resp.mensaje) {
-          // Mensaje funcional del backend
-          this.notify.warning(resp.mensaje);
+        if (!resp.success) {
+          // 👇 mensaje real del backend
+          this.notify.warning(resp.message);
+
           this.listaCajas = [];
           this.totalRegistros = 0;
+          this.totalPaginas = 1;
         } else {
-          // Datos válidos
-          this.listaCajas = this.normalizarLista(resp.cajas);
-          this.totalRegistros = resp.cajas.length;
+          this.listaCajas = this.normalizarLista(resp.data ?? []);
+          this.totalRegistros = resp.totalRegistros ?? 0;
+          this.totalPaginas = resp.totalPaginas ?? 1;
         }
 
         this.loading = false;
-        this.logger.info('✅ Resultado de filtros', this.listaCajas);
       },
       error: err => {
         this.logger.error('❌ Error al filtrar cajas', err);
-        this.notify.error(err.error?.message || 'Ocurrió un error inesperado al filtrar cajas');
+
+        this.notify.error(
+          err.error?.message || 'Ocurrió un error inesperado al filtrar cajas'
+        );
+
         this.listaCajas = [];
         this.totalRegistros = 0;
+        this.totalPaginas = 1;
         this.loading = false;
       }
     });
   }
 
-  /** Filtrar cajas por usuario y/o rango (Admin) */
   aplicarFiltroFechas(): void {
     const { idUsuario, fechaInicio, fechaFin } = this.filtroFechasForm.value;
 
@@ -195,8 +247,6 @@ export class ConsultarCajasComponent {
     });
   }
 
-  /** Filtros */
-  // Inicializar el filtro de fechas
   private initFiltroFechas(): void {
     this.filtroFechasForm = this.fb.group({
       idUsuario: [''],
@@ -209,32 +259,27 @@ export class ConsultarCajasComponent {
     });
   }
 
-  /** Limpiar filtros */
   limpiarFiltros(): void {
-    this.logger.debug('🧹 Limpiando filtros');
     this.filtroFechasForm.reset({
       idUsuario: '',
       fechaInicio: '',
       fechaFin: '',
-    }); this.paginaActual = 1;
+    });
+
+    this.paginaActual = 1;
     this.filtroAplicado = false;
     this.cargarTodasLasCajas(1, this.limite);
   }
 
-  /** Abrir modal de movimientos */
   visualizarMovimientos(caja: CajaView): void {
-    this.logger.debug(`🔎 Detalle movimientos de caja ${caja.codCaja}`);
     this.cajaMovimiento = caja;
-    this.modalMovimientosView = true; // esto activa el modal
-    // detalleMovimientosComponent se carga automáticamente vía ngOnChanges
+    this.modalMovimientosView = true;
   }
 
   cerrarModalMovimientos() {
-    this.logger.debug('🔎 Cerrando modal de detalle de movimientos');
     this.modalMovimientosView = false;
   }
 
-  /** Helpers */
   normalizarEstado(estado: string): EstadoCaja {
     return estado.toUpperCase() as EstadoCaja;
   }
@@ -246,7 +291,6 @@ export class ConsultarCajasComponent {
     }));
   }
 
-  /** Cambia la pagina actual */
   cambiarPagina(pagina: number): void {
     if (pagina < 1 || pagina > this.totalPaginas) return;
 
@@ -267,7 +311,6 @@ export class ConsultarCajasComponent {
     }
   }
 
-  /** Verificar cualquier cambio en los filtros */
   onFiltroChange() {
     const cambio =
       this.filtrosAplicados.idUsuario !== this.idUsuarioSeleccionado ||
@@ -284,5 +327,4 @@ export class ConsultarCajasComponent {
     fechaInicio: null as string | null,
     fechaFin: null as string | null,
   };
-
 }

@@ -1,91 +1,113 @@
 <c-row class="g-3 mb-3 align-items-stretch">
 
   <!-- 🟦 IZQUIERDA -->
-  <c-col class="col-12 col-md-5 col-xl-4 h-100">
+  <c-col class="col-12 col-md-5 col-xl-4 d-flex flex-column">
 
-    <c-row class="g-3 h-100">
+    <c-row class="g-3 flex-grow-1 d-flex flex-column">
 
-      <!-- Grafica de Stock en cada sucursal -->
+      <!-- 📊 STOCK -->
       <c-col class="col-12">
         <c-card class="h-100">
           <c-card-body>
             <h5 class="fw-semibold">Stock de vinos</h5>
-            <c-chart *ngIf="stockChart$ | async as chart" [data]="chart.data" [options]="chart.options"
+
+            <c-chart 
+              *ngIf="stockChart$ | async as chart" 
+              [data]="chart.data" 
+              [options]="chart.options"
               [type]="chart.type">
             </c-chart>
+
           </c-card-body>
         </c-card>
       </c-col>
 
-      <!-- KPIs -->
-      <c-col class="col-6">
-        <c-card class="h-100">
-          <c-card-body class="d-flex flex-column justify-content-between">
-            <div class="d-flex justify-content-between align-items-center">
-              <h6 class="text-body-secondary mb-0">Stock </h6>
-              <div class="bg-primary bg-opacity-25 text-primary rounded p-2">
-                <img src="assets/icons/wine.svg" width="22" height="22" />
-              </div>
-            </div>
+      <!-- 📦 KPIs -->
+      <c-col class="col-12 flex-grow-1 d-flex">
 
-            <div class="mt-2">
-              <div class="d-flex align-items-baseline gap-2">
-                <div class="fs-4 fw-semibold text-success">
-                  {{ totalStock$ | async | number:'1.0-2' }}
+        <c-row class="g-3 flex-grow-1 w-100">
+
+          <!-- STOCK KPI -->
+          <c-col class="col-6 d-flex">
+            <c-card class="w-100 h-100">
+              <c-card-body class="d-flex flex-column justify-content-between">
+
+                <div class="d-flex justify-content-between align-items-center">
+                  <h6 class="text-body-secondary mb-0">Stock</h6>
+                  <div class="bg-primary bg-opacity-25 text-primary rounded p-2">
+                    <img src="assets/icons/wine.svg" width="22" height="22" />
+                  </div>
                 </div>
-                <div class="text-medium-emphasis"> litros disponibles</div>
-              </div>
-            </div>
-          </c-card-body>
-        </c-card>
-      </c-col>
 
-      <c-col class="col-6">
-        <c-card class="h-100">
-          <c-card-body class="d-flex flex-column justify-content-between">
-
-            <div class="d-flex justify-content-between align-items-center">
-              <h6 class="text-body-secondary mb-0">Vino más vendido</h6>
-              <div class="bg-success bg-opacity-25 text-success rounded p-2">
-                <svg cIcon name="cilCart"></svg>
-              </div>
-            </div>
-
-            <div class="mt-2">
-              <div class="d-flex align-items-baseline gap-2">
-                <div class="fs-5 fw-semibold text-success">
-                  {{ (vinoMasVendido$ | async)?.nombreVino || '—' }}
+                <div class="mt-2 d-flex align-items-baseline gap-2">
+                  <div class="fs-4 fw-semibold text-success">
+                    {{ totalStock$ | async | number:'1.0-2' }}
+                  </div>
+                  <div class="text-medium-emphasis">litros disponibles</div>
                 </div>
-              </div>
 
-              <div class="d-flex align-items-baseline gap-2">
-                <div class="fs-4 fw-semibold text-medium-emphasis">
-                  {{ (vinoMasVendido$ | async)?.totalVendido ?? 0 | number:'1.0-2' }}
+              </c-card-body>
+            </c-card>
+          </c-col>
+
+          <!-- VINO MÁS VENDIDO KPI -->
+          <c-col class="col-6 d-flex">
+            <c-card class="w-100 h-100">
+              <c-card-body class="d-flex flex-column justify-content-between">
+
+                <div class="d-flex justify-content-between align-items-center">
+                  <h6 class="text-body-secondary mb-0">Vino más vendido</h6>
+                  <div class="bg-success bg-opacity-25 text-success rounded p-2">
+                    <svg cIcon name="cilCart"></svg>
+                  </div>
                 </div>
-                <div class="text-medium-emphasis"> litros vendidos </div>
-              </div>
-            </div>
 
-          </c-card-body>
-        </c-card>
+                <div class="mt-2">
+                  <div class="fs-5 fw-semibold text-success">
+                    {{ (vinoMasVendido$ | async)?.nombreVino || '—' }}
+                  </div>
+
+                  <div class="d-flex align-items-baseline gap-2">
+                    <div class="fs-4 fw-semibold text-medium-emphasis">
+                      {{ (vinoMasVendido$ | async)?.totalVendido ?? 0 | number:'1.0-2' }}
+                    </div>
+                    <div class="text-medium-emphasis">litros vendidos</div>
+                  </div>
+                </div>
+
+              </c-card-body>
+            </c-card>
+          </c-col>
+
+        </c-row>
+
       </c-col>
 
     </c-row>
+
   </c-col>
 
   <!-- 📊 DERECHA -->
-  <c-col class="col-12 col-md-6 col-xl-8 h-100">
-    <c-card class="card mb-4 h-100">
-      <c-card-body class="p-4">
+  <c-col class="col-12 col-md-7 col-xl-8 d-flex">
+
+    <c-card class="w-100 h-100">
+      <c-card-body class="p-4 d-flex flex-column">
 
         <h5 class="card-title fs-4 fw-semibold">Movimientos</h5>
+
         <h6 class="card-subtitle text-body-secondary">
           {{ rangoFechas | titlecase }}
         </h6>
 
-        <c-chart *ngIf="movimientosChart$ | async as chart" [data]="chart.data" [options]="chart.options"
-          [type]="chart.type" height="300" class="mt-4 w-100">
-        </c-chart>
+        <div class="flex-grow-1 mt-4">
+          <c-chart 
+            *ngIf="movimientosChart$ | async as chart" 
+            [data]="chart.data" 
+            [options]="chart.options"
+            [type]="chart.type"
+            class="w-100 h-100">
+          </c-chart>
+        </div>
 
       </c-card-body>
     </c-card>

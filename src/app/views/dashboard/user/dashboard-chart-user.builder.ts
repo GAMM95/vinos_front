@@ -1,4 +1,4 @@
-import { CantidadComprasAnualUserDTO, CantidadVentasAnualUserDTO, IngresoVentasAnualUserDTO, InversionComprasAnualUserDTO, StockUserDTO } from "../../../models/dto/dashboard/dashboard-user.dto";
+import { BalanceNetoMensualUserDTO, CantidadComprasAnualUserDTO, CantidadVentasAnualUserDTO, IngresoVentasAnualUserDTO, InversionComprasAnualUserDTO, StockUserDTO } from "../../../models/dto/dashboard/dashboard-user.dto";
 import { IChartProps } from "../dashboard-charts-data";
 
 export class DashboardChartUserBuilder {
@@ -20,12 +20,24 @@ export class DashboardChartUserBuilder {
   // 📊 MOVIMIENTOS (BAR)
   // =============================
   static buildMovimientosChart(
-    ventas: IngresoVentasAnualUserDTO[],
     cantCompras: CantidadComprasAnualUserDTO[],
     cantVentas: CantidadVentasAnualUserDTO[]
   ): IChartProps {
 
-    const labels = this.buildLabels(ventas);
+    const allMonths = Array.from(new Set([
+      ...cantCompras.map(c => c.mes),
+      ...cantVentas.map(v => v.mes),
+    ])).sort();
+
+    const labels = allMonths.map(m => {
+      const [year, month] = m.split('-').map(Number);
+      const date = new Date(year, month - 1, 1);
+
+      return date.toLocaleDateString('es-PE', {
+        month: 'short',
+        year: '2-digit'
+      });
+    });
 
     const mapCompras = new Map(
       cantCompras.map(c => [c.mes, c.cantidadCompras])
@@ -42,29 +54,43 @@ export class DashboardChartUserBuilder {
         datasets: [
           {
             label: 'Compras',
-            data: ventas.map(v => mapCompras.get(v.mes) ?? 0),
-            backgroundColor: 'rgba(255, 99, 132, 0.5)'
+            data: allMonths.map(m => mapCompras.get(m) ?? 0),
           },
           {
             label: 'Ventas',
-            data: ventas.map(v => mapVentas.get(v.mes) ?? 0),
-            backgroundColor: 'rgba(54, 162, 235, 0.5)'
+            data: allMonths.map(m => mapVentas.get(m) ?? 0),
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+
         plugins: {
-          legend: { display: true }
+          legend: {
+            display: true,
+            position: 'top'
+          },
+          tooltip: {
+            mode: 'index',
+            intersect: false
+          }
         },
+
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+
         scales: {
           x: {
-            display: true,
+            stacked: false,
             grid: { display: false }
           },
           y: {
             beginAtZero: true,
+            grid: {
+            },
             ticks: {
               precision: 0
             }
@@ -78,33 +104,6 @@ export class DashboardChartUserBuilder {
   // 📈 STOCK (DONA)
   // =============================
   static buildStockPieChart(stock: StockUserDTO[]): IChartProps {
-
-    // ✅ caso sin data
-    if (!stock || stock.length === 0) {
-      return {
-        type: 'doughnut',
-        data: {
-          labels: ['Sin datos'],
-          datasets: [
-            {
-              data: [1],
-              backgroundColor: ['#e0e0e0']
-            }
-          ]
-        },
-        options: {
-          plugins: {
-            legend: {
-              display: false
-            },
-            tooltip: {
-              enabled: false
-            }
-          }
-        }
-      };
-    }
-
     const labels = stock.map(s =>
       `${s.nombreVino} - ${s.estado}`
     );
@@ -138,7 +137,7 @@ export class DashboardChartUserBuilder {
                 const total = ctx.dataset.data.reduce((a: number, b: number) => a + b, 0);
                 const value = ctx.parsed;
                 const percentage = ((value / total) * 100).toFixed(1);
-                return `${ctx.label}: ${value} L (${percentage}%)`;
+                return `Stock: ${value} L (${percentage}%)`;
               }
             }
           }
@@ -296,53 +295,72 @@ export class DashboardChartUserBuilder {
   }
 
   // 📈 Ganancia neta
-  static buildGananciaNetaChart(ventas: IngresoVentasAnualUserDTO[]): IChartProps {
-    const labels = this.buildLabels(ventas);
-
+  static buildBalanceNetoChart(balance: BalanceNetoMensualUserDTO[]): IChartProps {
+    const labels = this.buildLabels(balance);
+    const data = balance.map(b => b.balanceNeto);
     return {
       type: 'line',
       data: {
         labels,
         datasets: [
           {
-            data: ventas.map(v => v.totalRecaudado),
-            borderColor: 'rgba(255,255,255,.55)',
-            pointBackgroundColor: 'rgba(255,255,255,.55)',
-            pointRadius: 0,
-            borderWidth: 2,
+            label: 'Balance Neto',
+            data,
+            borderColor: '#727ebd',
+            backgroundColor: 'rgba(30, 104, 138, 0.12)',
+            fill: {
+              target: 'origin'
+            },
+
             tension: 0.4,
-            fill: true
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            borderWidth: 2
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+
         plugins: {
-          legend: { display: false }
-        },
-        scales: {
-          x: { grid: { display: false } },
-          y: {
-            beginAtZero: true,
-            ticks: {
-              precision: 0
+          legend: {
+            display: false // elimina la leyenda
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx: any) => `S/ ${ctx.parsed.y.toFixed(2)}`
             }
           }
         },
-        elements: {
-          line: {
-            borderWidth: 1,
-            tension: 0.4
+
+        scales: {
+          x: {
+            display: false, // sin fechas
+            grid: { display: false }
           },
-          point: {
-            radius: 0
+          y: {
+            display: true,
+            beginAtZero: true,
+
+            grid: {
+              drawTicks: false,
+              color: (ctx: any) =>
+                ctx.tick.value === 0 ? '#000' : 'transparent',
+              lineWidth: (ctx: any) =>
+                ctx.tick.value === 0 ? 2 : 1
+            },
+
+            ticks: {
+              callback: (value: any) => {
+                return value === 0 ? '0' : ''; // solo muestra el 0 del eje y
+              }
+            }
           }
         }
       }
     };
   }
-
 
   private emptyChart(type: any): IChartProps {
     return {
@@ -352,7 +370,7 @@ export class DashboardChartUserBuilder {
         datasets: [
           {
             data: [1],
-            backgroundColor: 'rgba(200,200,200,0.3)'
+            backgroundColor: 'rgba(200,200,200,0.3)',
           }
         ]
       },

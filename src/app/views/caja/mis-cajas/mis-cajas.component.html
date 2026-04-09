@@ -138,11 +138,13 @@
               <td class="text-center text-muted">{{ i + 1 }}</td>
               <td class="text-center">{{ cajas.codCaja }}</td>
               <td class="text-center">
-                {{ cajas.fechaApertura | date:'dd MMM yyyy HH:mm' }}
+                <span>{{ cajas.fechaApertura | date:'dd MMM yyyy' }}</span>,
+                <small>{{ cajas.fechaApertura | date:'HH:mm' }}</small>
               </td>
               <td class="text-center">
                 @if (cajas.fechaCierre) {
-                {{ cajas.fechaCierre | date:'dd MMM yyyy HH:mm' }}
+                <span>{{ cajas.fechaCierre | date:'dd MMM yyyy' }}</span>, 
+                <small>{{ cajas.fechaCierre | date:'HH:mm' }}</small>
                 } @else {
                 <span class="text-muted">—</span>
                 }

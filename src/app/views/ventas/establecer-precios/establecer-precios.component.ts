@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { ButtonDirective, CardBodyComponent, CardComponent, CardHeaderComponent, ModalBodyComponent, ModalComponent, ModalFooterComponent, ModalHeaderComponent, TableDirective, TooltipDirective } from '@coreui/angular';
@@ -12,10 +12,11 @@ import { LoginService } from '../../../auth/services/login/login.service';
 import { PrecioView } from '../../../models/dto/views/PrecioView';
 import { PreciosService } from '../../../services/ventas/precios/precios.service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, startWith, switchMap } from 'rxjs';
 import { HistorialComponent } from './historial/historial.component';
 import { FormAsignarPrecioComponent } from './form-asignar-precio/form-asignar-precio.component';
 import { Precio } from '../../../models/precio';
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
 
 @Component({
   selector: 'app-establecer-precios',
@@ -59,6 +60,11 @@ export class EstablecerPreciosComponent {
   vinoSeleccionado: PrecioView | null = null;
   modalAsignacionPrecio = false;
 
+  private websocketService = inject(WebsocketService);
+  private refresh$ = this.websocketService.precio$.pipe(
+    map(() => void 0)
+  );
+
   /* Constructor */
   constructor(
     private logger: LoggerService,
@@ -70,7 +76,10 @@ export class EstablecerPreciosComponent {
   /* Cargar productos */
   ngOnInit(): void {
     this.validarRol();
-    this.cargarPrecios();
+    // this.cargarPrecios();
+    this.websocketService.connect();
+    this.initStreams();
+
     this.searchControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged())
       .subscribe(nombre => {
@@ -92,6 +101,35 @@ export class EstablecerPreciosComponent {
   private validarRol(): void {
     this.isAdmin = this.loginService.esAdministrador();
     this.logger.info(`🔐 Usuario administrador: ${this.isAdmin}`);
+  }
+
+  private initStreams(): void {
+    this.logger.info('📡 Suscribiendo streams de precios');
+
+    this.refresh$
+      .pipe(
+        startWith(void 0), // 👈 carga inicial
+        switchMap(() => {
+          this.logger.info('🔄 Recargando precios por stream');
+
+          return this.isAdmin
+            ? this.preciosService.listarTotalPreciosStock()
+            : this.preciosService.listarPreciosMiSucursal();
+        })
+      )
+      .subscribe({
+        next: (data: PrecioView[]) => {
+          this.productosStock = data;
+          this.totalRegistros = data.length;
+
+          if (this.isAdmin) {
+            this.agruparPorSucursal(data);
+          }
+        },
+        error: (err) => {
+          this.logger.error('❌ Error en stream de precios', err);
+        }
+      });
   }
 
   /* cargar productos */

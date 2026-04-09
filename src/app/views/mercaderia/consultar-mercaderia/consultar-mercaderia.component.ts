@@ -19,7 +19,7 @@ import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from '../../..
 import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
 
 // RxJS
-import { Observable, switchMap, startWith } from 'rxjs';
+import { Observable, switchMap, startWith, map } from 'rxjs';
 
 @Component({
   selector: 'app-consultar-mercaderia',
@@ -90,7 +90,9 @@ export class ConsultarMercaderiaComponent implements OnInit {
     this.websocketService.connect();
 
     // stream de refresh desde websocket
-    this.refresh$ = this.websocketService.mercaderia$;
+    this.refresh$ = this.websocketService.mercaderia$.pipe(
+      map(() => void 0)
+    );
   }
 
   ngOnInit(): void {
