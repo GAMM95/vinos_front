@@ -15,6 +15,8 @@ import { iconSubset } from '../assets/icons/icon-subset';
 import { IdleService } from './core/services/idle.service';
 import { ComprasService } from './services/logistica/compras/compras.service';
 import { LoginService } from './auth/services/login/login.service';
+import { WebsocketService } from './core/services/websocket/websotcket.service';
+import { NotificacionService } from './services/notificaciones/notificacion.service';
 
 @Component({
   selector: 'app-root',
@@ -34,8 +36,9 @@ export class AppComponent implements OnInit {
 
   readonly #comprasService = inject(ComprasService);
   readonly #loginService = inject(LoginService);
-
+  readonly #websocketService = inject(WebsocketService);
   readonly #idleService = inject(IdleService);
+  readonly #notificacionService = inject(NotificacionService);
 
   constructor() {
     this.#titleService.setTitle(this.title);
@@ -51,7 +54,10 @@ export class AppComponent implements OnInit {
     // 🔐 Si hay sesión válida, restaurar carrito
     if (this.#loginService.estaLogeado()) {
       this.#comprasService.actualizarCarrito();
+      this.#notificacionService.cargarNotificaciones();
     }
+    
+    this.#websocketService.connect();
     
     this.#router.events
       .pipe(takeUntilDestroyed(this.#destroyRef))

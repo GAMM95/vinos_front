@@ -1,11 +1,7 @@
 <!-- Panel informativo -->
-<app-data-state-panel
-  [loading]="loading"
-  [totalItems]="totalRegistros"
-  [error]="errorMessage"
+<app-data-state-panel [loading]="loading" [totalItems]="totalRegistros" [error]="errorMessage"
   infoText="Consulta el stock total de vino disponible en cada sucursal y accede al detalle de productos almacenados."
-  emptyText="No hay stock registrado en las sucursales."
-  emptyImage="./assets/images/warn.png">
+  emptyText="No hay stock registrado en las sucursales." emptyImage="./assets/images/warn.png">
 </app-data-state-panel>
 
 <!-- Modal -->
@@ -15,9 +11,7 @@
   </c-modal-header>
 
   <c-modal-body>
-    <app-form-detalle-stock
-      [stock]="sucursalSeleccionada"
-      (close)="cerrarModalDetalleStock()">
+    <app-form-detalle-stock [stock]="sucursalSeleccionada" (close)="cerrarModalDetalleStock()">
     </app-form-detalle-stock>
   </c-modal-body>
 
@@ -31,82 +25,78 @@
 <!-- CONTENIDO -->
 <div class="container mt-4">
 
-  <div class="row g-3 justify-content-center mb-3">
+  <c-row class="g-3 justify-content-center mb-3">
 
     <ng-container *ngIf="sucursales.length > 0; else emptySucursales">
 
-      <!-- CARDS DE SUCURSAL -->
-      <div *ngFor="let sucursal of sucursales" class="col-md-4 col-sm-6">
+      <!-- CARDS -->
+      <c-col *ngFor="let sucursal of sucursales" xs="12" md="4">
+
         <c-card class="h-100 shadow-sm border rounded-3 bg-body-tertiary">
 
+          <!-- HEADER -->
           <c-card-header class="text-center">
             <strong>{{ sucursal.sucursal }}</strong>
           </c-card-header>
 
-          <c-card-body class="d-flex flex-column justify-content-between">
+          <!-- BODY -->
+          <c-card-body class="d-flex flex-column gap-3">
 
+            <!-- STOCK -->
             <ng-container *ngIf="sucursal.totalLitros > 0; else sinStock">
-              <p class="text-center h2 py-4">
+              <p class="text-center h2">
                 Stock: <strong>{{ sucursal.totalLitros }}</strong> litros
               </p>
             </ng-container>
 
             <ng-template #sinStock>
-              <app-empty-results [visible]="true"
-                text="No hay stock disponible en esta sucursal.">
+              <app-empty-results [visible]="true" text="No hay stock disponible en esta sucursal.">
               </app-empty-results>
             </ng-template>
 
-            <div class="d-flex justify-content-center">
-              <button cButton color="light"
-                (click)="mostrarModalDetalleStock(sucursal)">
+            <!-- CHART / SPINNER -->
+            <div *ngIf="chartsMap.get(sucursal.sucursal) as chart">
+
+              <ng-container *ngIf="!chartsLoadingMap[sucursal.sucursal]; else loadingChart">
+
+                <h6 class="fw-semibold mb-2 text-center">
+                  Distribución
+                </h6>
+
+                <c-chart [data]="chart.data" [options]="chart.options" [type]="chart.type" height="220">
+                </c-chart>
+
+              </ng-container>
+
+              <ng-template #loadingChart>
+                <app-loading-spinner [visible]="true" text="Cargando gráfica...">
+                </app-loading-spinner>
+              </ng-template>
+
+            </div>
+
+            <!-- BOTÓN -->
+            <div class="d-flex justify-content-center mt-auto">
+              <button cButton color="light" (click)="mostrarModalDetalleStock(sucursal)">
                 Ver detalle
               </button>
             </div>
 
           </c-card-body>
         </c-card>
-      </div>
 
-      <!-- 🔥 GRAFICAS REACTIVAS -->
-      <!-- <c-col class="col-12 col-md-7 col-xl-8">
-        <c-row class="g-3">
-
-          <c-col
-            *ngFor="let item of stockVinosSucursalCharts$ | async"
-            class="col-12 col-md-6">
-
-            <c-card class="h-100">
-              <c-card-body>
-                <h6 class="fw-semibold mb-2">
-                  {{ item.sucursal }}
-                </h6>
-
-                <c-chart
-                  [data]="item.chart.data"
-                  [options]="item.chart.options"
-                  [type]="item.chart.type"
-                  height="240">
-                </c-chart>
-
-              </c-card-body>
-            </c-card>
-
-          </c-col>
-
-        </c-row>
-      </c-col> -->
+      </c-col>
 
     </ng-container>
 
+    <!-- EMPTY -->
     <ng-template #emptySucursales>
-      <div class="col-12">
-        <app-empty-results
-          [visible]="true"
-          text="No se ha distribuido ningún vino.">
+      <c-col xs="12">
+        <app-empty-results [visible]="true" text="No se ha distribuido ningún vino.">
         </app-empty-results>
-      </div>
+      </c-col>
     </ng-template>
 
-  </div>
+  </c-row>
+
 </div>

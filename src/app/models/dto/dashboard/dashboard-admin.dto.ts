@@ -37,10 +37,18 @@ export interface CantidadComprasMensualDTO {
   cantidadCompras: number;
 }
 
-// Muestra el balance neto 
+// Muestra el balance neto mensual
 export interface BalanceNetoDTO {
   dia: string;
   ventasNetas: number;
   comprasNetas: number;
   balanceNeto: number;
+}
+
+// Muestra el balance global
+export interface BalanceGlobalDTO {
+  balanceNeto: number;
+  ingresos: number;
+  egresos: number;
+  reversos: number;
 }

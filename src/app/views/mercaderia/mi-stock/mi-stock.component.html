@@ -1,7 +1,7 @@
 <!-- Panel informativo -->
 <app-data-state-panel [loading]="loading" [totalItems]="totalRegistros" [error]="errorMessage"
   [infoText]="'Consulta el stock total de vino disponible en la sucursal ' + nombreSucursal + ' y accede al detalle de productos almacenados.'"
-  emptyText="'No hay stock registrado en la sucursal ' + nombreSucursal + '.'" emptyImage="./assets/images/warn.png">
+  [emptyText]="emptyText" emptyImage="./assets/images/warn.png">
 </app-data-state-panel>
 <!-- Fin de panel informativo -->
 
@@ -61,6 +61,11 @@
                   <span class="badge px-3 py-2" [ngClass]="origenBadgeClass[normalizeOrigen(item.origen)]">
                     {{ origenVinoLabel[normalizeOrigen(item.origen)] }}
                   </span>
+                </div>
+
+                <!-- Boton de detalle -->
+                <div class="d-flex justify-content-center mt-3">
+                  <button class="btn btn-primary btn-sm"  [routerLink]="['/ventas/establecer-precios']"> Asignar precio </button>
                 </div>
 
               </c-card-body>

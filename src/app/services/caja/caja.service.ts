@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { LoggerService } from '../../core/services/logger.service';
-import { catchError, map, Observable, of, tap } from 'rxjs';
+import { BehaviorSubject, catchError, map, Observable, of, tap } from 'rxjs';
 import { ResponseVO } from '../../core/models/response-vo.model';
 import { CajaView } from '../../models/dto/views/cajaView';
 
@@ -11,6 +11,11 @@ import { CajaView } from '../../models/dto/views/cajaView';
 })
 export class CajaService {
   private baseUrl = `${environment.apiUrl}/api/caja`;
+
+  private cajaAbiertaSubject = new BehaviorSubject<boolean>(false);
+  cajaAbierta$ = this.cajaAbiertaSubject.asObservable();
+  private cajaSubject = new BehaviorSubject<CajaView | null>(null);
+  cajaActual$ = this.cajaSubject.asObservable();
 
   constructor(private http: HttpClient, private logger: LoggerService) { }
 
@@ -21,8 +26,8 @@ export class CajaService {
       tap((res) => {
         if (res.success) {
           this.logger.info('🟢 Caja abierta correctamente', res.data);
-        } else {
-          this.logger.warn('⚠️ No se pudo abrir la caja', res.message);
+          this.cajaSubject.next(res.data as CajaView);
+          this.cajaAbiertaSubject.next(true);
         }
       }),
       catchError((err) =>
@@ -41,13 +46,12 @@ export class CajaService {
       tap(resp => {
         if (resp.success) {
           this.logger.info(`🟢 Caja ${idCaja} cerrada correctamente`, resp.data);
-        } else {
-          this.logger.warn(`⚠️ No se pudo cerrar la caja`, resp.message);
+          this.cajaSubject.next(null);
+          this.cajaAbiertaSubject.next(false);
         }
       }),
       catchError(err => {
         this.logger.error(`❌ Error al cerrar caja ${idCaja}`, err);
-        // Retornamos un ResponseVO de error genérico para que el componente maneje
         return of({ success: false, message: 'Error inesperado al cerrar la caja', data: null });
       })
     );
@@ -174,6 +178,11 @@ export class CajaService {
           return data && data.length > 0 ? data[0] : null;
         }),
         tap(caja => {
+          this.cajaSubject.next(caja); // actualizar el stream
+
+          const estado = !!caja;
+          this.cajaAbiertaSubject.next(estado);
+
           if (caja) {
             this.logger.info('Última caja abierta encontrada', caja);
           } else {
@@ -182,6 +191,8 @@ export class CajaService {
         }),
         catchError(err => {
           this.logger.error('Error al obtener mi última caja abierta', err);
+          this.cajaSubject.next(null);
+          this.cajaAbiertaSubject.next(false);
           return of(null);
         })
       );
@@ -205,8 +216,3 @@ export class CajaService {
 }
 
 
-// obtenerSiguienteCodigoCaja() {
-//   return this.http.get<ResponseVO<{ codCaja: string }>>(
-//     `${this.baseUrl}/siguiente-codigo`
-//   );
-// }

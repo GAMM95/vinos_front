@@ -38,6 +38,11 @@ import { ComboService } from '../../../services/combos/combo.service';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { ESTADO_REGISTRO_BADGE_CLASS, ESTADO_REGISTRO_LABEL, EstadoRegistro } from '../../../models/enum/estadoRegistro';
+
+import { inject, OnDestroy } from '@angular/core';
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
+import { startWith, switchMap, Subscription } from 'rxjs';
+
 @Component({
   selector: 'app-usuario',
   standalone: true,
@@ -75,13 +80,17 @@ import { ESTADO_REGISTRO_BADGE_CLASS, ESTADO_REGISTRO_LABEL, EstadoRegistro } fr
     AppPaginationComponent,
   ],
 })
-export class UsuarioComponent implements OnInit, AfterViewInit {
+export class UsuarioComponent implements OnInit, AfterViewInit, OnDestroy {
+
+  private websocketService = inject(WebsocketService);
+  private subscription?: Subscription;
+
   // Paginas y paginacion
   paginaActual = 1;
   limite = 5;
   totalPaginas = 1;
   totalRegistros = 0;
-   maxPaginasVisibles = 5;
+  maxPaginasVisibles = 5;
 
   usuarios: Usuario[] = []; // Lista de usuarios
   usuariosView: UsuarioView[] = []; // Lista de usuarios con vista
@@ -107,7 +116,37 @@ export class UsuarioComponent implements OnInit, AfterViewInit {
 
   /** Inicializa listeners y lógica reactiva */
   ngOnInit(): void {
+    this.websocketService.connect();
     this.setupSearch();
+    this.initStream();
+  }
+
+  private initStream(): void {
+    this.subscription = this.websocketService.usuario$.pipe(
+      startWith(null),
+      switchMap(() =>
+        this.usuarioService.listarUsuariosPaginados(this.paginaActual, this.limite)
+      )
+    ).subscribe({
+      next: (res) => {
+        this.usuariosView = res.usuarios;
+        this.totalPaginas = res.totalPaginas;
+        this.totalRegistros = res.totalRegistros;
+        this.loading = false;
+        this.errorMessage = null;
+      },
+      error: (err) => {
+        this.usuariosView = [];
+        this.loading = false;
+        this.errorMessage = 'No fue posible cargar la página de usuarios.';
+        this.logger.error('❌ Error stream usuarios', err);
+        this.notify.error(err.error?.message || 'Error inesperado');
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
   }
 
   /** Carga inicial de datos cuando la vista está lista */

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
@@ -19,7 +19,8 @@ import { UsuarioCbo } from '../../../models/dto/dropdowns/usuarioCbo';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { DetalleVentaComponent } from '../mis-ventas/detalle-venta/detalle-venta.component';
-
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
+import { startWith, Subject, switchMap, tap } from 'rxjs';
 @Component({
   selector: 'app-consultar-ventas',
   standalone: true,
@@ -49,6 +50,9 @@ import { DetalleVentaComponent } from '../mis-ventas/detalle-venta/detalle-venta
   styleUrl: './consultar-ventas.component.scss',
 })
 export class ConsultarVentasComponent {
+  // Después de los imports en la clase
+  private websocketService = inject(WebsocketService);
+  private pagina$ = new Subject<number>();
 
   ventas: VentasView[] = [];
   usuarios: UsuarioCbo[] = [];
@@ -97,9 +101,42 @@ export class ConsultarVentasComponent {
   ) { }
 
   ngOnInit(): void {
+    this.websocketService.connect();
     this.initFiltroFechas();
-    this.cargarTodasLasVentas(1, this.limite);
     this.cargarUsuarios();
+    this.initStream();
+  }
+
+  private initStream(): void {
+    this.websocketService.ventas$.pipe(
+      startWith(null),
+      tap(() => {
+        // Si hay filtro activo no interrumpir
+        if (this.filtroAplicado) return;
+        this.loading = true;
+        this.errorMessage = null;
+      }),
+      switchMap(() => {
+        if (this.filtroAplicado) return [];
+        return this.ventasService.listarTotalVentas(this.paginaActual, this.limite);
+      })
+    ).subscribe({
+      next: (res: any) => {
+        if (!res || this.filtroAplicado) return;
+
+        if (res.success) {
+          this.ventas = (res.data ?? []).map((v: any) => this.mapVenta(v));
+          this.totalRegistros = res.totalRegistros ?? 0;
+          this.totalPaginas = res.totalPaginas ?? 1;
+        }
+        this.loading = false;
+      },
+      error: (err: any) => {
+        this.loading = false;
+        this.errorMessage = 'Error al cargar las ventas';
+        this.logger.error('❌ Error stream ventas', err);
+      }
+    });
   }
 
   private cargarUsuarios(): void {
@@ -275,8 +312,6 @@ export class ConsultarVentasComponent {
   /** Paginacion */
   cambiarPagina(pagina: number): void {
     if (pagina < 1 || pagina > this.totalPaginas) return;
-
-    this.logger.debug(`➡️ Cambio de página → ${pagina}`);
     this.paginaActual = pagina;
 
     if (this.filtroAplicado) {

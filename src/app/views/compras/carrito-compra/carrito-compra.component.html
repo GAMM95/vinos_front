@@ -7,7 +7,7 @@
 <!-- Fin confirmación de eliminar producto -->
 
 <div class="container-fluid">
-  <div class="row">
+  <div class="row mb-2">
     <!-- 🛒 Panel izquierdo -->
     <div class="col-md-8">
       <div
@@ -89,7 +89,6 @@
         </div>
       </div>
     </div>
-
     <!-- Fin de panel izquierdo -->
 
     <!-- Panel derecho -->
@@ -99,7 +98,7 @@
       <app-offcanvas class="d-flex justify-content-end mb-3"></app-offcanvas>
 
       <!-- Costos envío -->
-      <div class="card shadow-sm mb-3">
+      <div class="card shadow-sm mb-2">
         <div class="card-body" [formGroup]="envioForm">
           <h6 class="mb-3">🚚 Costos de envío</h6>
 
@@ -174,6 +173,16 @@
       </div>
       <!-- Fin de costos de envio -->
 
+      <!-- Mensaje de caja -->
+      <div *ngIf="cajaActual$ | async as caja; else sinCaja" class="alert alert-info small py-2">
+        💰 Saldo disponible: <strong>S/ {{ caja.saldoActual | number: '1.2-2' }}</strong>
+      </div>
+      <ng-template #sinCaja>
+        <div class="alert alert-warning small py-2">
+          ⚠️ No hay caja abierta
+        </div>
+      </ng-template>
+
       <!-- Resumen -->
       <input type="checkbox" id="toggleResumen" class="toggle-resumen" />
       <div class="card shadow-sm resumen-compra">
@@ -210,7 +219,8 @@
             </strong>
           </div>
 
-          <button [disabled]="!tieneCajaAbierta" class="btn btn-primary w-100 mt-3" (click)="confirmarCompra()">
+          <button [disabled]="!(tieneCajaAbierta$ | async)" class="btn btn-primary w-100 mt-3"
+            (click)="confirmarCompra()">
             Confirmar compra
           </button>
         </div>

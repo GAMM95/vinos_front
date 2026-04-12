@@ -3,20 +3,53 @@ import { IChartProps } from "../dashboard-charts-data";
 
 export class DashboardChartAdminBuilder {
 
-  // Labels reutilizables
-  // static buildLabels(ventas: VentasAnualUserDTO[]): string[] {
-  //   return ventas.map(v => {
-  //     const [year, month, day] = v.mes.split('-').map(Number);
-  //     const date = new Date(year, month - 1, day);
-  //     return date.toLocaleDateString('es-PE', {
-  //       month: 'short',
-  //       year: '2-digit'
-  //     });
-  //   });
-  // }
-
   /* Stock de cada sucursal */
+  // static buildStockTotalLitrosSucursal(stock: StockTotalLitrosSucursalDTO[]): IChartProps {
+  //   const labels = stock.map(s => s.sucursal);
+
+  //   const colors = stock.map((_, i) =>
+  //     `hsl(${(i * 35) % 360}, 50%, 70%)`
+  //   );
+
+  //   return {
+  //     type: 'doughnut',
+  //     data: {
+  //       labels,
+  //       datasets: [
+  //         {
+  //           data: stock.map(s => s.stockLitros),
+  //           backgroundColor: colors
+  //         }
+  //       ]
+  //     },
+  //     options: {
+  //       responsive: true,
+  //       maintainAspectRatio: false,
+  //       plugins: {
+  //         legend: {
+  //           display: true,
+  //           position: 'bottom'
+  //         },
+  //         tooltip: {
+  //           callbacks: {
+  //             label: (ctx: any) => {
+  //               const total = ctx.dataset.data.reduce((a: number, b: number) => a + b, 0);
+  //               const value = ctx.parsed;
+  //               const percentage = ((value / total) * 100).toFixed(1);
+  //               return `Stock: ${value} L (${percentage}%)`;
+  //             }
+  //           }
+  //         }
+  //       }
+  //     }
+  //   };
+  // }
   static buildStockTotalLitrosSucursal(stock: StockTotalLitrosSucursalDTO[]): IChartProps {
+
+    if (!stock || stock.length === 0) {
+      return this.emptyDoughnutChart('Sin stock');
+    }
+
     const labels = stock.map(s => s.sucursal);
 
     const colors = stock.map((_, i) =>
@@ -244,8 +277,8 @@ export class DashboardChartAdminBuilder {
             data: balance.map(b => b.balanceNeto ?? 0),
             borderColor: 'rgba(75, 192, 192, 1)',
             backgroundColor: 'rgba(75, 192, 192, 0.2)',
-            borderDash: [5, 5], 
-            fill:true,
+            borderDash: [5, 5],
+            fill: true,
             tension: 0.3
           }
         ]
@@ -285,5 +318,32 @@ export class DashboardChartAdminBuilder {
     };
   }
 
+  private static emptyDoughnutChart(message: string = 'Sin datos'): IChartProps {
+    return {
+      type: 'doughnut',
+      data: {
+        labels: [message],
+        datasets: [
+          {
+            data: [1],
+            backgroundColor: ['#e0e0e0'],
+            borderWidth: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            enabled: false
+          }
+        }
+      }
+    };
+  }
 
 }

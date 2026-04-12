@@ -18,7 +18,7 @@
 <div class="container-fluid">
 
   <!-- Offcanvas -->
-  <app-offcanvas class="d-flex justify-content-end mb-3"></app-offcanvas>
+  <!-- <app-offcanvas class="d-flex justify-content-end mb-3"></app-offcanvas> -->
 
   <!-- Card de producto seleccionado -->
   <c-card class="shadow-sm border-0 rounded-4 mb-2">
@@ -107,7 +107,7 @@
                   <div class="d-flex justify-content-center gap-2">
                     <!-- Boton de agregar -->
                     <button class="btn btn-primary btn-sm" cTooltip="Agregar" cTooltipPlacement="top"
-                      (click)="agregarAlCarrito()">
+                      (click)="agregarAlCarrito()" [disabled]="!puedeAgregar">
                       <svg cIcon name="cilPlus"></svg>
                     </button>
                   </div>
@@ -176,7 +176,7 @@
 
               <!-- Acciones -->
               <button class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2"
-                (click)="agregarAlCarrito()">
+                (click)="agregarAlCarrito()"   [disabled]="!puedeAgregar">
                 <svg cIcon name="cilPlus"></svg> Agregar al carrito
               </button>
 

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { LoggerService } from '../../../core/services/logger.service';
@@ -11,6 +11,11 @@ import { ESTADO_STOCK_BADGE_CLASS, ESTADO_STOCK_LABEL, EstadoStock } from '../..
 import { ORIGEN_VINO_BADGE_CLASS, ORIGEN_VINO_LABEL, OrigenVino } from '../../../models/enum/origenVino';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
+import { WebsocketService } from "../../../core/services/websocket/websotcket.service";
+import { startWith, Subscription, switchMap, tap } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
+
+
 @Component({
   selector: 'app-mi-stock',
   standalone: true,
@@ -21,13 +26,16 @@ import { EmptyResultsComponent } from '../../../shared/components/empty-results/
     CardBodyComponent,
     CardHeaderComponent,
     EmptyResultsComponent,
-    LoadingSpinnerComponent
-
+    LoadingSpinnerComponent,
+    RouterLink
   ],
   templateUrl: './mi-stock.component.html',
   styleUrl: './mi-stock.component.scss',
 })
-export class MiStockComponent implements OnInit {
+export class MiStockComponent implements OnInit, OnDestroy {
+
+  private websocketService = inject(WebsocketService);
+  private subscription?: Subscription;
 
   // Data
   miStock: StockView[] = [];
@@ -55,9 +63,40 @@ export class MiStockComponent implements OnInit {
   ngOnInit(): void {
     const usuario = this.loginService.obtenerUsuario();
     this.nombreSucursal = usuario?.sucursal?.nombre ?? '';
-    this.cargarMiStock();
+    // this.cargarMiStock();
+    this.websocketService.connect();
+    this.initStream();
   }
 
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
+  }
+
+  /** 🔥 Stream reactivo — escucha mercaderia$ y recarga automáticamente */
+  private initStream(): void {
+    this.subscription = this.websocketService.mercaderia$.pipe(
+      startWith(null),             // carga inicial sin esperar WS
+      tap(() => {
+        this.loading = true;
+        this.errorMessage = null;
+      }),
+      switchMap(() => this.stockService.listarMiStock())
+    ).subscribe({
+      next: (data: StockView[]) => {
+        this.miStock = data;
+        this.totalRegistros = data.length;
+        this.loading = false;
+        this.logger.info('✅ Mi stock actualizado', data);
+      },
+      error: (err) => {
+        this.loading = false;
+        this.errorMessage = 'No se pudo cargar el stock';
+        this.logger.error('❌ Error al cargar mi stock', err);
+        this.notify.error(err.error?.message || 'Error inesperado al cargar mi stock');
+      }
+    });
+  }
+  
   /** Cargar mi stock */
   cargarMiStock(): void {
     this.loading = true;
@@ -101,4 +140,9 @@ export class MiStockComponent implements OnInit {
     return origen.toUpperCase() as OrigenVino;
   }
 
+  get emptyText(): string {
+    if (!this.nombreSucursal) return 'Sin stock disponible';
+
+    return `Actualmente no hay stock disponible en la sucursal ${this.nombreSucursal}. El inventario ha sido distribuido.`;
+  }
 }

@@ -34,6 +34,7 @@ import { PerfilService } from '../../../services/sistema/perfil/perfil.service';
 import { Usuario } from '../../../models/usuario';
 import { Rol, ROL_BADGE_CLASS, ROL_LABEL } from '../../../models/enum/rol';
 import { NavItem } from '../nav-Item';
+import { NotificacionDropdownComponent } from '../../../shared/components/notificacion-dropdown/notificacion-dropdown.component';
 
 @Component({
   selector: 'app-default-header',
@@ -58,6 +59,7 @@ import { NavItem } from '../nav-Item';
     DropdownHeaderDirective,
     DropdownItemDirective,
     DropdownDividerDirective,
+    NotificacionDropdownComponent,
   ],
 })
 export class DefaultHeaderComponent

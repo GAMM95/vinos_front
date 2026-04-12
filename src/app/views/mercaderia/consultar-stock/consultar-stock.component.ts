@@ -16,17 +16,15 @@ import {
   ModalHeaderComponent,
   ModalTitleDirective,
   RowComponent,
-  TooltipDirective
 } from '@coreui/angular';
 import { StockView } from '../../../models/dto/views/StockView';
 import { FormDetalleStockComponent } from './form-detalle-stock/form-detalle-stock.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
-import { IChartProps } from '../../dashboard/dashboard-charts-data';
 import { DashboardChartAdminBuilder } from '../../dashboard/admin/dashboard-chart-admin.builder';
 import { ChartjsModule } from '@coreui/angular-chartjs';
 import { DashboardService } from '../../../services/dashboard/dashboard.service';
-import { Subject, takeUntil, map } from 'rxjs';
+import { Subject, takeUntil, map, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-consultar-stock',
@@ -40,7 +38,6 @@ import { Subject, takeUntil, map } from 'rxjs';
     CardBodyComponent,
     ColComponent,
     RowComponent,
-    TooltipDirective,
     ModalComponent,
     ModalBodyComponent,
     ModalFooterComponent,
@@ -58,49 +55,56 @@ export class ConsultarStockComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  // =========================
-  // 🔵 UI STATE (igual que antes)
-  // =========================
+  // UI state
   loading = false;
   errorMessage: string | null = null;
   totalRegistros = 0;
 
-  // =========================
-  // 🔵 MODAL (igual)
-  // =========================
+  // Modal
   modalDetalleStock = false;
   sucursalSeleccionada: StockView | null = null;
 
-  // =========================
-  // 🔵 DATA (igual)
-  // =========================
+  // Data
   sucursales: StockView[] = [];
 
-  // =========================
-  // 🔵 LOADING POR ITEM (igual)
-  // =========================
+  // Loading
   sucursalLoading: { [idSucursal: number]: boolean } = {};
+  stockVinosSucursalCharts$!: Observable<any[]>;
 
+  // Graficas
+  chartsMap: Map<string, any> = new Map();
+  chartsLoadingMap: { [key: string]: boolean } = {};
 
-  // =========================
-  // 🔥 DASHBOARD REACTIVO (nuevo)
-  // =========================
-  // stockVinosSucursalCharts$ = this.dashboardService.getDashboardAdmin$().pipe(
-  //   map(data =>
-  //     data
-  //       ? DashboardChartAdminBuilder.buildStockVinosPorSucursal(data.stockVinoSucursal)
-  //       : []
-  //   )
-  // );
-
+  /* Constructor */
   constructor(
     private stockService: StockService,
     private logger: LoggerService,
     private notify: NotificationService,
     private dashboardService: DashboardService
-  ) {}
+  ) { }
 
+  /* Inicializar */
   ngOnInit(): void {
+    // Inicialmente marcamos todos como loading (opcional)
+    this.dashboardService.obtenerDashboardAdmin().pipe(
+      map(data => {
+        if (!data) return [];
+
+        const charts = DashboardChartAdminBuilder.buildStockVinosPorSucursal(
+          data.stockVinoSucursal
+        );
+
+        charts.forEach(item => {
+          // Guardar chart
+          this.chartsMap.set(item.sucursal, item.chart);
+          // Marcar como cargado
+          this.chartsLoadingMap[item.sucursal] = false;
+        });
+
+        return charts;
+      })
+    ).subscribe();
+
     this.cargarStock();
   }
 
@@ -109,9 +113,7 @@ export class ConsultarStockComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  // =========================
-  // 📦 STOCK (NO SE TOCA)
-  // =========================
+  /* Cargar stock */
   cargarStock(): void {
     this.loading = true;
     this.errorMessage = null;
@@ -140,22 +142,20 @@ export class ConsultarStockComponent implements OnInit, OnDestroy {
       });
   }
 
-  // =========================
-  // 🧾 MODAL (igual)
-  // =========================
+  /* Mostrar modal de detalle de stock */
   mostrarModalDetalleStock(sucursal: StockView) {
     this.logger.info('🛒 Mostrando modal de detalle de stock', sucursal);
     this.sucursalSeleccionada = sucursal;
     this.modalDetalleStock = true;
   }
 
+  /* Cerrar modal de detalle de stock */
   cerrarModalDetalleStock(): void {
+    this.logger.debug('🔎 Cerrando modal de detalle de stock');
     this.modalDetalleStock = false;
   }
 
-  // =========================
-  // 🧠 UI INFO (igual)
-  // =========================
+  /* Informacion de stock */
   get infoPanelText(): string {
     if (this.loading) return 'Cargando información de stock por sucursal...';
     if (this.errorMessage) return this.errorMessage;

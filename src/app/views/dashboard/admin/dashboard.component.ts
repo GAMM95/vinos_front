@@ -9,6 +9,7 @@ import { ChartjsModule } from '@coreui/angular-chartjs';
 import { IconDirective } from '@coreui/icons-angular';
 
 import {
+  BalanceGlobalDTO,
   LitrosVendidosTotalDTO,
   StockLitrosAlmacenDTO
 } from '../../../models/dto/dashboard/dashboard-admin.dto';
@@ -54,6 +55,7 @@ export class DashboardComponent {
   // Data
   stockADistribuir$!: Observable<StockLitrosAlmacenDTO | null>;
   litrosVendidos$!: Observable<LitrosVendidosTotalDTO | null>;
+  balanceGlobal$!: Observable<BalanceGlobalDTO | null>;
 
   // Charts
   public stockTotalLitrosSucursalChart$!: Observable<IChartProps>;
@@ -114,6 +116,10 @@ export class DashboardComponent {
           ? DashboardChartAdminBuilder.buildBalanceNetoChart(data.balanceNetoDiario)
           : this.emptyChart('line')
       )
+    );
+
+    this.balanceGlobal$ = this.dashboard$.pipe(
+      map((data) => data?.balanceGlobal ?? null)
     );
   }
 

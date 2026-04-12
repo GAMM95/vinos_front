@@ -122,7 +122,7 @@
                 <th class="text-center">Fecha Apertura</th>
                 <th class="text-center">Fecha Cierre</th>
                 <th class="text-center">Saldo Inicial</th>
-                <!-- <th class="text-center">Saldo Actual</th> -->
+                <th class="text-center">Saldo Actual</th>
                 <th class="text-center">Saldo Final</th>
                 <th class="text-center">Estado</th>
                 <th class="text-center">Acciones</th>
@@ -141,7 +141,7 @@
                   <small *ngIf="caja.fechaCierre">{{ caja.fechaCierre | date:'HH:mm' }}</small>
                 </td>
                 <td class="text-center">S/ {{ caja.saldoInicial | number:'1.2-2' }}</td>
-                <!-- <td class="text-center">S/ {{ caja.saldoActual | number:'1.2-2' }}</td> -->
+                <td class="text-center">S/ {{ caja.saldoActual | number:'1.2-2' }}</td>
                 <td class="text-center">
                   {{ caja.saldoFinal !== null ? ('S/ ' + (caja.saldoFinal | number:'1.2-2')) : '—' }}
                 </td>
@@ -157,7 +157,7 @@
                       <img src="assets/icons/eye-open.svg" width="20" />
                     </button>
 
-                    <button class="btn btn-warning btn-sm" cTooltip="Cerrar caja" cTooltipPlacement="top"
+                    <button class="btn btn-danger btn-sm" cTooltip="Cerrar caja" cTooltipPlacement="top"
                       (click)="mostrarConfirmacionCerrar(caja)">
                       <svg cIcon name="cilX"></svg>
                     </button>

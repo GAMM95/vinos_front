@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ButtonCloseDirective,
@@ -11,6 +11,7 @@ import {
   CardBodyComponent,
   CardModule
 } from '@coreui/angular';
+
 import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.component';
 import { SucursalCbo } from '../../../models/dto/dropdowns/sucursalCbo';
 import { CajaView } from '../../../models/dto/views/cajaView';
@@ -23,9 +24,10 @@ import { NotificationService } from '../../../core/services/notification/notific
 import { ESTADO_CAJA_BADGE_CLASS, ESTADO_CAJA_LABEL, EstadoCaja } from '../../../models/enum/estadoCaja';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { IconDirective } from '@coreui/icons-angular';
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
 
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { catchError, finalize, map, switchMap, tap } from 'rxjs/operators';
+import { catchError, finalize, map, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-offcanvas',
@@ -54,17 +56,22 @@ export class OffcanvasComponent implements OnInit {
   // UI state
   loading$ = new BehaviorSubject<boolean>(false);
   errorMessage: string | null = null;
-  totalRegistros = 0;
 
   // Seguridad / roles
   isAdmin = false;
 
-  // Datos reactivos
+  // Datos
   sucursales: SucursalCbo[] = [];
 
+  // Streams
   cajaView$!: Observable<CajaView[]>;
   codigoCaja$!: Observable<string>;
-private refreshCodigoCaja$ = new BehaviorSubject<void>(undefined);
+  tieneCajaAbierta$!: Observable<boolean>;
+
+  private refreshTrigger$ = new BehaviorSubject<void>(undefined);
+  private refreshCodigoCaja$ = new BehaviorSubject<void>(undefined);
+
+  private webSocketService = inject(WebsocketService);
 
   // Formulario
   formCaja!: FormGroup;
@@ -86,44 +93,45 @@ private refreshCodigoCaja$ = new BehaviorSubject<void>(undefined);
     private notify: NotificationService
   ) { }
 
-  // CICLO DE VIDA
   ngOnInit(): void {
     this.validarRol();
     this.inicializarFormulario();
+    this.initStreams();
 
-    this.codigoCaja$ = this.refreshCodigoCaja$.pipe(
-      switchMap(() =>
-        this.cajaService.obtenerSiguienteCodigoCaja()
-      ),
-      map(res => (res?.success && res.data?.codCaja) ? res.data.codCaja : '—'),
-      catchError(err => {
-        this.logger.error('❌ Error al obtener código de caja', err);
-        return of('—');
-      })
-    );
-
-    this.cajaView$ = this.cajaService.obtenerMiUltimaCajaAbierta().pipe(
-      map(caja => {
-        if (caja) {
-          const normalizada = this.normalizarCaja(caja);
-          this.totalRegistros = 1;
-          return [normalizada];
-        }
-        this.totalRegistros = 0;
-        return [];
-      }),
-      catchError(() => {
-        this.errorMessage = 'Error al cargar la última caja abierta';
-        return of([]);
-      })
-    );
+    // 🔥 carga inicial
+    this.refreshTrigger$.next();
 
     if (this.isAdmin) {
       this.cargarSucursales();
     }
   }
 
-  /** Cargar combo de sucursales */
+  private initStreams(): void {
+
+    // Caja actual
+    this.cajaView$ = this.refreshTrigger$.pipe(
+      switchMap(() => this.cajaService.obtenerMiUltimaCajaAbierta()),
+      map(caja => caja ? [this.normalizarCaja(caja)] : []),
+      catchError(() => {
+        this.errorMessage = 'Error al cargar la caja';
+        return of([]);
+      })
+    );
+
+    // Código caja
+    this.codigoCaja$ = this.refreshCodigoCaja$.pipe(
+      switchMap(() => this.cajaService.obtenerSiguienteCodigoCaja()),
+      map(res => (res?.success && res.data?.codCaja) ? res.data.codCaja : '—'),
+      catchError(() => of('—'))
+    );
+
+    // Estado caja abierta (para botón)
+    this.tieneCajaAbierta$ = this.cajaView$.pipe(
+      map(cajas => cajas.length > 0)
+    );
+  }
+
+  /** Cargar sucursales */
   cargarSucursales(): void {
     this.comboService.listarCboSucursal().subscribe({
       next: data => this.sucursales = data,
@@ -134,7 +142,7 @@ private refreshCodigoCaja$ = new BehaviorSubject<void>(undefined);
     });
   }
 
-  // Formulario
+  /** Formulario */
   private inicializarFormulario(): void {
     const group: any = {
       montoInicial: [null, [Validators.required, Validators.min(0)]]
@@ -147,24 +155,17 @@ private refreshCodigoCaja$ = new BehaviorSubject<void>(undefined);
     this.formCaja = this.fb.group(group);
   }
 
-  // Validar rol
+  /** Rol */
   private validarRol(): void {
     this.isAdmin = this.loginService.esAdministrador();
     this.logger.info(`🔐 Usuario administrador: ${this.isAdmin}`);
   }
 
-  /* Abrir caja */
+  /** Abrir caja */
   abrirCaja(): void {
-    this.formCaja.markAllAsTouched();
 
-    if (this.formCaja.invalid) {
-      if (this.isAdmin && this.formCaja.get('idSucursal')?.invalid) {
-        this.notify.warning('Debe seleccionar una sucursal');
-      } else {
-        this.notify.warning('Ingrese un monto inicial válido');
-      }
-      return;
-    }
+    this.formCaja.markAllAsTouched();
+    if (this.formCaja.invalid) return;
 
     const payload: any = {
       saldoInicial: this.formCaja.value.montoInicial
@@ -179,79 +180,64 @@ private refreshCodigoCaja$ = new BehaviorSubject<void>(undefined);
     this.loading$.next(true);
 
     this.cajaService.abrirCaja(payload).pipe(
-      tap(res => {
+      switchMap(res => {
         if (res.success) {
           this.notify.success(res.message);
           this.formCaja.reset();
           this.refreshCodigoCaja$.next();
+
+          // 🔥 refrescar caja
+          this.refreshTrigger$.next();
         } else {
           this.notify.warning(res.message);
-          this.logger.warn('⚠️ No se pudo abrir la caja');
         }
-      }),
-      switchMap(() => this.cajaService.obtenerMiUltimaCajaAbierta()),
-      map(caja => caja ? [this.normalizarCaja(caja)] : []),
-      catchError(err => {
-        this.logger.error('❌ Error al abrir caja', err);
-        this.notify.error(err.error?.message ?? 'No se pudo abrir la caja');
-        return of([]);
+        return of(res);
       }),
       finalize(() => this.loading$.next(false))
-    ).subscribe(caja => {
-      this.cajaView$ = of(caja);
-    });
+    ).subscribe();
   }
 
-  /** Mostrar dialogo de confirmación para cerrar caja */
+  /** Confirm cerrar */
   mostrarConfirmacionCerrar(caja: CajaView) {
-    this.logger.debug('🧨 Solicitud de cerrar:', caja.idCaja, caja.codCaja);
     this.resetConfirmCerrar();
-
     setTimeout(() => {
       this.cajaACerrar = caja;
       this.mostrarConfirmCerrar = true;
     });
   }
 
-  /** Resetear confirmacion de cerrar caja */
   resetConfirmCerrar() {
-    this.logger.debug('🔁 Reset confirm dialog');
     this.mostrarConfirmCerrar = false;
     this.cajaACerrar = null;
     this.loadingCerrar = false;
   }
 
-  // Cerrar caja
+  /** Cerrar caja */
   cerrarCaja(): void {
+
     if (!this.cajaACerrar) return;
 
     this.loadingCerrar = true;
 
     this.cajaService.cerrarCaja(this.cajaACerrar.idCaja).pipe(
-      tap(res => {
-        if (res?.success) {
+      switchMap(res => {
+        if (res.success) {
           this.notify.success(res.message);
           this.resetConfirmCerrar();
           this.refreshCodigoCaja$.next();
+
+          // 🔥 refrescar caja
+          this.refreshTrigger$.next();
         } else {
-          this.notify.warning(res?.message || 'No se pudo cerrar la caja');
-          this.logger.warn('⚠️ No se pudo cerrar la caja');
+          this.notify.warning(res.message);
         }
+        return of(res);
       }),
-      switchMap(() => this.cajaService.obtenerMiUltimaCajaAbierta()),
-      map(caja => caja ? [this.normalizarCaja(caja)] : []),
-      catchError(err => {
-        this.logger.error('❌ Error inesperado al cerrar la caja', err);
-        this.notify.error('Error inesperado al cerrar la caja');
-        return of([]);
-      })
-    ).subscribe(caja => {
-      this.loadingCerrar = false;
-      this.cajaView$ = of(caja);
-    });
+      finalize(() => this.loadingCerrar = false)
+    ).subscribe();
   }
 
-  /* Helpers */
+  /** Helpers */
   private normalizarEstado(estado: string): EstadoCaja {
     return estado.toUpperCase() as EstadoCaja;
   }

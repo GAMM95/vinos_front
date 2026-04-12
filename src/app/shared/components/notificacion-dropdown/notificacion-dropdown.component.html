@@ -1,0 +1,61 @@
+<div class="position-relative">
+
+    <!-- Botón campana -->
+    <button class="btn btn-ghost-secondary position-relative" (click)="toggleDropdown($event)">
+        <svg cIcon name="cilBell" size="lg"></svg>
+        <span *ngIf="(noLeidas$ | async)! > 0" class="position-absolute top-0 start-100 translate-middle
+                     badge rounded-pill bg-danger" style="font-size:10px">
+            {{ noLeidas$ | async }}
+        </span>
+    </button>
+
+    <!-- Panel -->
+    <div *ngIf="abierto" class="position-absolute end-0 mt-1 bg-body border rounded-3 shadow"
+        style="width:360px; max-height:480px; overflow-y:auto; z-index:1050">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center
+                    px-3 py-2 border-bottom">
+            <span class="fw-semibold small">Notificaciones</span>
+            <button class="btn btn-link btn-sm text-muted p-0 small" (click)="marcarTodasLeidas()">
+                Marcar todas como leídas
+            </button>
+        </div>
+
+        <!-- Lista -->
+        <ng-container *ngIf="(notificaciones$ | async) as lista">
+
+            <div *ngIf="lista.length === 0" class="text-center text-muted py-4 small">
+                Sin notificaciones
+            </div>
+
+            <div *ngFor="let notif of lista" class="d-flex gap-2 px-3 py-2 border-bottom notif-item"
+                [class.bg-body-secondary]="!notif.leida" (click)="abrirNotificacion(notif)" style="cursor:pointer">
+
+                <!-- Ícono tipo -->
+                <span [class]="iconClass(notif.tipo)" style="font-size:18px; margin-top:2px">
+                    {{ iconEmoji(notif.tipo) }}
+                </span>
+
+                <!-- Contenido -->
+                <div class="flex-grow-1 overflow-hidden">
+                    <div class="fw-semibold small text-truncate">
+                        {{ notif.titulo }}
+                    </div>
+                    <div class="text-muted small">
+                        {{ notif.mensaje }}
+                    </div>
+                    <div class="text-muted" style="font-size:11px">
+                        {{ notif.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}
+                    </div>
+                </div>
+
+                <!-- Punto no leída -->
+                <span *ngIf="!notif.leida" class="bg-primary rounded-circle align-self-center flex-shrink-0"
+                    style="width:8px; height:8px">
+                </span>
+            </div>
+
+        </ng-container>
+    </div>
+</div>

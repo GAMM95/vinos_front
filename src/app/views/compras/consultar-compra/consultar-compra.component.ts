@@ -124,7 +124,6 @@ export class ConsultarCompraComponent implements OnInit {
 
   ngOnInit(): void {
     this.logger.info('[ConsultarCompraComponent] Inicializando componente');
-    // this.cargarComprasConfirmadas();
     this.websocketService.connect();
     this.initStreams();
     this.cargarUsuarios();
@@ -277,30 +276,6 @@ export class ConsultarCompraComponent implements OnInit {
   }
 
 
-  // handleChange(tab: string | number | undefined) {
-  //   if (!tab) return;
-
-  //   this.tabActiva = tab as TabCompra;
-  //   this.paginaActual = 1;
-
-  //   // Limpiza de las otras listas
-  //   this.comprasAnuladas = [];
-  //   this.comprasPendientes = [];
-  //   this.comprasRealizadas = [];
-
-  //   switch (this.tabActiva) {
-  //     case 'confirmadas':
-  //       this.cargarComprasConfirmadas();
-  //       break;
-  //     case 'pendientes':
-  //       this.cargarComprasPendientes();
-  //       break;
-  //     case 'anuladas':
-  //       this.cargarComprasAnuladas();
-  //       break;
-  //   }
-  //   this.logger.debug(`🔄 Evento de cambio de pestaña ${tab}`);
-  // }
   handleChange(tab: string | number | undefined) {
     if (!tab) return;
 
@@ -330,27 +305,6 @@ export class ConsultarCompraComponent implements OnInit {
   ) { }
 
   /** Cambiar página */
-  // cambiarPagina(pagina: number) {
-  //   if (pagina < 1 || pagina > this.totalPaginas) return;
-
-  //   this.paginaActual = pagina;
-
-  //   // 🔥 si hay filtros activos → filtrar
-  //   if (this.idUsuarioSeleccionado || this.fechaInicio || this.fechaFin) {
-  //     this.filtrarCompras();
-  //     return;
-  //   }
-
-  //   // comportamiento normal por pestaña
-  //   switch (this.tabActiva) {
-  //     case 'confirmadas':
-  //       this.cargarComprasConfirmadas();
-  //       break;
-  //     case 'anuladas':
-  //       this.cargarComprasAnuladas();
-  //       break;
-  //   }
-  // }
   cambiarPagina(pagina: number) {
     if (pagina < 1 || pagina > this.totalPaginas) return;
 
@@ -360,70 +314,6 @@ export class ConsultarCompraComponent implements OnInit {
   }
 
   /** Filtrar compras confirmadas por usuario y fechas */
-  // filtrarCompras() {
-  //   if (!this.idUsuarioSeleccionado && !this.fechaInicio && !this.fechaFin) {
-  //     this.notify.warning('Debes seleccionar al menos un filtro');
-  //     return;
-  //   }
-
-  //   this.logger.debug('🔍 Filtrando compras admin', {
-  //     idUsuario: this.idUsuarioSeleccionado,
-  //     fechaInicio: this.fechaInicio,
-  //     fechaFin: this.fechaFin,
-  //   });
-
-  //   if (this.fechaInicio && this.fechaFin && this.fechaInicio > this.fechaFin) {
-  //     this.notify.warning('La fecha inicio no puede ser mayor a la fecha fin');
-  //     return;
-  //   }
-
-  //   this.loading = true;
-
-  //   this.comprasService
-  //     .filtrarComprasPorUsuarioYFechas(
-  //       this.idUsuarioSeleccionado || undefined,
-  //       this.fechaInicio,
-  //       this.fechaFin,
-  //       this.paginaActual,
-  //       this.limite
-  //     )
-  //     .subscribe({
-  //       next: (res) => {
-  //         if (!res.success) {
-  //           this.notify.warning(res.message);
-  //           this.loading = false;
-  //           return;
-  //         }
-
-  //         const data = res.data ?? [];
-
-  //         this.comprasRealizadas = data.map((c) => ({
-  //           ...c,
-  //           estado: this.normalizarEstado(c.estado),
-  //         }));
-
-  //         this.totalPaginas = res.totalPaginas ?? 1;
-  //         this.totalRegistros = res.totalRegistros ?? data.length;
-
-  //         this.filtrosAplicados = {
-  //           idUsuario: this.idUsuarioSeleccionado || null,
-  //           fechaInicio: this.fechaInicio ?? null,
-  //           fechaFin: this.fechaFin ?? null,
-  //         };
-
-  //         this.filtroAplicado = true;
-  //         this.loading = false;
-  //       },
-
-  //       error: (err) => {
-  //         this.loading = false;
-  //         this.notify.error(
-  //           err?.error?.message || 'Ocurrió un error al filtrar las compras'
-  //         );
-  //         this.logger.error('❌ Error filtro admin', err);
-  //       },
-  //     });
-  // }
   filtrarCompras() {
     if (!this.idUsuarioSeleccionado && !this.fechaInicio && !this.fechaFin) {
       this.notify.warning('Debes seleccionar al menos un filtro');
@@ -437,22 +327,6 @@ export class ConsultarCompraComponent implements OnInit {
   }
 
   /** Limpiar filtros */
-  // limpiarFiltros() {
-  //   this.idUsuarioSeleccionado = '';
-  //   this.fechaInicio = undefined;
-  //   this.fechaFin = undefined;
-
-  //   this.filtrosAplicados = {
-  //     idUsuario: this.idUsuarioSeleccionado || null,
-  //     fechaInicio: this.fechaInicio ?? null,
-  //     fechaFin: this.fechaFin ?? null,
-  //   };
-
-  //   this.filtroAplicado = false;
-  //   this.paginaActual = 1;
-
-  //   this.cargarComprasConfirmadas();
-  // }
   limpiarFiltros() {
     this.idUsuarioSeleccionado = '';
     this.fechaInicio = undefined;

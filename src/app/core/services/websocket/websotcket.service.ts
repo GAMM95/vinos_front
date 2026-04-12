@@ -1,96 +1,10 @@
-// import { inject, Injectable } from '@angular/core';
-// import { Subject } from 'rxjs';
-// import { Client } from '@stomp/stompjs';
-// import { environment } from '../../../../environments/environment';
-// import { LoggerService } from '../../../core/services/logger.service';
-
-// @Injectable({
-//   providedIn: 'root'
-// })
-// export class WebsocketService {
-
-//   private client!: Client;
-
-//   private refreshDashboardSubject = new Subject<void>();
-//   private mercaderiaSubject = new Subject<void>();
-//   private comprasSubject = new Subject<void>();
-//   private ventasSubject = new Subject<void>();
-//   private cajaSubject = new Subject<void>();
-
-//   private logger = inject(LoggerService);
-
-//   refreshDashboard$ = this.refreshDashboardSubject.asObservable();
-//   mercaderia$ = this.mercaderiaSubject.asObservable();
-//   compras$ = this.comprasSubject.asObservable();
-//   ventas$ = this.ventasSubject.asObservable();
-//   caja$ = this.cajaSubject.asObservable();
-
-//   connect(): void {
-//     if (this.client && this.client.active) return;
-
-//     const token = localStorage.getItem('token');
-//     const wsProtocol = environment.apiUrl.startsWith('https') ? 'wss' : 'ws';
-
-//     this.client = new Client({
-//       brokerURL: `${wsProtocol}://${environment.apiUrl.replace(/^https?:\/\//, '')}/ws`,
-//       reconnectDelay: 3000,
-//       connectHeaders: token ? {
-//         Authorization: `Bearer ${token}`
-//       } : {},
-//       debug: (str) => {
-//         if (!environment.production)
-//           this.logger.debug(str);
-//       },
-//     });
-
-//     this.client.onConnect = () => {
-//       this.logger.info('📡 Conectado al backend');
-
-//       // Dashboard
-//       this.client.subscribe('/topic/dashboard', () => {
-//         this.logger.info('🔄 Evento dashboard recibido');
-//         this.refreshDashboardSubject.next();
-//       });
-
-//       // 🔹 MERCADERÍA (NUEVO)
-//       this.client.subscribe('/topic/mercaderia', () => {
-//         this.logger.info('📦 Evento mercadería recibido');
-//         this.mercaderiaSubject.next();
-//       });
-
-//       // Compras
-//       this.client.subscribe('/topic/compras', () => {
-//         this.logger.info('📦 Evento compras recibido');
-//         this.comprasSubject.next();
-//       });
-
-//       // Ventas
-//       this.client.subscribe('/topic/ventas', () => {
-//         this.logger.info('📦 Evento ventas recibido');
-//         this.ventasSubject.next();
-//       });
-
-//       // Caja
-//       this.client.subscribe('/topic/caja', () => {
-//         this.logger.info('📦 Evento caja recibido');
-//         this.cajaSubject.next();
-//       });
-//     };
-
-//     this.client.activate();
-//   }
-
-//   disconnect(): void {
-//     if (this.client) {
-//       this.client.deactivate();
-//     }
-//   }
-// }
 import { inject, Injectable } from '@angular/core';
 import { Subject, Observable } from 'rxjs';
 import { Client, IMessage } from '@stomp/stompjs';
 import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
+import { Notificacion } from '../../../models/Notificacion';
+import { LoginService } from '../../../auth/services/login/login.service';
 
 /**
  * Interfaces para tipado de eventos
@@ -107,7 +21,9 @@ export class WebsocketService {
 
   private client!: Client;
 
+  private isSub = false;
   private logger = inject(LoggerService);
+  private loginService = inject(LoginService);
 
   // 🔹 Estado de conexión
   private connectionStatusSubject = new Subject<boolean>();
@@ -120,6 +36,8 @@ export class WebsocketService {
   private ventasSubject = new Subject<WebsocketEvent>();
   private cajaSubject = new Subject<WebsocketEvent>();
   private precioSubject = new Subject<WebsocketEvent>();
+  private usuarioSubject = new Subject<WebsocketEvent>();
+  private notificacionSubject = new Subject<Notificacion>();
 
   // 🔹 Observables públicos
   refreshDashboard$ = this.refreshDashboardSubject.asObservable();
@@ -128,7 +46,8 @@ export class WebsocketService {
   ventas$ = this.ventasSubject.asObservable();
   caja$ = this.cajaSubject.asObservable();
   precio$ = this.precioSubject.asObservable();
-
+  usuario$ = this.usuarioSubject.asObservable();
+  notificacion$ = this.notificacionSubject.asObservable();
   /**
    * Conexión principal
    */
@@ -182,16 +101,47 @@ export class WebsocketService {
    */
   private initializeSubscriptions(): void {
     this.subscribe('/topic/dashboard', this.refreshDashboardSubject, '🔄 Evento dashboard recibido');
-
     this.subscribe('/topic/mercaderia', this.mercaderiaSubject, '📦 Evento mercadería recibido');
-
     this.subscribe('/topic/compras', this.comprasSubject, '📦 Evento compras recibido');
-
     this.subscribe('/topic/ventas', this.ventasSubject, '📦 Evento ventas recibido');
-
     this.subscribe('/topic/caja', this.cajaSubject, '📦 Evento caja recibido');
-
     this.subscribe('/topic/precio', this.precioSubject, '📦 Evento precio recibido');
+    this.subscribe('/topic/usuario', this.usuarioSubject, '📦 Evento usuario recibido');
+
+    // Notificacion personal
+    this.client.subscribe('/user/queue/notificaciones', (msg: IMessage) => {
+      try {
+        const notif: Notificacion = JSON.parse(msg.body);
+        this.logger.info('🔔 Notificación recibida:', notif);
+        this.notificacionSubject.next(notif);
+      } catch {
+        this.logger.error('❌ Error al parsear notificación recibida');
+      }
+    });
+
+    // Notificaciones por rol
+    // Notificaciones por rol — usar if/else para evitar doble suscripción
+    if (this.isAdmin()) {
+      this.client.subscribe('/topic/notificaciones-admin', (msg: IMessage) => {
+        try {
+          const notif: Notificacion = JSON.parse(msg.body);
+          this.logger.info('🔔 Notificación admin recibida', notif);
+          this.notificacionSubject.next(notif);
+        } catch {
+          this.logger.warn('⚠️ Error parseando notificación admin');
+        }
+      });
+    } else {
+      this.client.subscribe('/topic/notificaciones-vendedor', (msg: IMessage) => {
+        try {
+          const notif: Notificacion = JSON.parse(msg.body);
+          this.logger.info('🔔 Notificación vendedor recibida', notif);
+          this.notificacionSubject.next(notif);
+        } catch {
+          this.logger.warn('⚠️ Error parseando notificación vendedor');
+        }
+      });
+    }
   }
 
   /**
@@ -224,5 +174,14 @@ export class WebsocketService {
       this.connectionStatusSubject.next(false);
       this.logger.info('🔌 WebSocket desconectado');
     }
+  }
+
+  // Helpers
+  private isAdmin(): boolean {
+    const esAdmin = this.loginService.esAdministrador();
+    this.logger.debug('🔐 Verificando si es administrador');
+    this.logger.debug('🔐 ¿Es administrador?:', esAdmin);
+    return esAdmin
+
   }
 }

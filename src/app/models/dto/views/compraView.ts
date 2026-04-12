@@ -19,4 +19,6 @@ export interface compraView {
   totalCompra: number;
   idUsuario: number;
   usuario: string;
+  username: string;
+  rol: string;
 }

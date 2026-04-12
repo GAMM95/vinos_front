@@ -16,9 +16,7 @@ export class DashboardChartUserBuilder {
     });
   }
 
-  // =============================
   // 📊 MOVIMIENTOS (BAR)
-  // =============================
   static buildMovimientosChart(
     cantCompras: CantidadComprasAnualUserDTO[],
     cantVentas: CantidadVentasAnualUserDTO[]
@@ -65,7 +63,6 @@ export class DashboardChartUserBuilder {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-
         plugins: {
           legend: {
             display: true,
@@ -100,10 +97,14 @@ export class DashboardChartUserBuilder {
     };
   }
 
-  // =============================
   // 📈 STOCK (DONA)
-  // =============================
   static buildStockPieChart(stock: StockUserDTO[]): IChartProps {
+
+    // 🔴 Caso sin datos
+    if (!stock || stock.length === 0) {
+      return this.emptyDoughnutChart('Sin stock');
+    }
+
     const labels = stock.map(s =>
       `${s.nombreVino} - ${s.estado}`
     );
@@ -362,22 +363,30 @@ export class DashboardChartUserBuilder {
     };
   }
 
-  private emptyChart(type: any): IChartProps {
+  // Grafico para representar la dona sin datos
+  private static emptyDoughnutChart(message: string = 'Sin datos'): IChartProps {
     return {
-      type,
+      type: 'doughnut',
       data: {
-        labels: ['Sin datos'],
+        labels: [message],
         datasets: [
           {
             data: [1],
-            backgroundColor: 'rgba(200,200,200,0.3)',
+            backgroundColor: ['#e0e0e0'],
+            borderWidth: 0
           }
         ]
       },
       options: {
+        responsive: true,
+        maintainAspectRatio: false,
         plugins: {
-          legend: { display: false },
-          tooltip: { enabled: false }
+          legend: {
+            display: false
+          },
+          tooltip: {
+            enabled: false
+          }
         }
       }
     };

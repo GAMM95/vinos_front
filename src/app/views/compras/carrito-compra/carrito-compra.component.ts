@@ -17,6 +17,8 @@ import { FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective } 
 import { MetodoPago } from '../../../models/enum/metodoPago';
 import { CajaService } from '../../../services/caja/caja.service';
 import { OffcanvasComponent } from '../../../shared/components/offcanvas/offcanvas.component';
+import { map, Observable, of } from 'rxjs';
+import { CajaView } from '../../../models/dto/views/cajaView';
 
 @Component({
   selector: 'app-carrito-compra',
@@ -42,8 +44,7 @@ export class CarritoCompraComponent implements OnInit {
   // 🔗 INYECCIONES
   // =========================
   private destroyRef = inject(DestroyRef);
-
-  tieneCajaAbierta = false;
+  tieneCajaAbierta$!: Observable<boolean>;
 
   constructor(
     private logger: LoggerService,
@@ -68,6 +69,7 @@ export class CarritoCompraComponent implements OnInit {
   mostrarConfirmEliminar = false;
   productoAEliminar: ProductoCarritoView | null = null;
   loadingEliminar = false;
+  cajaActual$!: Observable<CajaView | null>;
 
   // Form envío
   envioForm!: FormGroup;
@@ -77,30 +79,34 @@ export class CarritoCompraComponent implements OnInit {
     this.logger.info('🚀 [CarritoCompraComponent] Init');
     this.initEnvioForm();
     this.suscribirseAlCarrito();
-    this.verificarCajaAbierta();
+    this.avisarCajaAbierta();
+    this.initCajaStream();
+    this.cajaService.obtenerMiUltimaCajaAbierta().subscribe();
     this.compraService.actualizarCarrito();
   }
 
   /** Metodo para avisar que el usuario tienen una caja abierta antes de realizar compra */
-  private verificarCajaAbierta(): void {
+  private avisarCajaAbierta(): void {
     this.cajaService.obtenerMiUltimaCajaAbierta().subscribe({
       next: (caja) => {
-        this.tieneCajaAbierta = !!caja;
-
         if (caja) {
-          this.notify.info(
-            `Tienes una caja abierta con saldo S/. ${caja.saldoActual}`
-          );
+          this.notify.info(`💰 Tienes una caja abierta con saldo S/. ${caja.saldoActual}`);
         } else {
-          this.notify.warning(
-            'Debes abrir una caja antes de realizar una compra'
-          );
+          this.notify.warning('Debes abrir una caja antes de realizar una compra.');
         }
       },
       error: (err) => {
-        this.logger.error('Error verificando caja abierta', err);
+        this.logger.error(err.error?.message || 'Error verificando caja abierta');
+        this.notify.error(err.error?.message || 'Error verificando caja abierta');
       }
     });
+  }
+
+  private initCajaStream(): void {
+    this.cajaActual$ = this.cajaService.cajaActual$;
+    this.tieneCajaAbierta$ = this.cajaActual$.pipe(
+      map(caja => !!caja)
+    );
   }
 
   // 📡 SUBSCRIPCIÓN CARRITO
@@ -336,19 +342,22 @@ export class CarritoCompraComponent implements OnInit {
               this.notify.error(res.message || 'No se pudo confirmar la compra');
             }
           },
-          error: () => {
-            this.notify.error('Error inesperado al confirmar compra');
+          error: (err) => {
+            this.logger.error('Error inesperado al confirmar compra');
+            this.notify.error(err.error?.message || 'Error inesperado al confirmar compra');
           }
         });
 
       },
-      error: () => {
-        this.notify.error('No se pudo validar el estado de la caja');
+      error: (err) => {
+        this.logger.error('Error al validar el estado de la caja');
+        this.notify.error(err.error?.message || 'Error al validar el estado de la caja');
       }
     });
   }
 
   seguirComprando(): void {
+    this.logger.debug('Enviando al registro de compras');
     this.router.navigate(['/compras/registrar-compra']);
   }
 }

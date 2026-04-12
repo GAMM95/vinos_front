@@ -87,8 +87,13 @@
     </c-card>
   </c-col>
   <!-- Fin de grafica de movimientos -->
+</c-row>
 
-  <c-col class="col-12">
+<!-- Grafica de balance neto -->
+<c-row class="g-3 mb-3">
+
+  <!-- 📊 Balance Neto (más ancho) -->
+  <c-col xs="12" lg="9">
     <c-card class="h-100">
       <c-card-body>
         <h5 class="fw-semibold">Balance Neto Diario</h5>
@@ -100,4 +105,71 @@
       </c-card-body>
     </c-card>
   </c-col>
+
+  <!-- 💰 Contenedor de ingresos (columna derecha) -->
+  <c-col xs="12" lg="3" class="d-flex">
+    <div class="d-flex flex-column gap-3 w-100">
+
+      <ng-container *ngIf="balanceGlobal$ | async as balanceGlobal">
+
+        <!-- Balance Global -->
+        <c-card class="border-0 shadow-sm bg-body-tertiary">
+          <c-card-body class="p-2">
+            <div class="text-medium-emphasis small">Balance global</div>
+            <div class="fs-4 fw-semibold text-body">
+              S/ {{ balanceGlobal.balanceNeto | number:'1.2-2' }}
+            </div>
+          </c-card-body>
+        </c-card>
+
+        <!-- Ingresos -->
+        <c-card class="border-0 shadow-sm">
+          <c-card-body class="p-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-medium-emphasis small">Ingresos</span>
+              <div class="bg-success bg-opacity-25 text-success rounded-circle p-2">
+                <svg cIcon name="cilArrowTop"></svg>
+              </div>
+            </div>
+            <div class="fs-5 fw-semibold text-success mt-2">
+              S/ {{ balanceGlobal.ingresos | number:'1.2-2' }}
+            </div>
+          </c-card-body>
+        </c-card>
+
+        <!-- Egresos -->
+        <c-card class="border-0 shadow-sm">
+          <c-card-body class="p-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-medium-emphasis small">Egresos</span>
+              <div class="bg-danger bg-opacity-25 text-danger rounded-circle p-2">
+                <svg cIcon name="cilArrowBottom"></svg>
+              </div>
+            </div>
+            <div class="fs-5 fw-semibold text-danger mt-2">
+              S/ {{ balanceGlobal.egresos | number:'1.2-2' }}
+            </div>
+          </c-card-body>
+        </c-card>
+
+        <!-- Reversos -->
+        <c-card class="border-0 shadow-sm">
+          <c-card-body class="p-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-medium-emphasis small">Reversos</span>
+              <div class="bg-warning bg-opacity-25 text-warning rounded-circle p-2">
+                <svg cIcon name="cilReload"></svg>
+              </div>
+            </div>
+            <div class="fs-5 fw-semibold text-warning mt-2">
+              S/ {{ balanceGlobal.reversos | number:'1.2-2' }}
+            </div>
+          </c-card-body>
+        </c-card>
+
+      </ng-container>
+
+    </div>
+  </c-col>
+
 </c-row>
