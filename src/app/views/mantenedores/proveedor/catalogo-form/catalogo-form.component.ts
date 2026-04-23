@@ -12,7 +12,7 @@ import {
   Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { FormModule, ButtonModule } from '@coreui/angular';
+import { FormModule, ButtonModule, TableDirective } from '@coreui/angular';
 import { IconDirective } from '@coreui/icons-angular';
 import { CommonModule } from '@angular/common';
 import { CatalogoService } from '../../../../services/mantenedores/catalogo/catalogo.service';
@@ -27,6 +27,7 @@ import { TipoVino } from '../../../../models/enum/tipoVino';
 import { CatalogoView } from '../../../../models/dto/views/catalogoView';
 import { AppPaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
+
 @Component({
   selector: 'app-catalogo-form',
   standalone: true,
@@ -36,7 +37,6 @@ import { NotificationService } from '../../../../core/services/notification/noti
     FormModule,
     ButtonModule,
     CommonModule,
-
     ConfirmDialogComponent,
     AppPaginationComponent,
   ],
@@ -86,7 +86,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
     private comboService: ComboService,
     private logger: LoggerService,
     private notify: NotificationService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.cargarCombos();
@@ -280,7 +280,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
     const request$ =
       this.modo === 'crear'
         ? this.catalogoService.registrarCatalogo(catalogo)
-        : this.catalogoService.actualizarCatalogo(catalogo);
+        : this.catalogoService.actualizarCatalogo(catalogo.idCatalogo!, catalogo);
 
     request$.subscribe({
       next: (res) => {
@@ -303,7 +303,7 @@ export class CatalogoFormComponent implements OnInit, OnChanges {
   }
 
   cancelarFormulario(): void {
-    this.logger.debug('Cancelando formulario de catálogo...');  
+    this.logger.debug('Cancelando formulario de catálogo...');
     this.close.emit();
     this.limpiarFormulario();
   }

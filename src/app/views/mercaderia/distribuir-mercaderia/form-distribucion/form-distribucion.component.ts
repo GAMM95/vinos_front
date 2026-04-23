@@ -1,12 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  Output,
-  OnInit,
-  Input,
-  OnChanges,
-  SimpleChanges
-} from '@angular/core';
+import { Component, EventEmitter, Output, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { IconDirective } from '@coreui/icons-angular';
@@ -59,7 +51,6 @@ export class FormDistribucionComponent implements OnInit, OnChanges {
       this.inicializarStock();
     }
   }
-
 
   /** Inicializar formulario */
   private inicializarFormulario(): void {

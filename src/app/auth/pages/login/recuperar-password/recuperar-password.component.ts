@@ -10,6 +10,7 @@ import {
 import { LoggerService } from '../../../../core/services/logger.service';
 import { LoginService } from '../../../services/login/login.service';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
+import { RestorePassService } from '../../../services/restorePass/restore-pass.service';
 
 @Component({
   selector: 'app-recuperar-password',
@@ -28,7 +29,7 @@ export class RecuperarPasswordComponent {
   // Inyección moderna
   private fb = inject(FormBuilder);
   private logger = inject(LoggerService);
-  private loginService = inject(LoginService);
+  private restorePassService = inject(RestorePassService);
   private notify = inject(NotificationService);
 
   /** Formulario reactivo */
@@ -61,7 +62,7 @@ export class RecuperarPasswordComponent {
 
     this.loading = true;
 
-    this.loginService.solicitarRecuperacion(email).subscribe({
+    this.restorePassService.solicitarRecuperacion(email).subscribe({
       next: (res) => {
         this.loading = false;
 

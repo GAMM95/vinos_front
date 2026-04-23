@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormGroup,
   FormControl,
@@ -15,6 +15,7 @@ import { passwordFuerte } from '../../../../shared/utils/validators/password-fue
 import { PasswordStrengthComponent } from '../../../../shared/components/password-strength/password-strength.component';
 import { EyeToggleComponent } from '../../../../shared/components/eye-toggle/eye-toggle.component';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
+import { RestorePassService } from '../../../../auth/services/restorePass/restore-pass.service';
 
 @Component({
   selector: 'app-cambiar-contrasena',
@@ -42,11 +43,11 @@ export class CambiarContrasenaComponent {
     { validators: this.passwordsMatch },
   );
 
-  constructor(
-    private usuarioService: UsuarioService,
-    private logger: LoggerService,
-    private notify: NotificationService,
-  ) {}
+  // Inyeccion de dependencias
+  private logger = inject(LoggerService);
+  private notify = inject(NotificationService);
+  private restorePassService = inject(RestorePassService);
+
 
   /** Valida que las contraseñas coincidan */
   private passwordsMatch(control: AbstractControl): ValidationErrors | null {
@@ -82,7 +83,7 @@ export class CambiarContrasenaComponent {
 
     this.logger.debug('📤 Enviando solicitud de cambio de contraseña');
 
-    this.usuarioService.cambiarPassword(passwordActual!, password!).subscribe({
+    this.restorePassService.cambiarPassword(passwordActual!, password!).subscribe({
       next: (res) => {
         this.loading = false;
         this.logger.debug('📥 Respuesta del backend:', res);

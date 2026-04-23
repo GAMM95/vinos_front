@@ -131,6 +131,12 @@ export const navItems: NavItem[] = [
         icon: 'nav-icon-bullet',
       },
       {
+        name: 'Distribuir mercadería',
+        url: '/mercaderia/distribuir-mercaderia',
+        roles: [Rol.Administrador],
+        icon: 'nav-icon-bullet',
+      },
+      {
         name: 'Consultar reparto',
         url: '/mercaderia/consultar-reparto',
         roles: [Rol.Administrador],

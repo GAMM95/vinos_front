@@ -1,29 +1,87 @@
-<div class="px-5">
+<div class="container-fluid px-lg-5 px-3">
+
+  <!-- ================= HEADER CON BUSCADOR GLOBAL ================= -->
+  <div *ngIf="!loading && hayCatalogos" class="card shadow-sm border-0 mb-4">
+    <div class="card-body py-3">
+      <div class="row align-items-center">
+        <div class="col-md-6 mb-2 mb-md-0">
+          <h5 class="mb-0 fw-semibold text-secondary">
+            <i class="bi bi-funnel me-2"></i>Vinos {{ proveedor.razonSocial }}
+          </h5>
+        </div>
+        <div class="col-md-6">
+          <div class="position-relative">
+            <input 
+              type="text" 
+              class="form-control" 
+              placeholder="🔎 Buscar vino por nombre..." 
+              [value]="terminoBusqueda"
+              (input)="onSearch($event)" 
+            />
+            <button 
+              *ngIf="terminoBusqueda" 
+              class="btn btn-sm btn-link position-absolute end-0 top-50 translate-middle-y text-muted"
+              (click)="limpiarBusqueda()"
+              type="button"
+            >
+              <i class="bi bi-x-circle-fill"></i>
+            </button>
+          </div>
+          <small class="text-muted" *ngIf="buscando">
+            <i class="bi bi-search me-1"></i>Buscando...
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MENSAJE DE BÚSQUEDA SIN RESULTADOS ================= -->
+  <div *ngIf="!loading && terminoBusqueda && !hayResultados" class="alert alert-info shadow-sm border-0">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-info-circle fs-4 me-3"></i>
+      <div>
+        <strong>No se encontraron resultados</strong>
+        <p class="mb-0 small">No hay vinos que coincidan con "{{ terminoBusqueda }}"</p>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-outline-info mt-2" (click)="limpiarBusqueda()">
+      <i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar búsqueda
+    </button>
+  </div>
+
   <!-- ================= CATÁLOGO A GRANEL ================= -->
-  <div *ngIf="!loading && catalogosGranel.length" class="border rounded-3 mb-5 shadow-sm">
-    <div class="px-4 py-3 border-bottom d-flex align-items-center ">
-      <span class="fw-semibold ">Vinos a granel</span>
+  <div *ngIf="!loading && catalogosGranel.length" class="card shadow-sm border-0 mb-4">
+
+    <!-- Titulo -->
+    <div class="card-header bg-gradient-success bg-opacity-10 border-bottom">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-droplet-fill text-success me-2"></i>
+        <span class="fw-semibold">Vinos a granel</span>
+        <span class="badge bg-success ms-2">{{ catalogosGranel.length }}</span>
+      </div>
     </div>
 
-    <div class="table-responsive">
-      <table class="table table-sm table-striped align-middle mb-0">
-        <thead class="table-secondary text-center">
+    <!-- ===== DESKTOP TABLE ===== -->
+    <div class="table-responsive d-none d-md-block">
+      <table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light text-center">
           <tr>
             <th class="text-start ps-4">Vino</th>
             <th *ngFor="let pres of presentacionesGranel">{{ pres }}</th>
           </tr>
         </thead>
+
         <tbody>
           <tr *ngFor="let vino of vinosGranel">
             <td class="fw-semibold text-start ps-4">{{ vino }}</td>
-            <td *ngFor="let pres of presentacionesGranel" class="text-center">
-              <!-- <ng-container *ngIf="matrizGranel[vino][pres] as cat"> -->
-              <ng-container *ngIf="matrizGranel[vino]?.[pres] as cat">
 
+            <td *ngFor="let pres of presentacionesGranel" class="text-center">
+              <ng-container *ngIf="matrizGranel[vino]?.[pres] as cat">
                 <span class="badge rounded-pill bg-success-subtle text-success fw-semibold px-3">
-                  {{ cat.precioUnidad | currency:'S/. ':'symbol' }}
+                  {{ cat.precioUnidad | currency:'S/. ':'symbol':'1.2-2' }}
                 </span>
               </ng-container>
+
               <ng-container *ngIf="!matrizGranel[vino][pres]">
                 <span class="text-muted">—</span>
               </ng-container>
@@ -32,55 +90,122 @@
         </tbody>
       </table>
     </div>
+
+    <!-- ===== MOBILE CARDS ===== -->
+    <div class="d-md-none p-3">
+      <div *ngFor="let vino of vinosGranel" class="mb-3 border rounded-3 p-3 shadow-sm bg-light">
+
+        <div class="fw-semibold mb-2 text-success">
+          <i class="bi bi-droplet-fill me-1"></i>{{ vino }}
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <div *ngFor="let pres of presentacionesGranel">
+
+            <ng-container *ngIf="matrizGranel[vino]?.[pres] as cat">
+              <span class="badge bg-success-subtle text-success">
+                {{ pres }}: {{ cat.precioUnidad | currency:'S/. ':'symbol':'1.2-2' }}
+              </span>
+            </ng-container>
+
+            <ng-container *ngIf="!matrizGranel[vino][pres]">
+              <span class="badge bg-light text-muted border">
+                {{ pres }}: —
+              </span>
+            </ng-container>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
   </div>
   <!-- Fin de la tabla de vinos a granel -->
 
-  <div class="px-5">
-    <!-- ================= CATÁLOGO ENVASADO ================= -->
-    <div *ngIf="!loading && catalogosEnvasados.length" class="border rounded-3 mb-5 shadow-sm">
-      <div class="px-4 py-3 border-bottom d-flex align-items-center">
+
+  <!-- ================= CATÁLOGO ENVASADO ================= -->
+  <div *ngIf="!loading && catalogosEnvasados.length" class="card shadow-sm border-0 mb-4">
+
+    <!-- Titulo -->
+    <div class="card-header bg-gradient-primary bg-opacity-10 border-bottom">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-box-seam-fill text-primary me-2"></i>
         <span class="fw-semibold">Vinos envasados</span>
-      </div>
-
-      <div class="table-responsive">
-        <table class="table table-sm table-striped align-middle mb-0">
-          <thead class="table-secondary text-center">
-            <tr>
-              <th class="text-start ps-4">Vino</th>
-              <th *ngFor="let pres of presentacionesEnvasado">{{ pres }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let vino of vinosEnvasado">
-              <td class="fw-semibold text-start ps-4">{{ vino }}</td>
-              <td *ngFor="let pres of presentacionesEnvasado" class="text-center">
-                <!-- <ng-container *ngIf="matrizEnvasado[vino][pres] as cat"> -->
-                <ng-container *ngIf="matrizEnvasado[vino]?.[pres] as cat">
-
-                  <span class="badge rounded-pill bg-primary-subtle text-primary fw-semibold px-3">
-                    {{ cat.precioUnidad | currency:'S/. ':'symbol' }}
-                  </span>
-                </ng-container>
-                <ng-container *ngIf="!matrizEnvasado[vino][pres]">
-                  <span class="text-muted">—</span>
-                </ng-container>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <span class="badge bg-primary ms-2">{{ catalogosEnvasados.length }}</span>
       </div>
     </div>
-    <!-- Fin de la tabla de vinos envasados -->
+
+    <!-- ===== DESKTOP TABLE ===== -->
+    <div class="table-responsive d-none d-md-block">
+      <table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light text-center">
+          <tr>
+            <th class="text-start ps-4">Vino</th>
+            <th *ngFor="let pres of presentacionesEnvasado">{{ pres }}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let vino of vinosEnvasado">
+            <td class="fw-semibold text-start ps-4">{{ vino }}</td>
+
+            <td *ngFor="let pres of presentacionesEnvasado" class="text-center">
+              <ng-container *ngIf="matrizEnvasado[vino]?.[pres] as cat">
+                <span class="badge rounded-pill bg-primary-subtle text-primary fw-semibold px-3">
+                  {{ cat.precioUnidad | currency:'S/. ':'symbol':'1.2-2' }}
+                </span>
+              </ng-container>
+
+              <ng-container *ngIf="!matrizEnvasado[vino][pres]">
+                <span class="text-muted">—</span>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===== MOBILE CARDS ===== -->
+    <div class="d-md-none p-3">
+      <div *ngFor="let vino of vinosEnvasado" class="mb-3 border rounded-3 p-3 shadow-sm bg-light">
+
+        <div class="fw-semibold mb-2 text-primary">
+          <i class="bi bi-box-seam-fill me-1"></i>{{ vino }}
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <div *ngFor="let pres of presentacionesEnvasado">
+
+            <ng-container *ngIf="matrizEnvasado[vino]?.[pres] as cat">
+              <span class="badge bg-primary-subtle text-primary">
+                {{ pres }}: {{ cat.precioUnidad | currency:'S/. ':'symbol':'1.2-2' }}
+              </span>
+            </ng-container>
+
+            <ng-container *ngIf="!matrizEnvasado[vino][pres]">
+              <span class="badge bg-light text-muted border">
+                {{ pres }}: —
+              </span>
+            </ng-container>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
   </div>
+  <!-- Fin de la tabla de vinos envasados -->
+
 </div>
 
 <!-- Cargando -->
 <app-loading-spinner [visible]="loading" text="Cargando catálogo..."></app-loading-spinner>
-<!-- Fin del spinner -->
 
-<!-- Sin resultados -->
-@if (!loading && catalogosEnvasados.length === 0 && catalogosGranel.length === 0) {
-<app-empty-results [visible]="true" text="Este proveedor no tiene catálogos registrados.">
+<!-- Sin catálogos (vacío completamente) -->
+<app-empty-results 
+  *ngIf="!loading && !hayCatalogos" 
+  [visible]="true" 
+  text="Este proveedor no tiene catálogos registrados.">
 </app-empty-results>
-}
-<!-- Fin de sin resultados -->

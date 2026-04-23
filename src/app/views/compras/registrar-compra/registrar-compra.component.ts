@@ -42,6 +42,7 @@ import { CarritoFormComponent } from './carrito-form/carrito-form.component';
 import { NotificationService } from '../../../core/services/notification/notification.service';
 import { ComprasService } from '../../../services/logistica/compras/compras.service';
 import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
+import { PresentacionCbo } from '../../../models/dto/dropdowns/presentacionCbo';
 
 @Component({
   selector: 'app-registrar-compra',
@@ -79,7 +80,7 @@ import { WebsocketService } from '../../../core/services/websocket/websotcket.se
 export class RegistrarCompraComponent implements OnInit {
   // Datos
   categorias: CategoriaCbo[] = [];
-  presentaciones: PresentacionChk[] = [];
+  presentaciones: PresentacionCbo[] = [];
   proveedores: ProveedorCbo[] = [];
   tiposVino: TipoVino[] = [];
   origenesVino: OrigenVino[] = [];
@@ -222,7 +223,7 @@ export class RegistrarCompraComponent implements OnInit {
       .listarCboCategoria()
       .subscribe({ next: (data) => (this.categorias = data) });
     this.comboService
-      .listarChkPresentacion()
+      .listarCboPresentacion()
       .subscribe({ next: (data) => (this.presentaciones = data) });
     this.comboService
       .listarCboProveedor()

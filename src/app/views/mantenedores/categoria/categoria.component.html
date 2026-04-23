@@ -83,7 +83,7 @@
       <c-card-header class="d-flex align-items-center">
         <!-- Nombre categoría -->
         <span class="fw-bold fs-5">
-          {{ cat.nombre }}
+          {{ cat.nombreCategoria }}
         </span>
         <!-- Spacer para empujar el switch al final -->
         <div class="d-flex align-items-center ms-auto gap-2">
@@ -97,7 +97,7 @@
       <!-- BODY -->
       <c-card-body>
         <p class="text-muted">
-          {{ cat.descripcion || 'Sin descripción.' }}
+          {{ cat.descripcionCategoria || 'Sin descripción.' }}
         </p>
         <div class="mt-4 pt-3 border-top d-flex align-items-center justify-content-between">
           <!-- Switch de estado -->

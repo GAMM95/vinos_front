@@ -3,19 +3,7 @@ import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CategoriaService } from '../../../services/mantenedores/categoria/categoria.service';
 import { IconDirective } from '@coreui/icons-angular';
-import {
-  CardComponent,
-  CardHeaderComponent,
-  CardBodyComponent,
-  ModalBodyComponent,
-  ModalComponent,
-  ModalFooterComponent,
-  ModalHeaderComponent,
-  ModalTitleDirective,
-  ModalToggleDirective,
-  ButtonDirective,
-  TooltipDirective,
-} from '@coreui/angular';
+import { CardComponent, CardHeaderComponent, CardBodyComponent, ModalBodyComponent, ModalComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, ModalToggleDirective, ButtonDirective, TooltipDirective } from '@coreui/angular';
 
 import { CategoriaFormComponent } from './categoria-form/categoria-form.component';
 import { Categoria, EstadoCategoria } from '../../../models/categoria';
@@ -30,26 +18,9 @@ import { NotificationService } from '../../../core/services/notification/notific
   standalone: true,
   templateUrl: './categoria.component.html',
   styleUrls: ['./categoria.component.scss'],
-  imports: [
-    IconDirective,
-    CardComponent,
-    CardHeaderComponent,
-    CardBodyComponent,
-    ReactiveFormsModule,
-    FormsModule,
-    ModalBodyComponent,
-    ModalComponent,
-    ModalFooterComponent,
-    ModalHeaderComponent,
-    ModalTitleDirective,
-    ModalToggleDirective,
-    ButtonDirective,
-    TooltipDirective,
-    CategoriaFormComponent,
-    DataStatePanelComponent,
-    LoadingSpinnerComponent,
-    EmptyResultsComponent,
-  ],
+  imports: [IconDirective, CardComponent, CardHeaderComponent, CardBodyComponent, ReactiveFormsModule, FormsModule,
+    ModalBodyComponent, ModalComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, ModalToggleDirective, ButtonDirective, TooltipDirective,
+    CategoriaFormComponent, DataStatePanelComponent, LoadingSpinnerComponent, EmptyResultsComponent],
 })
 export class CategoriaComponent {
   categorias: Categoria[] = [];

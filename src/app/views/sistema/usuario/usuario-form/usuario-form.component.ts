@@ -1,32 +1,19 @@
-import {
-  Component,
-  Input,
-  OnChanges,
-  Output,
-  EventEmitter,
-} from '@angular/core';
-import {
-  ReactiveFormsModule,
-  FormGroup,
-  FormControl,
-  Validators,
-  AsyncValidatorFn,
-  AbstractControl,
-} from '@angular/forms';
-
+import { Component, Input, OnChanges, Output, EventEmitter } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormGroup, FormControl, Validators, AsyncValidatorFn, AbstractControl } from '@angular/forms';
 import { IconDirective } from '@coreui/icons-angular';
 import { FormModule, ButtonModule } from '@coreui/angular';
-import { catchError, debounceTime, first, map, of, switchMap } from 'rxjs';
-
+import { catchError, debounceTime, first, map, of, Subscription, switchMap } from 'rxjs';
 import { Usuario } from '../../../../models/usuario';
 import { UsuarioService } from '../../../../services/sistema/usuario/usuario.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
+import { Rol, ROL_LABEL } from '../../../../models/enum/rol';
 
 @Component({
   selector: 'app-usuario-form',
   standalone: true,
-  imports: [ReactiveFormsModule, FormModule, ButtonModule, IconDirective],
+  imports: [ReactiveFormsModule, FormModule, ButtonModule, IconDirective, CommonModule],
   templateUrl: './usuario-form.component.html',
   styleUrl: './usuario-form.component.scss',
 })
@@ -36,10 +23,15 @@ export class UsuarioFormComponent implements OnChanges {
   @Output() close = new EventEmitter<void>();
   @Output() refresh = new EventEmitter<void>();
 
+  public Rol = Rol; // Exponer el enum Rol al template
+  public ROL_LABEL = ROL_LABEL; // Exponer el enum ROL_LABEL al template
+
+  private subs = new Subscription();
+
   usernameStatus: 'checking' | 'available' | 'taken' | null = null;
 
   form: FormGroup = new FormGroup({
-    rol: new FormControl({ value: '', disabled: true }),
+    rol: new FormControl(''),
     estado: new FormControl({ value: '', disabled: true }),
     username: new FormControl('', {
       validators: [Validators.required],
@@ -58,7 +50,7 @@ export class UsuarioFormComponent implements OnChanges {
     private usuarioService: UsuarioService,
     private logger: LoggerService,
     private notify: NotificationService,
-  ) {}
+  ) { }
 
   /* Inicio del componente */
   ngOnChanges(): void {
@@ -66,10 +58,7 @@ export class UsuarioFormComponent implements OnChanges {
 
     this.patchForm(this.usuario);
 
-    this.logger.debug(
-      '📝 Formulario cargado con datos del usuario',
-      this.form.value,
-    );
+    this.logger.debug('📝 Formulario cargado con datos del usuario', this.form.value,);
   }
 
   /* Validación del username */
@@ -211,5 +200,34 @@ export class UsuarioFormComponent implements OnChanges {
     control.markAsPristine();
     control.markAsUntouched();
     control.updateValueAndValidity({ onlySelf: true });
+  }
+
+  onRolChange(event: Event): void {
+    const nuevoRol = (event.target as HTMLSelectElement).value as Rol;
+
+    if (!this.usuario?.idUsuario) return;
+
+    this.usuarioService.cambiarRol(this.usuario.idUsuario, nuevoRol)
+      .subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.notify.success(res.message);
+            this.logger.info('Rol actualizado correctamente');
+
+            // actualizar estado local
+            if (this.usuario) {
+              this.usuario.rol = nuevoRol as any;
+            }
+
+            this.refresh.emit();
+          } else {
+            this.notify.warning(res.message);
+          }
+        },
+        error: (err) => {
+          this.notify.error('Error al cambiar rol');
+          this.logger.error(err);
+        }
+      });
   }
 }

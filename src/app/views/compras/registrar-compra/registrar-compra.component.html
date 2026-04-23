@@ -136,7 +136,7 @@
                     [checked]="presentacionesSeleccionadas.has(pre.idPresentacion)"
                     (change)="togglePresentacion(pre.idPresentacion, $event.target.checked)" />
                   <label cFormCheckLabel [for]="'presentacion_' + i">
-                    {{ pre.descripcion }}
+                    {{ pre.nombrePresentacion }}
                   </label>
                 </c-form-check>
 

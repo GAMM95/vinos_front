@@ -10,4 +10,5 @@ export interface AlmacenView {
     presentacion: string;
     totalUnidades: number;
     totalLitros: number;
+    fechaDistribucion: string;
 }

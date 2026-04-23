@@ -210,6 +210,7 @@ export class RegistrarVentaComponent {
       next: (res) => {
         if (res.success) {
           this.notify.success(res.message);
+          this.cargarCarritoUsuario();
         }
       }
     });

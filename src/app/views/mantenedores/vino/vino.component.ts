@@ -206,7 +206,7 @@ export class VinoComponent {
     this.vinoSeleccionado = v
       ? {
           idVino: v.idVino,
-          nombre: v.nombre,
+          nombre: v.nombreVino,
           descripcion: v.descripcionVino,
           categoria: {
             idCategoria: v.idCategoria,
@@ -228,7 +228,7 @@ export class VinoComponent {
 
   /** Mostrar dialogo de confirmación para eliminar vino */
   mostrarConfirmacionEliminar(vino: VinoView) {
-    this.logger.debug('🧨 Solicitud de eliminación:', vino.idVino, vino.nombre);
+    this.logger.debug('🧨 Solicitud de eliminación:', vino.idVino, vino.nombreVino);
     // Fuerza cambio de estado siempre
     this.resetConfirmEliminar();
     setTimeout(() => {

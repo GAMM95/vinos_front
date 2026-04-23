@@ -24,7 +24,7 @@
 
 <!-- Confirmación de eliminar vino -->
 <app-confirm-dialog [visible]="mostrarConfirmEliminar" title="Eliminar vino"
-  [message]="'¿Desea eliminar el vino ' + vinoAEliminar?.nombre + '?'" confirmText="Eliminar" confirmColor="danger"
+  [message]="'¿Desea eliminar el vino ' + vinoAEliminar?.nombreVino + '?'" confirmText="Eliminar" confirmColor="primary"
   [loading]="loadingEliminar" (confirm)="confirmarEliminarVino()" (cancel)="resetConfirmEliminar()">
 </app-confirm-dialog>
 <!-- Fin confirmación de eliminar vino -->
@@ -102,7 +102,7 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
           @for (v of vinosView; track v; let i = $index) {
           <tr>
             <td class="text-center text-muted">{{ i + 1 }}</td>
-            <td class="text-center">{{ v.nombre }}</td>
+            <td class="text-center">{{ v.nombreVino }}</td>
             <td class="text-center">{{ v.nombreCategoria }}</td>
             <td class="text-center"> {{ v.descripcionVino || 'Sin descripción' }}</td>
             <td class="text-center">
@@ -140,7 +140,7 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
           <!-- Fin de la carga con spinner -->
 
           <!-- Sin resultados -->
-          @if (!loading && vinosView  .length === 0) {
+          @if (!loading && vinosView .length === 0) {
           <tr>
             <td colspan="6">
               <app-empty-results
@@ -167,7 +167,7 @@ Algunos estados se actualizan automáticamente según los movimientos del sistem
         <c-card class="shadow-sm border-0 rounded-4">
           <c-card-body>
             <div class="d-flex justify-content-between align-items-start mb-2">
-              <h6 class="fw-bold mb-0">{{ v.nombre }}</h6>
+              <h6 class="fw-bold mb-0">{{ v.nombreVino }}</h6>
               <c-badge [color]="getColorEstado(v.estadoVino)">
                 {{ v.estadoVino | lowercase | titlecase }}
               </c-badge>

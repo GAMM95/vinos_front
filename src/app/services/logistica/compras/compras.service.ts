@@ -1,18 +1,18 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { environment } from '../../../../environments/environment';
+import { inject, Injectable } from '@angular/core';
 import { LoggerService } from '../../../core/services/logger.service';
 import { Compra } from '../../../models/compra';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { BehaviorSubject, catchError, map, of, tap } from 'rxjs';
 import { ProductoCarritoView } from '../../../models/dto/views/productosCarritoView';
 import { compraView } from '../../../models/dto/views/compraView';
+import { API } from '../../../core/api/api.endpoint';
+import { buildParams } from '../../../core/api/http-params.util';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ComprasService {
-  private baseUrl = `${environment.apiUrl}/api/compras`;
 
   // 🔹 Cantidad de productos en el carrito (reactivo)
   private carritoCountSubject = new BehaviorSubject<number>(0);
@@ -22,17 +22,17 @@ export class ComprasService {
   private carritoSubject = new BehaviorSubject<ProductoCarritoView[]>([]);
   carrito$ = this.carritoSubject.asObservable();
 
-  constructor(
-    private http: HttpClient,
-    private logger: LoggerService,
-  ) { }
+  private http = inject(HttpClient);
+  private logger = inject(LoggerService);
+  
+  // ─── Carrito ──────────────────────────────────────────────────────────────
 
   // 🔄 INICIALIZAR CARRITO DEL USUARIO LOGUEADO
   inicializarCarrito(): void {
     this.logger.info('📦 Inicializando carrito desde backend');
 
     this.http
-      .get<ResponseVO<ProductoCarritoView[]>>(`${this.baseUrl}/carrito`)
+      .get<ResponseVO<ProductoCarritoView[]>>(API.compras.carrito())
       .subscribe({
         next: (res) => {
           const productos = res.data ?? [];
@@ -56,7 +56,7 @@ export class ComprasService {
 
   /** Agregar producto al carrito */
   agregarProductoAlCarrito(compra: Compra) {
-    return this.http.post<ResponseVO>(`${this.baseUrl}/carrito`, compra).pipe(
+    return this.http.post<ResponseVO>(API.compras.carrito(), compra).pipe(
       tap((res) => {
         this.logger.info(`📥 [ComprasService] ${res.message}`);
         this.actualizarCarrito();
@@ -71,6 +71,7 @@ export class ComprasService {
 
   /** Actualizar cantidad de un producto */
   actualizarCantidadProducto(idCatalogo: number, cantidad: number) {
+    const params = buildParams({ idCatalogo, cantidad });
     const body = {
       detalles: [
         {
@@ -80,7 +81,7 @@ export class ComprasService {
       ],
     };
 
-    return this.http.put<ResponseVO>(`${this.baseUrl}/carrito`, body).pipe(
+    return this.http.put<ResponseVO>(API.compras.carrito(), body, { params }).pipe(
       tap((res) => this.logger.info(`📥 [ComprasService] ${res.message}`)),
       catchError((err) =>
         of(
@@ -96,7 +97,7 @@ export class ComprasService {
   /** Eliminar producto del carrito */
   eliminarProductoDelCarrito(idDetCompra: number) {
     return this.http
-      .delete<ResponseVO>(`${this.baseUrl}/carrito/${idDetCompra}`)
+      .delete<ResponseVO>(API.compras.carritoItem(idDetCompra))
       .pipe(
         tap((res) => {
           this.logger.info(`📥 [ComprasService] ${res.message}`);
@@ -119,15 +120,15 @@ export class ComprasService {
       next: (res) => this.carritoCountSubject.next(res.data ?? 0),
       error: () => this.carritoCountSubject.next(0),
     });
-
     this.listarProductosCarrito().subscribe();
   }
 
 
   /** Cambiar estado: cerrar o reconfirmar compra */
   cambiarEstadoCompra(idCompra: number, cerrada: boolean) {
+    const params = buildParams({ cerrada });
     return this.http
-      .patch<ResponseVO>(`${this.baseUrl}/${idCompra}/estado?cerrada=${cerrada}`, {})
+      .patch<ResponseVO>(API.compras.estado(idCompra), {}, { params })
       .pipe(
         tap((res) => this.logger.info(`🔄 [ComprasService] ${res.message}`)),
         catchError((err) => {
@@ -144,7 +145,7 @@ export class ComprasService {
   /** Contar productos del carrito */
   private contarProductosCarrito() {
     return this.http
-      .get<ResponseVO<number>>(`${this.baseUrl}/carrito/count`)
+      .get<ResponseVO<number>>(API.compras.carritoCantidad())
       .pipe(
         tap((res) => this.logger.info(`🧮 Productos en carrito: ${res.data}`)),
         catchError((err) => {
@@ -161,7 +162,7 @@ export class ComprasService {
   /** Listar productos del carrito */
   listarProductosCarrito() {
     return this.http
-      .get<ResponseVO<ProductoCarritoView[]>>(`${this.baseUrl}/carrito`)
+      .get<ResponseVO<ProductoCarritoView[]>>(API.compras.carrito())
       .pipe(
         map((res) => res.data ?? []),
         tap((productos) => this.carritoSubject.next(productos)),
@@ -182,7 +183,7 @@ export class ComprasService {
     observaciones?: string;
     metodoPago: string;
   }) {
-    return this.http.post<ResponseVO>(this.baseUrl, payload).pipe(
+    return this.http.post<ResponseVO>(API.compras.confirmar(), payload).pipe(
       tap((res) => {
         this.logger.info(`🧾 [ComprasService] ${res.message}`);
         if (res.success) {
@@ -201,13 +202,14 @@ export class ComprasService {
 
   /* Listar compras del usuario logueado */
   listarComprasUsuario(pagina = 1, limite = 5) {
-    const params = { pagina, limite };
+    const params = buildParams({ pagina: pagina.toString(), limite: limite.toString() });
 
     return this.http
-      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/compras-user`, { params })
+      .get<ResponseVO<compraView[]>>(API.compras.mias(), { params })
       .pipe(
-        catchError((err) => {
+        catchError(err => {
           this.logger.error('❌ Error listarComprasUsuario:', err);
+
           return of({
             success: false,
             message: err?.error?.message || 'Error al listar compras',
@@ -217,14 +219,14 @@ export class ComprasService {
             totalPaginas: 1,
             totalRegistros: 0,
           } as ResponseVO<compraView[]>);
-        }),
+        })
       );
   }
 
   /** Anular compra */
   anularCompra(idCompra: number) {
     return this.http
-      .put<ResponseVO>(`${this.baseUrl}/${idCompra}/anular`, null)
+      .patch<ResponseVO>(API.compras.anular(idCompra), {})
       .pipe(
         tap((res) => this.logger.info(`🛑 [ComprasService] ${res.message}`)),
         catchError((err) =>
@@ -236,7 +238,7 @@ export class ComprasService {
   /** Revertir compra */
   revertirCompra(idCompra: number) {
     return this.http
-      .put<ResponseVO>(`${this.baseUrl}/${idCompra}/revertir`, null)
+      .patch<ResponseVO>(API.compras.revertir(idCompra), null)
       .pipe(
         tap((res) => this.logger.info(`🔄 [ComprasService] ${res.message}`)),
         catchError((err) =>
@@ -252,10 +254,10 @@ export class ComprasService {
     pagina = 1,
     limite = 5,
   ) {
-    const params = { fechaInicio, fechaFin, pagina, limite };
+    const params = buildParams({ fechaInicio: fechaInicio, fechaFin: fechaFin, pagina: pagina.toString(), limite: limite.toString() });
 
     return this.http
-      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/user/filtrar`, { params })
+      .get<ResponseVO<compraView[]>>(API.compras.miasFiltro(), { params })
       .pipe(
         catchError((err) => {
           this.logger.error('❌ Error filtrarMisComprasPorFechas:', err);
@@ -280,17 +282,10 @@ export class ComprasService {
     pagina = 1,
     limite = 5,
   ) {
-    const params: any = {
-      pagina,
-      limite,
-    };
-
-    if (idUsuario) params.idUsuario = idUsuario;
-    if (fechaInicio) params.fechaInicio = fechaInicio;
-    if (fechaFin) params.fechaFin = fechaFin;
+    const params = buildParams({ idUsuario, fechaInicio, fechaFin, pagina, limite, });
 
     return this.http
-      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/filtrar`, { params })
+      .get<ResponseVO<compraView[]>>(API.compras.filtro(), { params })
       .pipe(
         catchError((err) => {
           this.logger.error('❌ Error filtrarComprasPorUsuarioYFechas:', err);
@@ -312,16 +307,13 @@ export class ComprasService {
   /** Listar los detalles de las compras de cada usuario logueado */
   obtenerDetalleCompraUsuario(idCompra: number) {
     return this.http
-      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/${idCompra}/detalle-user`)
+      .get<ResponseVO<compraView[]>>(API.compras.detalle(idCompra))
       .pipe(map((res) => res.data ?? []));
   }
 
   /** Listar detalle de una compra (ADMIN) */
   obtenerDetalleCompraAdmin(idCompra: number) {
-    return this.http
-      .get<
-        ResponseVO<compraView[]>
-      >(`${this.baseUrl}/${idCompra}/detalle-admin`)
+    return this.http.get<ResponseVO<compraView[]>>(API.compras.detalleAdmin(idCompra))
       .pipe(
         map((res) => res.data ?? []),
 
@@ -343,13 +335,10 @@ export class ComprasService {
 
   /** Listar todas las compras confirmadas  */
   listarComprasConfirmadas(pagina = 1, limite = 5) {
-    const params = {
-      pagina: pagina.toString(),
-      limite: limite.toString(),
-    };
+    const params = buildParams({ pagina: pagina.toString(), limite: limite.toString() });
 
     return this.http
-      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/confirmadas`, { params })
+      .get<ResponseVO<compraView[]>>(API.compras.confirmadas(), { params })
       .pipe(
         map((res) => {
           const compras = res.data ?? [];
@@ -383,7 +372,7 @@ export class ComprasService {
   /** Listar todas las compras pendientes  */
   listarComprasPendientes() {
     return this.http
-      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/pendientes`)
+      .get<ResponseVO<compraView[]>>(API.compras.pendientes())
       .pipe(
         map((res) => res.data ?? []),
         tap((res) => this.logger.info(`🛒 Compras pendientes: ${res.length}`)),
@@ -396,13 +385,10 @@ export class ComprasService {
 
   /** Listar todas las compras anuladas  */
   listarComprasAnuladas(pagina = 1, limite = 5) {
-    const params = {
-      pagina: pagina.toString(),
-      limite: limite.toString(),
-    };
+    const params = buildParams({ pagina: pagina.toString(), limite: limite.toString() });
 
     return this.http
-      .get<ResponseVO<compraView[]>>(`${this.baseUrl}/anuladas`, { params })
+      .get<ResponseVO<compraView[]>>(API.compras.anuladas(), { params })
       .pipe(
         map((res) => {
           const compras = res.data ?? [];

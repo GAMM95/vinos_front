@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, catchError, map, of, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Login } from '../../models/login.model';
@@ -12,6 +12,9 @@ import { jwtDecode } from 'jwt-decode';
 import { Rol } from '../../../models/enum/rol';
 import { PerfilService } from '../../../services/sistema/perfil/perfil.service';
 import { ComprasService } from '../../../services/logistica/compras/compras.service';
+import { API } from '../../../core/api/api.endpoint';
+import { NotificacionService } from '../../../services/notificaciones/notificacion.service';
+import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
 interface JwtPayload {
   exp: number; // fecha de expiración en segundos desde epoch
 }
@@ -20,37 +23,39 @@ interface JwtPayload {
 })
 export class LoginService {
 
-  private baseUrl = `${environment.apiUrl}/auth`;
   private tokenKey = 'token';
   private userKey = 'usuario';
   private loggedIn$ = new BehaviorSubject<boolean>(false);
   private loginInProgress = false;
 
-  constructor(
-    private http: HttpClient,
-    private router: Router,
-    private logger: LoggerService,
-    private idl: IdleService,
-    private perfilService: PerfilService,
-    private comprasService: ComprasService,
-  ) {
+  // Reemplazar el constructor con inject()
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private logger = inject(LoggerService);
+  private idl = inject(IdleService);
+  private perfilService = inject(PerfilService);
+  private comprasService = inject(ComprasService);
+  private notificacionService = inject(NotificacionService);
+  private websocketService = inject(WebsocketService);
+
+  constructor() {
     const valido = this.validarToken();
     this.loggedIn$.next(valido);
 
     if (valido) {
-      // Si refrescan la página con sesión activa
       this.idl.start(() => this.logout());
+      // ✅ Reconectar WS y notificaciones al refrescar la página
+      this.websocketService.connect(this.esAdministrador());
+      this.notificacionService.cargarNotificaciones();
     }
   }
 
-  // --------------------
-  // LOGIN
-  // --------------------
+  // Inicio de sesión
   login(data: Login) {
     this.loginInProgress = true;
     this.loggedIn$.next(false);
 
-    return this.http.post<ResponseVO>(`${this.baseUrl}/login`, data).pipe(
+    return this.http.post<ResponseVO>(API.auth.login(), data).pipe(
       tap(res => this.logger.info('📨 Backend:', res.message)),
       map(res => {
         if (res.success && res.data?.accessToken) {
@@ -60,8 +65,12 @@ export class LoginService {
 
           this.perfilService.setUsuario(res.data.usuario);
           this.comprasService.inicializarCarrito();
-          this.loggedIn$.next(true);
 
+          // reconectar WS con el nuevo token y cargar notificaciones del nuevo usuario
+          this.websocketService.reconnect();
+          this.notificacionService.cargarNotificaciones();
+
+          this.loggedIn$.next(true);
           // INICIAR CONTROL DE INACTIVIDAD
           this.idl.start(() => this.logout());
 
@@ -87,13 +96,14 @@ export class LoginService {
     return this.loginInProgress;
   }
 
-  // --------------------
-  // LOGOUT
-  // --------------------
+  // Cerrar sesión
   logout(): void {
     this.logger.info('🚪 Cerrando sesión');
-
     this.idl.stop();
+
+    // Limpiar estado de notificaciones y websocket antes de borrar el token
+    this.notificacionService.reset();
+    this.websocketService.disconnect();
 
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
@@ -130,7 +140,7 @@ export class LoginService {
     const estado = this.validarToken();
 
     if (!estado) {
-      this.idl.stop(); 
+      this.idl.stop();
     }
 
     this.loggedIn$.next(estado);
@@ -157,20 +167,4 @@ export class LoginService {
     return this.obtenerRol() === Rol.Administrador;
   }
 
-  // --------------------
-  // RECUPERACIÓN PASSWORD
-  // --------------------
-  solicitarRecuperacion(email: string) {
-    return this.http
-      .post<ResponseVO>(`${this.baseUrl}/password/recuperar`, { email })
-      .pipe(
-        map(res => ({ success: res.success, message: res.message })),
-        catchError(err =>
-          of({
-            success: false,
-            message: err.error?.message || 'Error de conexión',
-          })
-        )
-      );
-  }
 }

@@ -1,26 +1,9 @@
 import { Component } from '@angular/core';
 
 import { IconDirective } from '@coreui/icons-angular';
-import {
-  ButtonDirective,
-  CardBodyComponent,
-  CardComponent,
-  ColComponent,
-  ContainerComponent,
-  FormControlDirective,
-  FormDirective,
-  InputGroupComponent,
-  InputGroupTextDirective,
-  RowComponent,
-} from '@coreui/angular';
+import { ButtonDirective, CardBodyComponent, CardComponent, ColComponent, ContainerComponent, FormControlDirective, FormDirective, InputGroupComponent, InputGroupTextDirective, RowComponent, } from '@coreui/angular';
 import { RouterModule, Router } from '@angular/router';
-import {
-  ReactiveFormsModule,
-  FormBuilder,
-  Validators,
-  AsyncValidatorFn,
-  AbstractControl,
-} from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, Validators, AsyncValidatorFn, AbstractControl, } from '@angular/forms';
 import { RegisterService } from '../../../auth/services/register/register.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
@@ -34,22 +17,7 @@ import { NotificationService } from '../../../core/services/notification/notific
   selector: 'app-register',
   templateUrl: './register.component.html',
   standalone: true,
-  imports: [
-    ContainerComponent,
-    RowComponent,
-    ColComponent,
-    CardComponent,
-    CardBodyComponent,
-    FormDirective,
-    InputGroupComponent,
-    InputGroupTextDirective,
-    IconDirective,
-    FormControlDirective,
-    ButtonDirective,
-    RouterModule,
-    ReactiveFormsModule,
-    EyeToggleComponent,
-  ],
+  imports: [ContainerComponent, RowComponent, ColComponent, CardComponent, CardBodyComponent, FormDirective, InputGroupComponent, InputGroupTextDirective, IconDirective, FormControlDirective, ButtonDirective, RouterModule, ReactiveFormsModule, EyeToggleComponent,],
 })
 export class RegisterComponent {
   form;

@@ -1,0 +1,134 @@
+<!-- Panel informativo -->
+<app-data-state-panel [loading]="loading" [totalItems]="stockDetallado.length" [error]="errorMessage"
+	infoText="Consulta los stocks ingresados al almacén tras cerrar una compra. Puedes ver el detalle de cada producto, así como los resúmenes por vino y por origen."
+	emptyText="No han llegado nuevos productos al almacén. Comienza generando una compra."
+	emptyImage="./assets/images/warn.png">
+</app-data-state-panel>
+<!-- Fin de panel informativo- -->
+
+<!-- Modal para distribuir productos -->
+<c-modal [(visible)]="modalDistribucion" alignment="center" id="modalDistribucion">
+	<c-modal-header>
+		<h5 cModalTitle class="fw-semibold"> Distribuir producto </h5>
+	</c-modal-header>
+
+	<c-modal-body>
+		<app-form-distribucion [producto]="productoSeleccionado" (enviarDistribucion)="enviarDistribucion($event)"
+			(close)="cerrarModalDistribucion()">
+		</app-form-distribucion>
+	</c-modal-body>
+
+	<c-modal-footer>
+		<button cButton color="secondary" (click)="cerrarModalDistribucion()"> Cerrar </button>
+		<button cButton color="primary" (click)="distribuirProducto()"> Distribuir </button>
+	</c-modal-footer>
+</c-modal>
+<!-- Fin del modal -->
+
+<!-- Contenido principal -->
+<div class="container mt-4">
+
+	<!-- Card de stock detallado -->
+	<c-card class="mb-4 shadow-sm border-0 rounded-4">
+		<c-card-header class="d-flex align-items-center justify-content-between">
+			<small>Detalle de productos en el almacén</small>
+		</c-card-header>
+
+		<c-card-body>
+			<!-- Tabla desktop -->
+			<div class="d-none d-md-block">
+				<table cTable [hover]="true" [striped]="true" [responsive]="true" class="mb-0 align-middle">
+					<thead class="text-muted small">
+						<tr>
+							<th class="bg-body-tertiary text-center">N°</th>
+							<th class="bg-body-tertiary text-center">Origen</th>
+							<th class="bg-body-tertiary text-center">Vino</th>
+							<th class="bg-body-tertiary text-center">Presentación</th>
+							<th class="bg-body-tertiary text-end">Stock</th>
+							<th class="bg-body-tertiary text-end">Total Litros</th>
+							<th class="bg-body-tertiary text-center">Fecha distribución</th>
+							<th class="bg-body-tertiary text-center">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr *ngIf="loading && stockDetallado.length === 0">
+							<td colspan="8">
+								<app-loading-spinner [visible]="true" text="Cargando stock..."></app-loading-spinner>
+							</td>
+						</tr>
+
+						<tr *ngFor="let item of stockDetallado; let i = index">
+							<td class="text-center text-muted">{{ i + 1 }}</td>
+							<td class="text-center">
+								<span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[item.origen]">
+									{{ origenVinoLabel[item.origen] }}
+								</span>
+							</td>
+							<td class="text-center">{{ item.nombreVino }}</td>
+							<td class="text-center">{{ item.presentacion }}</td>
+							<td class="text-end">{{ item.totalUnidades }} u.</td>
+							<td class="text-end">{{ item.totalLitros }} litros</td>
+							<td class="text-center">{{ item.fechaDistribucion | date: 'dd/MM/yyyy' }}</td>
+							<td class="text-center">
+								<div class="d-flex justify-content-center gap-2">
+									<button class="btn btn-warning btn-sm" cTooltip="Distribuir producto" cTooltipPlacement="top"
+										(click)="mostrarModalDistribucion(item)">
+										<svg cIcon name="cilSend"></svg>
+									</button>
+								</div>
+							</td>
+						</tr>
+
+						<tr *ngIf="!loading && stockDetallado.length === 0">
+							<td colspan="8">
+								<app-empty-results [visible]="true"
+									text="No han llegado nuevos productos al almacén."></app-empty-results>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<!-- Cards responsive mobile -->
+			<div class="d-md-none">
+
+				<!-- Si hay productos -->
+				<ng-container *ngIf="!loading && stockDetallado.length > 0; else emptyMobile">
+					<c-card *ngFor="let item of stockDetallado" class="mb-3 shadow-sm rounded-4 bg-body-tertiary">
+						<c-card-body>
+							<div class="d-flex justify-content-between align-items-center mb-1">
+								<strong>{{ item.nombreVino }}</strong>
+								<span class="badge rounded-pill fw-semibold px-3" [ngClass]="origenBadgeClass[item.origen]">
+									{{ origenVinoLabel[item.origen] }}
+								</span>
+							</div>
+							<div class="small text-muted mb-1">Presentación: {{ item.presentacion }}</div>
+							<div class="small">
+								Stock: <strong>{{ item.totalUnidades }} u.</strong><br>
+								Total Litros: <strong>{{ item.totalLitros }} litros</strong>
+							</div>
+
+							<!-- Boton de accion -->
+							<div class="d-flex justify-content-center gap-2 mt-3">
+								<button class="btn btn-warning btn-sm" (click)="mostrarModalDistribucion(item)">
+									<svg cIcon name="cilSend"> </svg> Distribuir
+								</button>
+							</div>
+						</c-card-body>
+					</c-card>
+				</ng-container>
+
+				<!-- Spinner mientras carga -->
+				<div *ngIf="loading" class="d-flex justify-content-center py-3">
+					<app-loading-spinner [visible]="true" text="Cargando stock..."></app-loading-spinner>
+				</div>
+
+				<!-- Sin resultados -->
+				<ng-template #emptyMobile>
+					<app-empty-results [visible]="true" text="No han llegado nuevos productos al almacén."></app-empty-results>
+				</ng-template>
+
+			</div>
+		</c-card-body>
+	</c-card>
+</div>

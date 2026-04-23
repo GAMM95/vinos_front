@@ -49,8 +49,8 @@ export class CategoriaFormComponent implements OnChanges {
     if (this.categoria) {
       this.modo = 'editar';
       this.form.patchValue({
-        nombre: this.categoria.nombre,
-        descripcion: this.categoria.descripcion,
+        nombre: this.categoria.nombreCategoria,
+        descripcion: this.categoria.descripcionCategoria,
       });
     } else {
       this.limpiarFormulario();

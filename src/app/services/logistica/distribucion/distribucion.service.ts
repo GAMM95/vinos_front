@@ -1,47 +1,42 @@
-import { Injectable } from '@angular/core';
-import { environment } from '../../../../environments/environment';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import { DistribucionView } from '../../../models/dto/views/distribucionView';
 import { DistribucionSucursal } from '../../../models/distribucion';
+import { buildParams } from '../../../core/api/http-params.util';
+import { API } from '../../../core/api/api.endpoint';
+
 @Injectable({
   providedIn: 'root',
 })
 export class DistribucionService {
-  private baseUrl = `${environment.apiUrl}/api/distribucion`;
 
+  private http = inject(HttpClient);
+  private logger = inject(LoggerService);
 
-  constructor(
-    private http: HttpClient,
-    private logger: LoggerService,
-  ) { }
 
 
   /** Listar todos los repartos a las sucursales */
   listarRepartos(pagina = 1, limite = 10): Observable<DistribucionView[]> {
-    const params = new HttpParams()
-      .set('pagina', pagina.toString())
-      .set('limite', limite.toString());
+    const params = buildParams({ pagina: pagina.toString(), limite: limite.toString() });
 
-    return this.http.get<ResponseVO>(this.baseUrl, { params }).pipe(
-      map(resp => resp.data as DistribucionView[]),
-      tap(data => this.logger.info('Total de repartos cargados', data)),
-      catchError(err => {
-        this.logger.error('Error al listar todas los repartos', err);
-        return of([]);
-      })
-    );
+    return this.http.get<ResponseVO>(API.distribuciones.baseListar(), { params })
+      .pipe(
+        map(resp => resp.data as DistribucionView[]),
+        tap(data => this.logger.info('Total de repartos cargados', data)),
+        catchError(err => {
+          this.logger.error('Error al listar todas los repartos', err);
+          return of([]);
+        })
+      );
   }
 
   /** Registrar un nuevo reparto */
-  registrarReparto(
-    payload: DistribucionSucursal
-  ): Observable<{ success: boolean; mensaje: string }> {
-
+  registrarReparto(payload: DistribucionSucursal): Observable<{ success: boolean; mensaje: string }> {
     return this.http
-      .post<ResponseVO<null>>(`${this.baseUrl}`, payload)
+      .post<ResponseVO<null>>(API.distribuciones.distribuir(), payload)
       .pipe(
         map(res => ({
           success: res.success,
@@ -73,24 +68,26 @@ export class DistribucionService {
       pagina?: number;
       limite?: number;
     }
-  ): Observable< {repartos : DistribucionView[]; mensaje: string | null}> {
-    let params = new HttpParams();
+  ): Observable<{ repartos: DistribucionView[]; mensaje: string | null }> {
+    let params = buildParams({ filtros });
+
     Object.entries(filtros).forEach(([key, value]) => {
       if (value !== null && value !== undefined) {
         params = params.set(key, value.toString());
       }
     });
 
-    return this.http.get<ResponseVO<DistribucionView[]>>(`${this.baseUrl}/filtrar`, { params }).pipe(
-      map(res => ({
-        repartos: res.success ? res.data || [] : [],
-        mensaje: res.success ? null : res.message
-      })),
-      catchError(err => {
-        this.logger.error('Error al filtrar repartos', err);
-        return of({ repartos: [], mensaje: 'Error al filtrar repartos' });
-      })
-    );
+    return this.http.get<ResponseVO<DistribucionView[]>>(API.distribuciones.filtro(), { params })
+      .pipe(
+        map(res => ({
+          repartos: res.success ? res.data || [] : [],
+          mensaje: res.success ? null : res.message
+        })),
+        catchError(err => {
+          this.logger.error('Error al filtrar repartos', err);
+          return of({ repartos: [], mensaje: 'Error al filtrar repartos' });
+        })
+      );
   }
-    
+
 }

@@ -6,6 +6,7 @@ import {
   OnChanges,
   OnInit,
   ViewChild,
+  inject,
 } from '@angular/core';
 import {
   FormGroup,
@@ -19,6 +20,7 @@ import { LoggerService } from '../../../../core/services/logger.service';
 import { Usuario } from '../../../../models/usuario';
 import { EyeToggleComponent } from '../../../../shared/components/eye-toggle/eye-toggle.component';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
+import { RestorePassService } from '../../../../auth/services/restorePass/restore-pass.service';
 
 @Component({
   selector: 'app-restablecer-contrasena-form',
@@ -43,11 +45,9 @@ export class RestablecerContrasenaFormComponent implements OnInit, OnChanges {
     passwordConfirm: new FormControl('', Validators.required),
   });
 
-  constructor(
-    private usuarioService: UsuarioService,
-    private logger: LoggerService,
-    private notify: NotificationService,
-  ) {}
+  private restorePassService = inject(RestorePassService);
+  private logger = inject(LoggerService);
+  private notify = inject(NotificationService);
 
   ngOnInit(): void {
     this.initPasswordValidation();
@@ -96,7 +96,7 @@ export class RestablecerContrasenaFormComponent implements OnInit, OnChanges {
     const { password } = this.form.value;
     this.loading = true;
 
-    this.usuarioService
+    this.restorePassService
       .resetearPassword(this.usuario.idUsuario, password!)
       .subscribe({
         next: (res) => {

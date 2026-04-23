@@ -49,6 +49,16 @@ export const routes: Routes = [
         data: {
           title: 'Mi stock',
         },
+      },
+      {
+        path: 'distribuir-mercaderia',
+        loadComponent: () =>
+          import('./distribuir-mercaderia/distribuir-mercaderia.component').then(
+            (m) => m.DistribuirMercaderiaComponent,
+          ),
+        data: {
+          title: 'Distribuir mercadería',
+        },
       }
     ],
   },

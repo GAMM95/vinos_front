@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, map, of, Observable, tap, BehaviorSubject } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -10,14 +10,17 @@ import { Usuario } from '../../../models/usuario';
   providedIn: 'root',
 })
 export class PerfilService {
-  private baseUrlPerfil = `${environment.apiUrl}/auth/me`;
-  private baseUrlUsuario = `${environment.apiUrl}/api/usuarios/`;
+  private baseUrlPerfil = `${environment.apiUrl}/api/v1/auth/usuarios/me`;
+  private baseUrlUsuario = `${environment.apiUrl}/api/v1/usuarios/`;
 
   // BehaviorSubject para mantener el usuario actual
   private usuarioSubject = new BehaviorSubject<Usuario | null>(null);
   usuario$ = this.usuarioSubject.asObservable();
 
-  constructor(private http: HttpClient, private logger: LoggerService) {}
+  // ─── Inyección de dependencias ────────────────────────────────────────────
+  private http = inject(HttpClient);
+  private logger = inject(LoggerService);
+
 
   getUsuario(): Usuario | null {
     return this.usuarioSubject.value;

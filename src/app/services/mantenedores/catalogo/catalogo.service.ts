@@ -1,40 +1,42 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, map, of, tap, throwError } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { LoggerService } from '../../../core/services/logger.service';
 import { Catalogo } from '../../../models/catalogo';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { CatalogoView } from '../../../models/dto/views/catalogoView';
+import { API } from '../../../core/api/api.endpoint';
+import { buildParams } from '../../../core/api/http-params.util';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CatalogoService {
-  private baseUrl = `${environment.apiUrl}/api/catalogos`;
 
-  constructor(private http: HttpClient, private logger: LoggerService) {}
+  private http = inject(HttpClient);
+  private logger = inject(LoggerService);
 
   /*** Registrar catalogo */
   registrarCatalogo(catalogo: Catalogo) {
-    return this.http.post<ResponseVO>(this.baseUrl, catalogo).pipe(
-      tap((res) => this.logger.info(`📥 [CatalogoService] ${res.message}`)),
-      catchError((err) => {
-        this.logger.error('❌ Error registrarCatalogo:', err);
+    return this.http.post<ResponseVO>(API.catalogos.crear(), catalogo)
+      .pipe(
+        tap((res) => this.logger.info(`📥 [CatalogoService] ${res.message}`)),
+        catchError((err) => {
+          this.logger.error('❌ Error registrarCatalogo:', err);
 
-        return of({
-          success: false,
-          message: err.error?.message || 'Error al registrar catalogo',
-          data: null,
-        } as ResponseVO);
-      })
-    );
+          return of({
+            success: false,
+            message: err.error?.message || 'Error al registrar catalogo',
+            data: null,
+          } as ResponseVO);
+        })
+      );
   }
 
   /** Actualizar catalogo */
-  actualizarCatalogo(catalogo: Catalogo) {
+  actualizarCatalogo(id: number, catalogo: Catalogo) {
     return this.http
-      .put<ResponseVO>(`${this.baseUrl}/${catalogo.idCatalogo}`, catalogo)
+      .put<ResponseVO>(API.catalogos.actualizar(id), catalogo)
       .pipe(
         tap((res) => this.logger.info(`✏️ [CatalogoService] ${res.message}`)),
         catchError((err) => {
@@ -50,11 +52,9 @@ export class CatalogoService {
 
   /** Cambiar estado: dar de alta o de baja */
   cambiarEstado(idCatalogo: number, activo: boolean) {
+    const params = buildParams({ activo });
     return this.http
-      .patch<ResponseVO>(
-        `${this.baseUrl}/${idCatalogo}/estado?activo=${activo}`,
-        {}
-      )
+      .patch<ResponseVO>(API.catalogos.cambiarEstado(idCatalogo), {}, { params })
       .pipe(
         tap((res) => this.logger.info(`🔄 [CatalogoService] ${res.message}`)),
         catchError((err) => {
@@ -69,9 +69,9 @@ export class CatalogoService {
   }
 
   /** Filtrar catalogos */
-  filtrarCatalogos(filtro: any) {
-    return this.http
-      .get<ResponseVO>(`${this.baseUrl}/filtrar`, { params: filtro })
+  filtrarCatalogos(idProveedor: number, termino?: string) {
+    const params = buildParams({ idProveedor, termino: termino?.trim() || null });
+    return this.http.get<ResponseVO>(API.catalogos.filtrar(), { params })
       .pipe(
         tap((res) => this.logger.info(`🔍 [CatalogoService] ${res.message}`)),
         catchError((err) => {
@@ -79,7 +79,7 @@ export class CatalogoService {
           return of({
             success: false,
             message: err.error?.message || 'Error al filtrar catalogos',
-            data: null,
+            data: [],
           } as ResponseVO);
         })
       );
@@ -87,7 +87,7 @@ export class CatalogoService {
 
   /** Listar catalogos */
   listarCatalogos() {
-    return this.http.get<ResponseVO<Catalogo[]>>(this.baseUrl).pipe(
+    return this.http.get<ResponseVO<Catalogo[]>>(API.catalogos.base()).pipe(
       map((res) => res.data as Catalogo[]),
       catchError((err) => {
         this.logger.error('❌ [CatalogoService] listarCatalogos:', err);
@@ -102,14 +102,10 @@ export class CatalogoService {
     pagina: number = 1,
     limite: number = 5
   ) {
-    const params = {
-      idProveedor: idProveedor.toString(),
-      pagina: pagina.toString(),
-      limite: limite.toString(),
-    };
+    const params = buildParams({ idProveedor, pagina, limite });
 
     return this.http
-      .get<ResponseVO>(`${this.baseUrl}/paginado`, { params })
+      .get<ResponseVO>(API.catalogos.paginado(), { params })
       .pipe(
         map((res) => {
           if (res.success) {

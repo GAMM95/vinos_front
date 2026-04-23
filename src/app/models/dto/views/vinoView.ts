@@ -2,7 +2,7 @@ import { EstadoVino } from '../../vino';
 
 export interface VinoView {
   idVino: number;
-  nombre: string;
+  nombreVino: string;
   idCategoria: number; 
   nombreCategoria?: string; 
   descripcionVino?: string;
