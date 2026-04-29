@@ -43,6 +43,7 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
+import { ReportesService } from 'src/app/services/reportes/reportes.service';
 
 @Component({
   selector: 'app-mis-compras',
@@ -138,6 +139,7 @@ export class MisComprasComponent implements OnInit {
     private logger: LoggerService,
     private notify: NotificationService,
     private fb: FormBuilder,
+    private reportesService: ReportesService,
   ) {
     this.websocketService.connect();
   }
@@ -291,7 +293,27 @@ export class MisComprasComponent implements OnInit {
   }
 
   mostrarReporte() {
-    this.logger.debug('📥 Mostrando reporte de compra...');
+    const id = this.detalleCompra?.cabecera?.idCompra;
+
+    if (!id) {
+      this.notify.warning('No hay compra seleccionada');
+      return;
+    }
+
+    this.logger.debug('📄 Generando PDF compra:', id);
+
+    this.reportesService.descargarDetalleCompraPdf(id)
+      .subscribe({
+        next: (blob) => {
+          const url = window.URL.createObjectURL(blob);
+          window.open(url, '_blank');
+          window.URL.revokeObjectURL(url);
+        },
+        error: (err) => {
+          this.logger.error('❌ Error al generar PDF', err);
+          this.notify.error('No se pudo generar el reporte');
+        }
+      });
   }
 
   /** Mostrar dialogo de confirmación para anular compra */

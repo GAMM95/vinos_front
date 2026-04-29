@@ -204,6 +204,7 @@ export const API = {
 		miasFiltro: () => `${BASE}/ventas/mias/filtro`,
 		filtro: () => `${BASE}/ventas/filtro`,
 		detalle: (id: number) => `${BASE}/ventas/${id}/detalle`,
+		verPdf: (id: number) => `${BASE}/ventas/${id}/pdf-view`,
 	},
 
 	// ─── NOTIFICACIONES ────────────────────────────────────────────────────────────
@@ -221,4 +222,28 @@ export const API = {
 		vendedor: () => `${BASE}/dashboard/vendedor`, // GET
 		administrador: () => `${BASE}/dashboard/administrador`, // GET
 	},
+
+	// ─── COMPROBANTES ──────────────────────────────────────────────────────────
+	comprobantes: {
+		base: () => `${BASE}/comprobantes`,
+		// 🔹 POR VENTA
+		pdfPorVenta: (idVenta: number) => `${BASE}/comprobantes/venta/${idVenta}/pdf`,
+		ticketPorVenta: (idVenta: number) => `${BASE}/comprobantes/venta/${idVenta}/ticket`,
+		// 🔹 POR COMPROBANTE
+		pdfPorComprobante: (idComprobante: number) => `${BASE}/comprobantes/${idComprobante}/pdf`,
+		ticketPorComprobante: (idComprobante: number) => `${BASE}/comprobantes/${idComprobante}/ticket`,
+	},
+
+	// ─── REPORTES ──────────────────────────────────────────────────────────
+
+
+	reportes: {
+		base: () => `${BASE}/reportes`,
+		// 🔹 COMPRAS
+		compras: () => `${BASE}/reportes/compras`,
+		detalleCompra: (idCompra: number) => `${BASE}/reportes/compras/${idCompra}/detalle`,
+		comprasPdf: () => `${BASE}/reportes/compras/pdf`,
+		detalleCompraPdf: (idCompra: number) => `${BASE}/reportes/compras/detalle/${idCompra}/pdf`,
+	},
+
 };

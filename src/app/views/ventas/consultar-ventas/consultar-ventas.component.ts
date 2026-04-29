@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
@@ -18,16 +18,14 @@ import { ComboService } from '../../../services/combos/combo.service';
 import { UsuarioCbo } from '../../../models/dto/dropdowns/usuarioCbo';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { DetalleVentaComponent } from '../mis-ventas/detalle-venta/detalle-venta.component';
 import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
 import { startWith, Subject, switchMap, tap } from 'rxjs';
+import { VisorComprobanteComponent } from '../visor-comprobante/visor-comprobante.component';
 @Component({
   selector: 'app-consultar-ventas',
   standalone: true,
   imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    FormsModule,
+    CommonModule, ReactiveFormsModule, FormsModule,
     DataStatePanelComponent,
     EmptyResultsComponent,
     LoadingSpinnerComponent,
@@ -41,10 +39,7 @@ import { startWith, Subject, switchMap, tap } from 'rxjs';
     ModalComponent,
     ModalHeaderComponent,
     ModalBodyComponent,
-    ModalFooterComponent,
-    DetalleVentaComponent,
-    ButtonDirective,
-    TooltipDirective,
+    ModalFooterComponent, ButtonDirective, TooltipDirective, VisorComprobanteComponent,
   ],
   templateUrl: './consultar-ventas.component.html',
   styleUrl: './consultar-ventas.component.scss',
@@ -54,11 +49,14 @@ export class ConsultarVentasComponent {
   private websocketService = inject(WebsocketService);
   private pagina$ = new Subject<number>();
 
+  @ViewChild('visor') visor!: VisorComprobanteComponent;
+
   ventas: VentasView[] = [];
   usuarios: UsuarioCbo[] = [];
   estadoVenta = EstadoVenta;
 
   loading = false;
+  loadingPrint = false;
   errorMessage: string | null = null;
 
   // paginacion
@@ -82,7 +80,7 @@ export class ConsultarVentasComponent {
 
   // Modal detalle de venta
   ventaSeleccionada: VentasView | null = null;
-  modalDetalleVenta = false;
+  modalVisor = false;
 
   // Filtros
   filtroFechasForm!: FormGroup;
@@ -170,13 +168,6 @@ export class ConsultarVentasComponent {
     this.logger.warn('Método de pago desconocido:', metodo);
     return null;
   }
-
-  // private normalizarLista(data: VentasView[]): VentasView[] {
-  //   return data.map(venta => ({
-  //     ...venta,
-  //     estado: this.normalizarEstado(venta.estado as unknown as string)
-  //   }));
-  // }
 
   private normalizarLista(data: VentasView[]): VentasView[] {
     return data.map(venta => ({
@@ -321,20 +312,30 @@ export class ConsultarVentasComponent {
     }
   }
 
-  /** Mostrar modal de detalle de venta */
-  mostrarModalDetalleVenta(venta: VentasView): void {
-    this.logger.debug(`🔎 Detalle venta idVenta=${venta.idVenta}`);
+  /** Mostrar modal de visor de venta */
+  mostrarModalVisor(venta: VentasView): void {
+    this.logger.debug(`🔎 Visor venta idVenta=${venta.idVenta}`);
     this.ventaSeleccionada = { ...venta };
-    this.modalDetalleVenta = true;
+    this.modalVisor = true;
   }
 
-  /** Cerrar modal de detalle de venta  */
-  cerrarModalDetalleVenta(): void {
-    this.logger.debug('🔎 Cerrando modal de detalle de venta');
-    this.modalDetalleVenta = false;
+  /** Cerrar modal de visor de venta  */
+  cerrarModalVisor(): void {
+    this.logger.debug('🔎 Cerrando modal de visor de venta');
+    this.modalVisor = false;
     this.ventaSeleccionada = null;
   }
 
+  reimprimirTicket(): void {
+    if (!this.visor) return;
+    this.logger.debug('🖨️ Reimprimir ticket desde ConsultarVentasComponent');
+    this.loadingPrint = true;
+    this.visor.reimprimirTicket();
+  }
+
+  onPrintFinished(): void {
+    this.loadingPrint = false;
+  }
   /** Mostrar dialogo de confirmación para anular venta */
   mostrarConfirmacionAnular(venta: VentasView) {
     this.logger.debug(

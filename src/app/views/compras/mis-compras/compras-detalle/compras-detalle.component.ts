@@ -23,6 +23,7 @@ export class ComprasDetalleComponent {
 
   // Evento de cerrar el modal
   @Output() close = new EventEmitter<void>();
+  @Output() reporte = new EventEmitter<number>();
 
   @Input() detalleCompra: {
     cabecera: compraView | null;
@@ -31,7 +32,7 @@ export class ComprasDetalleComponent {
 
   @Input() loading = false;
 
-  constructor(private logger: LoggerService) {}
+  constructor(private logger: LoggerService) { }
 
   /** Cerrar modal compra */
   cerrarModalCompra() {
@@ -41,6 +42,14 @@ export class ComprasDetalleComponent {
 
   /** Mostrar reporte de detalle de compra */
   mostrarReporte() {
-    this.logger.debug('📥 Mostrando reporte de compra...');
+    const id = this.detalleCompra?.cabecera?.idCompra;
+
+    if (!id) {
+      this.logger.warn('No hay ID de compra');
+      return;
+    }
+
+    this.logger.debug('📥 Emitiendo reporte para compra:', id);
+    this.reporte.emit(id);
   }
 }

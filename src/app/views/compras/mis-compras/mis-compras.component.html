@@ -11,8 +11,8 @@
   <!-- Cuerpo del modal -->
   <c-modal-body>
     <app-compras-detalle #modalCompraDetalle [detalleCompra]="detalleCompra" [loading]="loadingDetalle"
-      (close)="cerrarModalCompra()"></app-compras-detalle>
-    <!-- <app-compra-detalle [compra]="compraSeleccionada"></app-compra-detalle> -->
+      (close)="cerrarModalCompra()">
+    </app-compras-detalle>
   </c-modal-body>
   <!-- Fin del cuerpo -->
 
@@ -335,7 +335,7 @@
         </app-pagination>
         <!-- Fin de paginacion -->
       </div>
-      
+
     </c-card-body>
   </c-card>
 </div>

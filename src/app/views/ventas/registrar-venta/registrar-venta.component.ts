@@ -41,6 +41,7 @@ import { map, startWith, switchMap } from 'rxjs';
 export class RegistrarVentaComponent {
 
   // ===================== ESTADO GENERAL =====================
+  loadingVenta = false;
   loading = false;
   errorMessage: string | null = null;
   totalRegistros = 0;
@@ -217,23 +218,73 @@ export class RegistrarVentaComponent {
   }
 
   // 💰 Confirmar venta
-  confirmarVenta() {
-    if (!this.carritoUsuario.length) return;
-    const idVenta = this.carritoUsuario[0].idVenta;
-    this.ventasService.confirmarVenta(idVenta, this.metodoPagoSeleccionado!, this.descuento)
-      .subscribe({
-        next: (res) => {
-          if (res.success) {
-            this.notify.success(res.message);
+  // confirmarVenta() {
+  //   if (!this.carritoUsuario.length) return;
+  //   const idVenta = this.carritoUsuario[0].idVenta;
+  //   this.ventasService.confirmarVenta(idVenta, this.metodoPagoSeleccionado!, this.descuento)
+  //     .subscribe({
+  //       next: (res) => {
+  //         if (res.success) {
+  //           this.notify.success(res.message);
 
-            this.carritoUsuario = [];
-            this.form.reset();
-            this.recalcularTotales();
-          }
-        }
-      });
-  }
+  //           this.carritoUsuario = [];
+  //           this.form.reset();
+  //           this.recalcularTotales();
+  //         }
+  //       }
+  //     });
+  // }
 
+
+
+
+confirmarVenta() {
+  if (!this.carritoUsuario.length) return;
+
+  const idVenta = this.carritoUsuario[0].idVenta;
+
+  this.loadingVenta = true; // 🔥 activar loader
+
+  this.ventasService
+    .confirmarVenta(idVenta, this.metodoPagoSeleccionado!, this.descuento)
+    .subscribe({
+      next: (res) => {
+        this.loadingVenta = false; // 🔥 apagar loader
+
+        const blob = res.body!;
+        const headers = res.headers;
+
+        const mensaje = headers.get('X-Mensaje') || 'Venta confirmada';
+        const numero = headers.get('X-Numero-Comprobante');
+
+        // ✅ Notificación
+        this.notify.success(mensaje);
+
+        // =========================
+        // 🖨️ IMPRIMIR AUTOMÁTICO
+        // =========================
+        const url = window.URL.createObjectURL(blob);
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = url;
+
+        document.body.appendChild(iframe);
+
+        iframe.onload = () => {
+          iframe.contentWindow?.print();
+        };
+
+        this.carritoUsuario = [];
+        this.form.reset();
+        this.recalcularTotales();
+      },
+
+      error: () => {
+        this.loadingVenta = false;
+        this.notify.error('Error al confirmar la venta');
+      }
+    });
+}
   // ===================== HELPERS =====================
   get cantidadCtrl() {
     return this.form.controls['cantidad'];

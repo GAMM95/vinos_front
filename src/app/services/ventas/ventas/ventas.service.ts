@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { LoggerService } from '../../../core/services/logger.service';
-import { catchError, map, Observable, of, tap } from 'rxjs';
+import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
 import { ResponseVO } from '../../../core/models/response-vo.model';
 import { CarritoVentaView } from '../../../models/dto/views/CarritoVentaView';
 import { Venta } from '../../../models/venta';
@@ -9,6 +9,7 @@ import { VentasView } from '../../../models/dto/views/VentasView';
 import { DetalleVentaView } from '../../../models/dto/views/DetalleVentaView';
 import { API } from '../../../core/api/api.endpoint';
 import { buildParams } from '../../../core/api/http-params.util';
+import { HttpResponse } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',
@@ -88,26 +89,58 @@ export class VentasService {
   }
 
   /** Confirmar la venta (checkout) */
-  confirmarVenta(idVenta: number, metodoPago: string, descuento: number): Observable<ResponseVO> {
-    const params = buildParams({ idVenta: idVenta.toString(), metodoPago, descuento });
+  // confirmarVenta(idVenta: number, metodoPago: string, descuento: number): Observable<ResponseVO> {
+  //   const params = buildParams({ idVenta: idVenta.toString(), metodoPago, descuento });
+  //   return this.http.post<ResponseVO>(API.ventas.confirmar(), {}, { params })
+  //     .pipe(
+  //       tap((res) => {
+  //         if (res.success) {
+  //           this.logger.info(`✅ Venta ${idVenta} confirmada`, res);
+  //         } else {
+  //           this.logger.warn(`⚠️ No se pudo confirmar la venta ${idVenta}`, res.message);
+  //         }
+  //       }),
+  //       catchError((err) =>
+  //         of({
+  //           success: false,
+  //           message: err?.error?.message || `Error al confirmar la venta ${idVenta}`,
+  //           data: null,
+  //         })
+  //       )
+  //     );
+  // }
 
-    return this.http.post<ResponseVO>(API.ventas.confirmar(), {}, { params })
-      .pipe(
-        tap((res) => {
-          if (res.success) {
-            this.logger.info(`✅ Venta ${idVenta} confirmada`, res);
-          } else {
-            this.logger.warn(`⚠️ No se pudo confirmar la venta ${idVenta}`, res.message);
-          }
-        }),
-        catchError((err) =>
-          of({
-            success: false,
-            message: err?.error?.message || `Error al confirmar la venta ${idVenta}`,
-            data: null,
-          })
-        )
-      );
+  confirmarVenta(
+    idVenta: number,
+    metodoPago: string,
+    descuento: number
+  ): Observable<HttpResponse<Blob>> {
+
+    const params = buildParams({
+      idVenta: idVenta.toString(),
+      metodoPago,
+      descuento
+    });
+
+    return this.http.post<Blob>(API.ventas.confirmar(), {}, {
+      params,
+      responseType: 'blob' as 'json',   // 👈 hack tipado Angular
+      observe: 'response'
+    }).pipe(
+      tap(res => {
+        const mensaje = res.headers.get('X-Mensaje');
+        const numero = res.headers.get('X-Numero-Comprobante');
+
+        this.logger.info('✅ Venta confirmada', {
+          mensaje,
+          numero
+        });
+      }),
+      catchError(err => {
+        this.logger.error('❌ Error al confirmar venta', err);
+        return throwError(() => err);
+      })
+    );
   }
 
   /** Anular venta  */
@@ -253,4 +286,17 @@ export class VentasService {
       );
   }
 
+  verComprobante(idVenta: number): Observable<Blob> {
+    return this.http.get(
+      API.comprobantes.pdfPorVenta(idVenta),
+      { responseType: 'blob' }
+    );
+  }
+
+  reimprimirTicket(idVenta: number) {
+    return this.http.get(
+      API.comprobantes.ticketPorVenta(idVenta),
+      { responseType: 'blob' }
+    );
+  }
 }

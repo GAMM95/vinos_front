@@ -1,25 +1,37 @@
-<!-- Modal de detalle de venta -->
-<c-modal [(visible)]="modalDetalleVenta" alignment="center" id="modalDetalleVenta">
+<!-- Modal visor -->
+<c-modal size="lg" [(visible)]="modalVisor" alignment="center" id="modalVisor">
   <c-modal-header>
-    <h5 cModalTitle>Detalle de venta - <strong>{{ ventaSeleccionada?.codVenta }}</strong></h5>
+    <h5 cModalTitle>
+      Comprobante de venta:
+      <strong>{{ ventaSeleccionada?.codVenta }}</strong>
+    </h5>
   </c-modal-header>
 
   <c-modal-body>
-    <app-detalle-venta [venta]="ventaSeleccionada" (close)="cerrarModalDetalleVenta()">
-    </app-detalle-venta>
+    <app-visor-comprobante #visor *ngIf="ventaSeleccionada" [venta]="ventaSeleccionada"
+      (printFinished)="onPrintFinished()">
+    </app-visor-comprobante>
   </c-modal-body>
 
   <c-modal-footer>
-    <button cButton color="secondary" (click)="cerrarModalDetalleVenta()">
+    <button cButton color="primary" (click)="reimprimirTicket()" [disabled]="loadingPrint">
+      <span *ngIf="!loadingPrint"> Reimprimir ticket </span>
+      <span *ngIf="loadingPrint" class="d-flex align-items-center gap-2">
+        <span class="spinner-border spinner-border-sm"></span>
+        Imprimiendo...
+      </span>
+    </button>
+
+    <button cButton color="secondary" (click)="cerrarModalVisor()">
       Cerrar
     </button>
   </c-modal-footer>
 </c-modal>
-<!-- Fin de modal de detalle de venta -->
+<!-- Fin de modal visor -->
 
 <!-- Modal de cancelar venta -->
 <app-confirm-dialog [visible]="mostrarAnularVenta" title="Anular venta"
-  [message]="'¿Desea anular la venta ' + ventaAEliminar?.codVenta + '?'" confirmText="Anular" confirmColor="danger"
+  [message]="'¿Desea anular la venta ' + ventaAEliminar?.codVenta + '?'" confirmText="Anular" confirmColor="primary"
   [loading]="loadingAnular" (confirm)="confirmarCancelarVenta()" (cancel)="resetConfirmAnular()">
 </app-confirm-dialog>
 <!-- Fin confirmación de cancelar venta-->
@@ -184,7 +196,7 @@
                 <div class="d-flex justify-content-center align-items-center gap-2">
                   <!-- Botón de ver detalles -->
                   <button class="btn btn-light btn-sm" cTooltip="Ver detalles de venta" cTooltipPlacement="bottom"
-                    (click)="mostrarModalDetalleVenta(venta)">
+                    (click)="mostrarModalVisor(venta)">
                     <img src="assets/icons/eye-open.svg" alt="Ver" width="20" height="20" />
                   </button>
 
@@ -262,7 +274,7 @@
               <!-- Botones centrados -->
               <div class="d-flex justify-content-center gap-2 flex-wrap mt-2">
                 <!-- Ver detalles -->
-                <button class="btn btn-light btn-sm" (click)="mostrarModalDetalleVenta(venta)">
+                <button class="btn btn-light btn-sm" (click)="mostrarModalVisor(venta)">
                   <img src="assets/icons/eye-open.svg" alt="Ver" width="20" height="20" /> Ver detalles
                 </button>
               </div>

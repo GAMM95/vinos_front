@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
@@ -12,15 +12,15 @@ import { ESTADO_VENTA_BADGE_CLASS, EstadoVenta } from '../../../models/enum/Esta
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { METODO_PAGO_BADGE_CLASS, METODO_PAGO_LABEL, MetodoPago } from '../../../models/enum/metodoPago';
-import { DetalleVentaComponent } from './detalle-venta/detalle-venta.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { IconDirective } from '@coreui/icons-angular';
+import { VisorComprobanteComponent } from '../visor-comprobante/visor-comprobante.component';
 
 @Component({
   selector: 'app-mis-ventas',
-  imports: [CommonModule, DataStatePanelComponent, EmptyResultsComponent, LoadingSpinnerComponent, IconDirective,
+  imports: [CommonModule, DataStatePanelComponent, EmptyResultsComponent, LoadingSpinnerComponent, IconDirective, VisorComprobanteComponent,
     CardComponent, CardHeaderComponent, CardBodyComponent, ButtonDirective, TableDirective, ConfirmDialogComponent, ReactiveFormsModule,
-    AppPaginationComponent, TooltipDirective, ModalComponent, ModalBodyComponent, ModalFooterComponent, ModalHeaderComponent, DetalleVentaComponent
+    AppPaginationComponent, TooltipDirective, ModalComponent, ModalBodyComponent, ModalFooterComponent, ModalHeaderComponent,
   ],
   templateUrl: './mis-ventas.component.html',
   styleUrl: './mis-ventas.component.scss',
@@ -29,6 +29,7 @@ export class MisVentasComponent {
 
   // Propiedades
   loading = false;
+  loadingPrint = false;
   errorMessage: string | null = null;
   filtroAplicado = false; // indica si hay un filtro activo
 
@@ -37,6 +38,7 @@ export class MisVentasComponent {
   ventaSeleccionada: VentasView | null = null;
 
   modalDetalleVenta = false;
+  modalVisor = false;
 
   // Badges
   estadoVenta = EstadoVenta;
@@ -70,6 +72,8 @@ export class MisVentasComponent {
     private ventasService: VentasService,
     private fb: FormBuilder,
   ) { }
+
+  @ViewChild('visor') visor!: VisorComprobanteComponent;
 
   /* Inicializar ventas */
   ngOnInit(): void {
@@ -232,20 +236,30 @@ export class MisVentasComponent {
     this.cargarVentas();
   }
 
-  /** Mostrar modal de detalle de venta */
-  mostrarModalDetalleVenta(venta: VentasView): void {
-    this.logger.debug(`🔎 Detalle venta idVenta=${venta.idVenta}`);
+  /** Mostrar modal de visor de venta */
+  mostrarModalVisor(venta: VentasView): void {
+    this.logger.debug(`🔎 Visor venta idVenta=${venta.idVenta}`);
     this.ventaSeleccionada = { ...venta };
-    this.modalDetalleVenta = true;
+    this.modalVisor = true;
   }
 
-  /** Cerrar modal de detalle de venta  */
-  cerrarModalDetalleVenta(): void {
-    this.logger.debug('🔎 Cerrando modal de detalle de venta');
-    this.modalDetalleVenta = false;
+  /** Cerrar modal de visor de venta  */
+  cerrarModalVisor(): void {
+    this.logger.debug('🔎 Cerrando modal de visor de venta');
+    this.modalVisor = false;
     this.ventaSeleccionada = null;
   }
 
+  reimprimirTicket(): void {
+    if (!this.visor) return;
+    this.logger.debug('🖨️ Reimprimir ticket desde MisVentasComponent');
+    this.loadingPrint = true;
+    this.visor.reimprimirTicket();
+  }
+
+  onPrintFinished(): void {
+    this.loadingPrint = false;
+  }
 
   /** Mostrar dialogo de confirmación para anular venta */
   mostrarConfirmacionAnular(venta: VentasView) {
