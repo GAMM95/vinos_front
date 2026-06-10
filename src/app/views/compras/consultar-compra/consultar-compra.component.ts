@@ -3,25 +3,7 @@ import { CommonModule } from '@angular/common';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
-import { ComprasDetalleComponent } from '../mis-compras/compras-detalle/compras-detalle.component';
-import {
-  Tabs2Module,
-  CardComponent,
-  CardHeaderComponent,
-  CardBodyComponent,
-  ButtonDirective,
-  TableDirective,
-  TooltipDirective,
-  BadgeModule,
-  ModalComponent,
-  ModalBodyComponent,
-  ModalFooterComponent,
-  ModalHeaderComponent,
-  ModalTitleDirective,
-  FormCheckComponent,
-  FormCheckInputDirective,
-  FormCheckLabelDirective,
-} from '@coreui/angular';
+import { Tabs2Module, CardComponent, CardHeaderComponent, CardBodyComponent, ButtonDirective, TableDirective, TooltipDirective, BadgeModule, ModalComponent, ModalBodyComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective, } from '@coreui/angular';
 import { IconDirective } from '@coreui/icons-angular';
 import { compraView } from '../../../models/dto/views/compraView';
 import { ComprasService } from '../../../services/logistica/compras/compras.service';
@@ -38,37 +20,20 @@ import { UsuarioCbo } from '../../../models/dto/dropdowns/usuarioCbo';
 import { ComboService } from '../../../services/combos/combo.service';
 import { FormsModule } from '@angular/forms';
 import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
-import { map, startWith, Subscription, switchMap } from 'rxjs';
+import { map, startWith, Subscription, switchMap, Observable, shareReplay } from 'rxjs';
+import { VisorPdfComponent } from '../../../shared/components/visor-pdf/visor-pdf.component';
+import { ReportesService } from '../../../services/reportes/reportes.service';
+
 @Component({
   selector: 'app-consultar-compra',
   standalone: true,
-  imports: [
-    CardComponent,
-    CardHeaderComponent,
-    CardBodyComponent,
-    ButtonDirective,
-    TableDirective,
-    TooltipDirective,
-    BadgeModule,
-    Tabs2Module,
-    CommonModule,
-    DataStatePanelComponent,
-    ModalComponent,
-    ModalBodyComponent,
-    ModalFooterComponent,
-    ModalHeaderComponent,
-    ModalTitleDirective,
-    IconDirective,
+  imports: [CardComponent, CardHeaderComponent, CardBodyComponent, ButtonDirective, TableDirective, TooltipDirective, BadgeModule, Tabs2Module, CommonModule, DataStatePanelComponent,
 
-    LoadingSpinnerComponent,
-    EmptyResultsComponent,
-    ComprasDetalleComponent,
+    ModalComponent, ModalBodyComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, IconDirective,
 
-    FormsModule,
-    FormCheckComponent,
-    FormCheckInputDirective,
-    FormCheckLabelDirective,
-    AppPaginationComponent,
+    LoadingSpinnerComponent, EmptyResultsComponent, VisorPdfComponent,
+
+    FormsModule, FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective, AppPaginationComponent,
   ],
   templateUrl: './consultar-compra.component.html',
   styleUrl: './consultar-compra.component.scss',
@@ -86,6 +51,8 @@ export class ConsultarCompraComponent implements OnInit {
 
   loadingDetalle = false;
   loading = false;
+
+  pdf$?: Observable<Blob>;
 
   // Filtros
   idUsuarioSeleccionado: number | '' = '';
@@ -151,7 +118,7 @@ export class ConsultarCompraComponent implements OnInit {
   private initStreams(): void {
     this.logger.info('📡 Suscribiendo stream de compras');
 
-    this.subscription?.unsubscribe(); // 🔥 CLAVE
+    this.subscription?.unsubscribe();
 
     this.subscription = this.refresh$
       .pipe(
@@ -202,19 +169,19 @@ export class ConsultarCompraComponent implements OnInit {
         );
 
       default:
-        throw new Error('Tab no soportada'); 
+        throw new Error('Tab no soportada');
     }
   }
 
   private procesarRespuesta(res: any) {
     this.loading = false;
 
-    // 🔥 limpiar siempre
+    //  limpiar siempre
     this.comprasPendientes = [];
     this.comprasRealizadas = [];
     this.comprasAnuladas = [];
 
-    // 🔥 CASO FILTRO
+    //  CASO FILTRO
     if (this.filtroAplicado) {
       if (!res.success) {
         this.notify.warning(res.message);
@@ -233,7 +200,7 @@ export class ConsultarCompraComponent implements OnInit {
       return;
     }
 
-    // 🔥 CASO NORMAL POR TAB
+    // CASO NORMAL POR TAB
     switch (this.tabActiva) {
       case 'confirmadas':
         this.comprasRealizadas = res.compras.map((c: any) => ({
@@ -283,7 +250,7 @@ export class ConsultarCompraComponent implements OnInit {
     this.paginaActual = 1;
     this.filtroAplicado = false;
 
-    this.initStreams(); // 🔥 re-ejecuta flujo
+    this.initStreams();
   }
 
   @ViewChild('modalCompraDetalle') modalCompraDetalle!: ModalComponent;
@@ -302,6 +269,7 @@ export class ConsultarCompraComponent implements OnInit {
     private comboService: ComboService,
     private logger: LoggerService,
     private notify: NotificationService,
+    public reportesService: ReportesService
   ) { }
 
   /** Cambiar página */
@@ -310,7 +278,7 @@ export class ConsultarCompraComponent implements OnInit {
 
     this.paginaActual = pagina;
 
-    this.initStreams(); // 🔥
+    this.initStreams();
   }
 
   /** Filtrar compras confirmadas por usuario y fechas */
@@ -323,7 +291,7 @@ export class ConsultarCompraComponent implements OnInit {
     this.filtroAplicado = true;
     this.paginaActual = 1;
 
-    this.initStreams(); // 🔥
+    this.initStreams();
   }
 
   /** Limpiar filtros */
@@ -335,41 +303,25 @@ export class ConsultarCompraComponent implements OnInit {
     this.filtroAplicado = false;
     this.paginaActual = 1;
 
-    this.initStreams(); // 🔥
+    this.initStreams();
   }
 
   /** Mostrar modal de detalle de compra */
-  mostrarModalCompra(compra: compraView) {
-    this.logger.debug(`🔎 Abriendo modal detalle compra ID=${compra.idCompra}`);
+  mostrarModalCompra(compra: compraView): void {
+    this.logger.debug('📄 Abriendo visor PDF compra:', compra.idCompra);
+    this.compraSeleccionada = compra;
+    this.pdf$ = this.reportesService
+      .descargarDetalleCompraPdf(compra.idCompra)
+      .pipe(shareReplay(1)); // evita múltiples requests
 
     this.modalVisible = true;
-    this.loadingDetalle = true;
-    this.detalleCompra = null;
-
-    this.comprasService.obtenerDetalleCompraAdmin(compra.idCompra).subscribe({
-      next: (filas) => {
-        this.detalleCompra = filas.length
-          ? { cabecera: filas[0], items: filas }
-          : null;
-      },
-      error: () => {
-        this.notify.error('No se pudo cargar el detalle de la compra');
-        this.modalVisible = false;
-      },
-      complete: () => {
-        this.loadingDetalle = false;
-      },
-    });
   }
 
   /** Cerrar modal de detalle de compra */
-  cerrarModalCompra() {
-    this.logger.debug('🔎 Cerrando modal de detalle de compra');
+  cerrarModalCompra(): void {
     this.modalVisible = false;
-  }
-
-  mostrarReporte() {
-    this.logger.debug('📥 Mostrando reporte de compra...');
+    this.compraSeleccionada = null;
+    this.pdf$ = undefined; // limpiar referencia
   }
 
   /** Listar compras confirmadas */

@@ -3,20 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
-import {
-  CardComponent,
-  CardHeaderComponent,
-  CardBodyComponent,
-  ButtonDirective,
-  TableDirective,
-  TooltipDirective,
-  BadgeModule,
-  ModalComponent,
-  ModalBodyComponent,
-  ModalFooterComponent,
-  ModalHeaderComponent,
-  ModalTitleDirective,
-} from '@coreui/angular';
+import { CardComponent, CardHeaderComponent, CardBodyComponent, ButtonDirective, TableDirective, TooltipDirective, BadgeModule, ModalComponent, ModalBodyComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, } from '@coreui/angular';
 
 import { ComprasService } from '../../../services/logistica/compras/compras.service';
 import { LoggerService } from '../../../core/services/logger.service';
@@ -25,54 +12,21 @@ import { compraView } from '../../../models/dto/views/compraView';
 import { DataStatePanelComponent } from '../../../shared/components/data-state-panel/data-state-panel.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyResultsComponent } from '../../../shared/components/empty-results/empty-results.component';
-import { ComprasDetalleComponent } from './compras-detalle/compras-detalle.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
-import {
-  ESTADO_COMPRA_BADGE_CLASS,
-  EstadoCompra,
-} from '../../../models/enum/estadoCompra';
+import { ESTADO_COMPRA_BADGE_CLASS, EstadoCompra, } from '../../../models/enum/estadoCompra';
 import { AppPaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { WebsocketService } from '../../../core/services/websocket/websotcket.service';
-
-import {
-  combineLatest,
-  map,
-  of,
-  startWith,
-  Subject,
-  switchMap,
-  tap,
-} from 'rxjs';
-import { ReportesService } from 'src/app/services/reportes/reportes.service';
+import { combineLatest, map, startWith, Subject, switchMap, tap, } from 'rxjs';
+import { ReportesService } from '../../../services/reportes/reportes.service';
+import { VisorPdfComponent } from '../../../shared/components/visor-pdf/visor-pdf.component';
+import { Observable, shareReplay } from 'rxjs';
 
 @Component({
   selector: 'app-mis-compras',
   standalone: true,
-  imports: [
-    CommonModule,
-    CardComponent,
-    CardHeaderComponent,
-    CardBodyComponent,
-    ButtonDirective,
-    TableDirective,
-    IconDirective,
-    TooltipDirective,
-    BadgeModule,
-
-    ModalComponent,
-    ModalBodyComponent,
-    ModalFooterComponent,
-    ModalHeaderComponent,
-    ModalTitleDirective,
-
-    DataStatePanelComponent,
-    LoadingSpinnerComponent,
-    EmptyResultsComponent,
-    ReactiveFormsModule,
-    ComprasDetalleComponent,
-    ConfirmDialogComponent,
-    AppPaginationComponent,
-  ],
+  imports: [CommonModule, CardComponent, CardHeaderComponent, CardBodyComponent, ButtonDirective, TableDirective, IconDirective, TooltipDirective, BadgeModule,
+    ModalComponent, ModalBodyComponent, ModalFooterComponent, ModalHeaderComponent, ModalTitleDirective, VisorPdfComponent,
+    DataStatePanelComponent, LoadingSpinnerComponent, EmptyResultsComponent, ReactiveFormsModule, ConfirmDialogComponent, AppPaginationComponent,],
   templateUrl: './mis-compras.component.html',
   styleUrl: './mis-compras.component.scss',
 })
@@ -113,6 +67,7 @@ export class MisComprasComponent implements OnInit {
   compraARevertir: compraView | null = null;
 
   esAdmin = true;
+  pdf$?: Observable<Blob>;
 
   // Paginacion
   paginaActual = 1;
@@ -121,7 +76,7 @@ export class MisComprasComponent implements OnInit {
   limite = 5;
   maxPaginasVisibles = 3;
 
-  // 🔥 STREAMS
+  //  STREAMS
   private pagina$ = new Subject<number>();
 
   private websocketService = inject(WebsocketService);
@@ -132,14 +87,13 @@ export class MisComprasComponent implements OnInit {
   );
 
   @ViewChild('modalEditarCompra') modalEditarCompra!: ModalComponent;
-  @ViewChild('modalCompraDetalle') modalCompraDetalle!: ComprasDetalleComponent;
 
   constructor(
     private comprasService: ComprasService,
     private logger: LoggerService,
     private notify: NotificationService,
     private fb: FormBuilder,
-    private reportesService: ReportesService,
+    public reportesService: ReportesService,
   ) {
     this.websocketService.connect();
   }
@@ -156,7 +110,7 @@ export class MisComprasComponent implements OnInit {
     combineLatest([
       this.refresh$,
       this.pagina$.pipe(startWith(this.paginaActual)),
-      this.filtroTrigger$.pipe(startWith(null)) // 👈 clave
+      this.filtroTrigger$.pipe(startWith(null)) 
     ])
       .pipe(
         tap(() => {
@@ -212,11 +166,6 @@ export class MisComprasComponent implements OnInit {
     return estado.toUpperCase() as EstadoCompra;
   }
 
-  private hayFiltroActivo(): boolean {
-    const { fechaInicio, fechaFin } = this.filtroFechasForm.value;
-    return !!fechaInicio && !!fechaFin;
-  }
-
   /** Filtros */
   private initFiltroFechas(): void {
     this.filtroFechasForm = this.fb.group({
@@ -248,7 +197,6 @@ export class MisComprasComponent implements OnInit {
     this.paginaActual = 1;
     this.pagina$.next(1);
 
-    // 🔥 AQUÍ DISPARAS EL FILTRO
     this.filtroTrigger$.next();
 
     this.filtroAplicado = true;
@@ -263,57 +211,20 @@ export class MisComprasComponent implements OnInit {
     this.pagina$.next(pagina);
   }
 
-  /** ===== RESTO IGUAL (NO TOCADO) ===== */
-
   mostrarModalCompra(compra: compraView): void {
+    this.logger.debug('📄 Abriendo visor PDF compra:', compra.idCompra);
+    this.compraSeleccionada = compra;
+    this.pdf$ = this.reportesService
+      .descargarDetalleCompraPdf(compra.idCompra)
+      .pipe(shareReplay(1)); // evita múltiples requests
+
     this.modalVisible = true;
-    this.loadingDetalle = true;
-    this.detalleCompra = null;
-
-    const request$ = this.esAdmin
-      ? this.comprasService.obtenerDetalleCompraAdmin(compra.idCompra)
-      : this.comprasService.obtenerDetalleCompraUsuario(compra.idCompra);
-
-    request$.subscribe({
-      next: (filas) => {
-        this.detalleCompra = filas.length
-          ? { cabecera: filas[0], items: filas }
-          : null;
-      },
-      error: () => {
-        this.notify.error('No se pudo cargar el detalle');
-        this.detalleCompra = null;
-      },
-      complete: () => (this.loadingDetalle = false),
-    });
   }
 
   cerrarModalCompra(): void {
     this.modalVisible = false;
-  }
-
-  mostrarReporte() {
-    const id = this.detalleCompra?.cabecera?.idCompra;
-
-    if (!id) {
-      this.notify.warning('No hay compra seleccionada');
-      return;
-    }
-
-    this.logger.debug('📄 Generando PDF compra:', id);
-
-    this.reportesService.descargarDetalleCompraPdf(id)
-      .subscribe({
-        next: (blob) => {
-          const url = window.URL.createObjectURL(blob);
-          window.open(url, '_blank');
-          window.URL.revokeObjectURL(url);
-        },
-        error: (err) => {
-          this.logger.error('❌ Error al generar PDF', err);
-          this.notify.error('No se pudo generar el reporte');
-        }
-      });
+    this.compraSeleccionada = null;
+    this.pdf$ = undefined; // limpiar referencia
   }
 
   /** Mostrar dialogo de confirmación para anular compra */
@@ -352,7 +263,7 @@ export class MisComprasComponent implements OnInit {
           this.notify.success(res.message);
           this.resetConfirmAnular();
 
-          // 🔥 IMPORTANTE: ahora esto es reactivo
+          // reactivo
           this.pagina$.next(this.paginaActual);
 
         } else {
@@ -402,7 +313,7 @@ export class MisComprasComponent implements OnInit {
             this.notify.success(res.message);
             this.resetConfirmRevertir();
 
-            // 🔥 reactivo
+            // reactivo
             this.pagina$.next(this.paginaActual);
 
           } else {

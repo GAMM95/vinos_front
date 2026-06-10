@@ -1,37 +1,20 @@
 <!-- Modal de detalle de compra -->
 <c-modal size="lg" [(visible)]="modalVisible" alignment="center" id="modalCompra">
-  <!-- Titulo del modal -->
   <c-modal-header>
     <h5 cModalTitle>
       <strong>Detalle de compra</strong>
     </h5>
   </c-modal-header>
-  <!-- Fin del titulo -->
-
-  <!-- Cuerpo del modal -->
   <c-modal-body>
-    <app-compras-detalle #modalCompraDetalle [detalleCompra]="detalleCompra" [loading]="loadingDetalle"
-      (close)="cerrarModalCompra()">
-    </app-compras-detalle>
+    <app-visor-pdf *ngIf="pdf$" [src$]="pdf$" loadingText="Cargando detalle de compra..."
+      emptyText="No se pudo cargar el detalle de compra.">
+    </app-visor-pdf>
   </c-modal-body>
-  <!-- Fin del cuerpo -->
-
-  <!-- Footer del modal -->
   <c-modal-footer>
-    <!-- Boton reporte -->
-    <button (click)="mostrarReporte()" cButton color="secondary" class="ms-2">
-      <svg cIcon name="cilDescription"></svg>
-      Reporte
-    </button>
-    <!-- Fin de boton reporte -->
-
-    <!-- Boton cerrar -->
     <button (click)="cerrarModalCompra()" cButton color="secondary">
       Cerrar
     </button>
-    <!-- Fin de boton cerrar -->
   </c-modal-footer>
-  <!-- Fin del footer -->
 </c-modal>
 <!-- Fin de modal de detalle de compra -->
 

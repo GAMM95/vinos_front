@@ -1,0 +1,19 @@
+<!-- LOADING -->
+<div *ngIf="loading" class="d-flex justify-content-center align-items-center py-4">
+	<app-loading-spinner [visible]="true" [text]="loadingText">
+	</app-loading-spinner>
+</div>
+
+<!-- PDF -->
+<div *ngIf="!loading && pdfUrl" class="w-100 d-flex justify-content-center">
+	<div class="w-100">
+		<iframe [src]="pdfUrl" class="w-100 border rounded" style="min-height: 70vh;">
+		</iframe>
+	</div>
+</div>
+
+<!-- EMPTY / ERROR -->
+<div *ngIf="!loading && !pdfUrl" class="d-flex justify-content-center align-items-center py-4">
+	<app-empty-results [visible]="true" [text]="emptyText">
+	</app-empty-results>
+</div>
